@@ -6,17 +6,47 @@ It finds the stack by itself. Each finding has evidence, and a second agent trie
 
 ## Install
 
-From a local copy:
+### For you, in all projects
 
 ```bash
-claude plugin marketplace add /path/to/project-audit
+claude plugin marketplace add tony-science/project-audit
 ```
 
 ```bash
 claude plugin install project-audit@project-audit
 ```
 
-A local copy is read in place. After a change, start a new session or use `/reload-plugins`.
+This is enough for most people. The command is then available in each project.
+
+### For one project and its team
+
+Run this in the folder of the project:
+
+```bash
+claude plugin marketplace add tony-science/project-audit --scope project
+```
+
+```bash
+claude plugin install project-audit@project-audit --scope project
+```
+
+This writes to `.claude/settings.json` of the project. Commit that file, and your team gets the plugin too. If the repository is private, each person needs access to it with their own Git sign-in.
+
+### Update
+
+```bash
+claude plugin marketplace update project-audit
+```
+
+```bash
+claude plugin update project-audit@project-audit
+```
+
+Then start a new session. Users get a change only when `version` in `.claude-plugin/plugin.json` is higher than before.
+
+### From a local copy, to change the plugin
+
+Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
 
 You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`. Docker helps when the tests of a backend start their own database.
 
