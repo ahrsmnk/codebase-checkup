@@ -1,1 +1,144 @@
 # project-audit
+
+A Claude Code plugin that audits a project: a frontend, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+
+It finds the stack by itself. Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding. The run changes no product code: it writes only its own documents in `audit/`.
+
+## Install
+
+### For you, in all projects
+
+```bash
+claude plugin marketplace add tony-science/project-audit
+```
+
+```bash
+claude plugin install project-audit@project-audit
+```
+
+This is enough for most people. The command is then available in each project.
+
+### For one project and its team
+
+Run this in the folder of the project:
+
+```bash
+claude plugin marketplace add tony-science/project-audit --scope project
+```
+
+```bash
+claude plugin install project-audit@project-audit --scope project
+```
+
+This writes to `.claude/settings.json` of the project. Commit that file, and your team gets the plugin too. If the repository is private, each person needs access to it with their own Git sign-in.
+
+### Update
+
+```bash
+claude plugin marketplace update project-audit
+```
+
+```bash
+claude plugin update project-audit@project-audit
+```
+
+Then start a new session. Users get a change only when `version` in `.claude-plugin/plugin.json` is higher than before.
+
+### From a local copy, to change the plugin
+
+Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
+
+You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`. Docker helps when the tests of a backend start their own database.
+
+## Run
+
+Open Claude Code in the project and type one of these. Only you can start the skill, because a run is long and costs tokens.
+
+| Command | What it does |
+| :--- | :--- |
+| `/project-audit:run frontend` | Only this frontend |
+| `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
+| `/project-audit:run backend` | Only this backend |
+| `/project-audit:run infrastructure` | Only the infrastructure code |
+| `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
+
+You can add your priorities as text: `/project-audit:run backend focus on payments and refunds`.
+
+Commit your work first. The audit reads the last commit, not your open changes.
+
+Without a window, for example in a script:
+
+```bash
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
+```
+
+The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
+
+## Result
+
+| File in `audit/` | Content |
+| :--- | :--- |
+| `README.md` | The largest risks, numbers, what was not checked, what was refuted |
+| `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
+| `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
+| `PLAN.md` | Phases and tasks: `T-100` |
+
+The copy of the code, the measurements, and the proof tests are in `~/.cache/project-audit/`. The audit deletes nothing there. Delete old folders by hand.
+
+## Re-audit
+
+Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new.
+
+Keep the status of findings and decisions up to date between audits. A decision with the status `Confirmed` is respected.
+
+## Safety
+
+- Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
+- No live system, cloud account, or real database is contacted. Public package names and versions go to registries, advisory sources, and endoflife.date.
+- Versions and support dates come from these sources, never from the memory of the model. No answer means "not checked".
+- At the end, a script proves that the repositories are unchanged outside of the audit documents.
+- These limits are instructions and a copy, not a sandbox. The audit runs the tests and the build of the project on your computer. Use it only on code that you trust.
+
+## Add a checklist
+
+You do not have to register a stack. A project with an unknown stack gets the area checklists and the official documentation. A stack file adds the known traps of one technology.
+
+- **New stack**: add one file, `skills/run/checklists/stacks/<name>.md`. The first lines say when it applies:
+
+  ```markdown
+  ---
+  detect: go.mod
+  ---
+  ```
+
+- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters) and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
+
+Write questions that can be answered from the code. Write no version numbers: they become old.
+
+## Work on the plugin
+
+```bash
+npm test
+```
+
+```bash
+npm run validate
+```
+
+| Path | Content |
+| :--- | :--- |
+| `skills/run/SKILL.md` | The steps of the audit |
+| `skills/run/reference/` | Measurements, evidence and severity, report format, re-audit |
+| `skills/run/checklists/` | Questions for each area and stack |
+| `skills/run/scripts/` | The safe copy, the support dates, the check of the report |
+| `agents/` | The reviewer and the skeptic |
+
+## Time and cost
+
+Measured on 2026-12-26 with Claude Opus 5.6, at list prices:
+
+| Run | Time | Cost |
+| :--- | ---: | ---: |
+| Sample service with 30 lines, first audit | 11 minutes | $2.28 |
+| The same service, re-audit | 14 minutes | $3.89 |
+| Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
