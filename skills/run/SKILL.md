@@ -1,7 +1,7 @@
 ---
 name: run
-description: Full audit or re-audit of a project (frontend, backend, infrastructure, or all) with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "frontend|backend|infrastructure|all [path of a related repository]... [free text: priorities, areas to focus on]"
+description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all) with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
+argument-hint: "frontend|mobile|backend|infrastructure|all [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *)
 ---
@@ -23,7 +23,7 @@ You lead the audit. You measure, give areas to reviewers, give their findings to
 
 ## 1. Scope and copy
 
-1. Take the scope from the arguments. If there is none, detect it from the files and say which scope you use. Paths in the arguments are related repositories. Other text gives the priorities of the owner.
+1. Take the scope from the arguments. If there is none, detect it from the files and say which scope you use. `mobile` is an app for iOS or Android, native or cross-platform. If one code base makes a website and an app, use both `frontend` and `mobile`. Paths in the arguments are related repositories. Other text gives the priorities of the owner.
 2. Make the copy. Give the current project first, then each related repository:
 
    ```bash
@@ -39,7 +39,7 @@ With a single scope, audit only that scope. Read a related repository only to ch
 ## 2. Stack and priorities
 
 1. List the manifests, lock files, CI files, and container files in the copy.
-2. Print the first 6 lines of each file in `checklists/stacks/`. Select each file with a `detect` line that fits.
+2. Print the first 6 lines of each file in `checklists/stacks/`. Select each file with a `detect` line that fits. More than one can fit, also for one part: a React Native app uses the React file too. In a repository with several parts, note which file is for which folder.
 3. For a technology with no file, use the area checklists and the official documentation of its installed version. Name it in the report as "no stack checklist".
 4. Print the first 6 lines of each file in `checklists/areas/`. Select the areas with the scope of this run.
 5. Give each quality attribute a priority (high, medium, low) for this project, with a reason from the code or from the owner. Money, identity data, health data, and safety make correctness and security high.
@@ -58,6 +58,7 @@ Read `reference/method.md`. Start the reviewers in parallel with the agent type 
 - One reviewer for each group of 1 or 2 costly flows, at most 3 reviewers. Areas: `correctness`, and `contracts` when a related repository is in the copy.
 - One for `security`.
 - One for `reliability`, `performance`, and `usability`.
+- One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total.

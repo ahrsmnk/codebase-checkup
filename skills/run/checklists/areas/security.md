@@ -1,6 +1,6 @@
 ---
 prefix: SEC
-scopes: frontend, backend, infrastructure
+scopes: frontend, mobile, backend, infrastructure
 ---
 
 # Security
@@ -33,6 +33,13 @@ Name the attacker, the input, and what the attacker gets. Without these 3, it is
 - Which outside scripts run, with which version and integrity check, and next to which data?
 - Which security headers are active, where are they set, and does a content policy only report?
 - Can data from the API become a link or HTML that runs code?
+
+## Mobile app
+- The app is in the hands of the attacker: each key, address, and check in it can be read and changed. Which secret or rule depends on the app alone?
+- Which private data is on the device: storage, database, logs, screenshots of the app switcher, clipboard, backups, keyboard cache? Is it protected with the storage of the platform for secrets?
+- Which other apps, links, and web pages can call the app? Can a link start an action, choose a server, or steal the answer of a sign-in? Does the sign-in use the system browser and PKCE?
+- Does biometric sign-in unlock a key, or does it only return "true"?
+- Is the connection checked in each build? Report missing certificate pinning, root detection, or obfuscation only when the threat of this project needs it.
 
 ## Supply chain
 - Are actions, images, modules, and packages pinned? Which ones run with secrets or with write access?

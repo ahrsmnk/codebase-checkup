@@ -1,6 +1,6 @@
 ---
 prefix: ARC
-scopes: frontend, backend, infrastructure
+scopes: frontend, mobile, backend, infrastructure
 ---
 
 # Architecture and code quality

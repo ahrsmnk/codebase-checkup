@@ -1,5 +1,5 @@
 ---
-detect: Npgsql, pg, psycopg, a postgres image, or an RDS or Aurora PostgreSQL resource
+detect: Npgsql, pg, postgres.js, psycopg, asyncpg, pgx, lib/pq, an ORM with the postgresql provider, a postgres image, or an RDS or Aurora PostgreSQL resource
 ---
 
 # PostgreSQL

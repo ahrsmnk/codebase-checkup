@@ -1,8 +1,20 @@
 # project-audit
 
-A Claude Code plugin that audits a project: a frontend, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
 
-It finds the stack by itself. Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding. The run changes no product code: it writes only its own documents in `audit/`.
+It finds the stack by itself. These technologies have their own checklist:
+
+| Part | Technologies |
+| :--- | :--- |
+| Frontend | React with TypeScript |
+| Mobile, native | iOS (Swift, SwiftUI, UIKit), Android (Kotlin, Java, Compose, Views) |
+| Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
+| Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
+| Data and infrastructure | PostgreSQL, Terraform on AWS |
+
+Other technologies get the area checklists and their official documentation.
+
+Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding. The run changes no product code: it writes only its own documents in `audit/`.
 
 ## Install
 
@@ -48,7 +60,7 @@ Then start a new session. Users get a change only when `version` in `.claude-plu
 
 Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
 
-You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`. Docker helps when the tests of a backend start their own database.
+You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
 
 ## Run
 
@@ -58,6 +70,8 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | :--- | :--- |
 | `/project-audit:run frontend` | Only this frontend |
 | `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
+| `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
+| `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
@@ -107,7 +121,7 @@ You do not have to register a stack. A project with an unknown stack gets the ar
 
   ```markdown
   ---
-  detect: go.mod
+  detect: Cargo.toml
   ---
   ```
 

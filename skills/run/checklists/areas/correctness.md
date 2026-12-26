@@ -1,6 +1,6 @@
 ---
 prefix: COR
-scopes: frontend, backend
+scopes: frontend, mobile, backend
 ---
 
 # Correctness of the costly flows

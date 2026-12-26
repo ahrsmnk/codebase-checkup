@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+
+const SKILL = join(import.meta.dirname, '../skills/run')
+const SCOPES = ['frontend', 'mobile', 'backend', 'infrastructure', 'all', 'related']
+const LINES_THAT_THE_SKILL_PRINTS = 6
+
+function checklists(kind) {
+  const folder = join(SKILL, 'checklists', kind)
+  return readdirSync(folder).map((file) => {
+    const head = readFileSync(join(folder, file), 'utf8').split('\n').slice(0, LINES_THAT_THE_SKILL_PRINTS)
+    const end = head.indexOf('---', 1)
+    assert.ok(head[0] === '---' && end > 0, `${file}: the first ${LINES_THAT_THE_SKILL_PRINTS} lines do not hold the full header`)
+    const header = Object.fromEntries(head.slice(1, end).map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1).trim()]))
+    return { file, name: file.replace('.md', ''), header }
+  })
+}
+
+test('each stack says when it applies', () => {
+  for (const { file, header } of checklists('stacks')) assert.ok(header.detect, file)
+})
+
+test('each area has its own prefix and known scopes, and a reviewer gets it', () => {
+  const areas = checklists('areas')
+  const steps = readFileSync(join(SKILL, 'SKILL.md'), 'utf8').split('## 4. Review')[1].split('## 5.')[0]
+  assert.equal(new Set(areas.map(({ header }) => header.prefix)).size, areas.length)
+  for (const { file, name, header } of areas) {
+    assert.match(header.prefix, /^[A-Z]{2,5}$/, file)
+    for (const scope of header.scopes.split(', ')) assert.ok(SCOPES.includes(scope), `${file}: ${scope}`)
+    assert.ok(steps.includes(`\`${name}\``), `${file}: step 4 of SKILL.md does not name it`)
+  }
+})
