@@ -1,0 +1,7 @@
+{
+  "name": "project-audit",
+  "version": "0.1.0",
+  "description": "Audits a frontend, a backend, infrastructure, or all of them together: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
+  "author": { "name": "Anton" },
+  "keywords": ["audit", "architecture", "security", "dependencies"]
+}

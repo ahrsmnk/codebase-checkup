@@ -1,0 +1,12 @@
+{
+  "name": "project-audit",
+  "owner": { "name": "Anton" },
+  "description": "The project-audit plugin",
+  "plugins": [
+    {
+      "name": "project-audit",
+      "source": "./",
+      "description": "Audit of a frontend, a backend, infrastructure, or all of them together"
+    }
+  ]
+}
