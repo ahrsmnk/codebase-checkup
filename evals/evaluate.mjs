@@ -10,7 +10,7 @@ const EVALS = import.meta.dirname
 const PLUGIN = join(EVALS, '..')
 const USAGE = `Usage: evaluate.mjs prepare <sample>
        evaluate.mjs score <sample> <audit folder>
-       evaluate.mjs run <sample> [<largest cost in USD>] [--runs <number>] [--triple]
+       evaluate.mjs run <sample> [<largest cost in USD>] [--runs <number>] [--thorough]
 The largest cost is for each audit, not for all runs together. The real cost can be a little higher.`
 const NEAR_LINES = 6
 const FILES_THAT_ARE_NOT_COPIED = /(^|\/)(node_modules|\.venv|__pycache__|\.expo)(\/|$)/
@@ -91,16 +91,16 @@ function readReport(folder) {
 }
 
 export function parseRunOptions(args) {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { runs: { type: 'string', default: '1' }, triple: { type: 'boolean', default: false } } })
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { runs: { type: 'string', default: '1' }, thorough: { type: 'boolean', default: false } } })
   const [budget, ...rest] = positionals
   if (rest.length > 0) throw new Error(`unknown argument: ${rest.join(' ')}`)
   if (budget !== undefined && !(/^\d+(\.\d+)?$/.test(budget) && Number(budget) > 0)) throw new Error(`the largest cost must be a number above 0, not "${budget}"`)
   if (!/^[1-9]\d*$/.test(values.runs)) throw new Error(`--runs must be a whole number from 1, not "${values.runs}"`)
-  return { budget, runs: Number(values.runs), triple: values.triple }
+  return { budget, runs: Number(values.runs), thorough: values.thorough }
 }
 
-export function describePlan({ budget, runs, triple }) {
-  const audits = `${runs} ${runs === 1 ? 'audit' : 'audits'} in ${triple ? 'triple' : 'single'} mode`
+export function describePlan({ budget, runs, thorough }) {
+  const audits = `${runs} ${runs === 1 ? 'audit' : 'audits'} in ${thorough ? 'thorough' : 'standard'} mode`
   return budget ? `${audits}, with a limit of $${budget} for each audit. Largest total: about ${dollars(runs * Number(budget))}` : `${audits}, no cost limit`
 }
 
@@ -150,12 +150,12 @@ export function summarize(sample, results) {
   ].join('\n')
 }
 
-function audit(sample, { budget, triple }) {
+function audit(sample, { budget, thorough }) {
   const project = prepare(sample)
   console.log(`Audit of ${project}`)
   const { stdout, status, error } = spawnSync(
     'claude',
-    ['-p', `/project-audit:run ${readAnswers(sample).scope}${triple ? ' triple' : ''}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
+    ['-p', `/project-audit:run ${readAnswers(sample).scope}${thorough ? ' thorough' : ''}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
     { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1024 ** 3, env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' } }
   )
   const { cost, models } = readUsage(stdout)

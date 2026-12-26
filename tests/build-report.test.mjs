@@ -67,8 +67,8 @@ test('HTML: text of the project cannot become code of the page', () => {
 test('the report shows how many sets found a finding, only when the audit says it', () => {
   const single = buildReports(auditWith(FILES))['REPORT.md']
   assert.doesNotMatch(single, /Found by/)
-  const triple = { ...FILES, 'FINDINGS.md': FILES['FINDINGS.md'].replaceAll('- **Proof**: Code\n', '- **Proof**: Code\n- **Found by**: 1 of 3 sets\n') }
-  const folder = auditWith(triple)
+  const thorough = { ...FILES, 'FINDINGS.md': FILES['FINDINGS.md'].replaceAll('- **Proof**: Code\n', '- **Proof**: Code\n- **Found by**: 1 of 3 sets\n') }
+  const folder = auditWith(thorough)
   const report = buildReports(folder)['REPORT.md']
   assert.match(report, /\| Proof \| Found by \| Task \|\n[^\n]*\n\| High \| Code \| 1 of 3 sets \|/)
   assert.match(report, /- \*\*Found by\*\* says/)

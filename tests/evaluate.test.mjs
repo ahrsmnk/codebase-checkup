@@ -54,15 +54,15 @@ test('a prepared sample is a clean repository without the answers', () => {
 })
 
 test('the options of a run', () => {
-  assert.deepEqual(parseRunOptions([]), { budget: undefined, runs: 1, triple: false })
-  assert.deepEqual(parseRunOptions(['10']), { budget: '10', runs: 1, triple: false })
-  assert.deepEqual(parseRunOptions(['--runs', '3', '2.50', '--triple']), { budget: '2.50', runs: 3, triple: true })
+  assert.deepEqual(parseRunOptions([]), { budget: undefined, runs: 1, thorough: false })
+  assert.deepEqual(parseRunOptions(['10']), { budget: '10', runs: 1, thorough: false })
+  assert.deepEqual(parseRunOptions(['--runs', '3', '2.50', '--thorough']), { budget: '2.50', runs: 3, thorough: true })
   for (const args of [['ten'], ['0'], ['-5'], ['$10'], ['1', '2'], ['--runs'], ['--runs', '0'], ['--runs', '1.5'], ['--runs', 'x'], ['--three']]) assert.throws(() => parseRunOptions(args), undefined, args.join(' '))
 })
 
 test('the plan shows the largest total before the start', () => {
-  assert.equal(describePlan({ budget: '2.50', runs: 3, triple: true }), '3 audits in triple mode, with a limit of $2.50 for each audit. Largest total: about $7.50')
-  assert.equal(describePlan({ runs: 1, triple: false }), '1 audit in single mode, no cost limit')
+  assert.equal(describePlan({ budget: '2.50', runs: 3, thorough: true }), '3 audits in thorough mode, with a limit of $2.50 for each audit. Largest total: about $7.50')
+  assert.equal(describePlan({ runs: 1, thorough: false }), '1 audit in standard mode, no cost limit')
 })
 
 test('the cost and the models come from the output of claude', () => {
@@ -109,7 +109,7 @@ writeFileSync('audit/FINDINGS.md', '')
   return { ...result, calls: readFileSync(calls, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) }
 }
 
-test('one run starts one single audit, with the limit', () => {
+test('one run starts one standard audit, with the limit', () => {
   const [sample] = sampleNames()
   const { status, stdout, calls } = evaluateWithFake(['run', sample, '10'])
   assert.equal(status, 0)
@@ -121,9 +121,9 @@ test('one run starts one single audit, with the limit', () => {
 
 test('a failed run does not stop the others, but the command ends with an error', () => {
   const [sample] = sampleNames()
-  const { status, stdout, stderr, calls } = evaluateWithFake(['run', sample, '--runs', '3', '--triple'], { failing: 2 })
+  const { status, stdout, stderr, calls } = evaluateWithFake(['run', sample, '--runs', '3', '--thorough'], { failing: 2 })
   assert.equal(status, 1)
-  assert.deepEqual(calls.map(([, prompt]) => prompt), Array(3).fill(`/project-audit:run ${readAnswers(sample).scope} triple`))
+  assert.deepEqual(calls.map(([, prompt]) => prompt), Array(3).fill(`/project-audit:run ${readAnswers(sample).scope} thorough`))
   assert.match(stderr, /did not finish/)
   assert.match(stdout, /: 0, failed, 0\nLowest 0, highest 0\n[^]*Total cost: \$3\.00/)
 })

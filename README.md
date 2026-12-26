@@ -75,7 +75,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
-| `/project-audit:run backend triple` | The same audit with 3 independent sets of reviewers. It uses many more tokens. See [One review or three](#one-review-or-three) |
+| `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
 | `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
@@ -95,7 +95,7 @@ Without a window, for example in a script, name the scope. Without one, the run 
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
 ```
 
-This is a `single` run. For the other mode, write `triple` in the command: `"/project-audit:run backend triple"`.
+This is a `standard` run. For the other mode, write `thorough` in the command: `"/project-audit:run backend thorough"`.
 
 The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
 
@@ -103,16 +103,16 @@ The variable is necessary. Without it, `claude -p` stops the agents 10 minutes a
 
 | Mode | What it does | Reviewers |
 | :--- | :--- | :--- |
-| `single` (default) | One set of reviewers reads the code | 2 to 8 |
-| `triple` | 3 sets of the same reviewers read the code, and no set knows about the others | 6 to 24 |
+| `standard` (default) | One review of the code | 2 to 8 |
+| `thorough` | 3 independent reviews of the code, then the findings are merged. No set of reviewers knows about the others | 6 to 24 |
 
-Two reviews of the same code do not always find the same defects. `triple` is made to miss fewer of them. Only the review is repeated: the copy, the measurements, and the report are made once. Other agents then try to refute the critical, high, and medium findings, as in `single`. A finding from only one set stays if they cannot refute it. The report says how many sets found each one.
+Two reviews of the same code do not always find the same defects. `thorough` is made to miss fewer of them. Only the review is repeated: the copy, the measurements, and the report are made once. Other agents then try to refute the critical, high, and medium findings, as in `standard`. A finding from only one set stays if they cannot refute it. The report says how many sets found each one.
 
-**`triple` starts about 3 times as many reviewers, so expect much higher token use.** Use it when a missed defect is expensive: money, health data, or safety. For other projects, start with `single`.
+**`thorough` starts about 3 times as many reviewers, so expect much higher token use.** Use it when a missed defect is expensive: money, health data, or safety. For other projects, start with `standard`.
 
-**`triple` has not been measured yet.** We do not know how many more defects it finds, or how much more it costs.
+**`thorough` has not been measured yet.** We do not know how many more defects it finds, or how much more it costs.
 
-Write `triple` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `triple`, the run is `single` and does not ask.
+Write `thorough` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `thorough`, the run is `standard` and does not ask.
 
 ## Result
 
@@ -206,10 +206,10 @@ Two audits of the same sample can have different scores. These options show how 
 | Option | What it does |
 | :--- | :--- |
 | `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
-| `--triple` | Runs each audit in the mode `triple` |
+| `--thorough` | Runs each audit in the mode `thorough`: 3 independent reviews of the code |
 
 ```bash
-npm run evaluate -- run go-orders 10 --runs 3 --triple
+npm run evaluate -- run go-orders 10 --runs 3 --thorough
 ```
 
 The limit is **for each audit**: here the largest total is about $30, and the command prints it before it starts. With 2 or more runs, a summary shows the lowest and the highest score, how many runs found each defect, the false findings, and the total cost. If one run fails, the others still count, and the command ends with an error.
@@ -229,7 +229,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 
 ## Time and cost
 
-Measured on 2026-12-26 with Claude Opus 5.6, at list prices, in the mode `single`. There are no measurements of `triple` yet:
+Measured on 2026-12-26 with Claude Opus 5.6, at list prices, in the mode `standard`. There are no measurements of `thorough` yet:
 
 | Run | Time | Cost |
 | :--- | ---: | ---: |

@@ -1,7 +1,7 @@
 ---
 name: run
 description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all) with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "[frontend|mobile|backend|infrastructure|all|report] [triple] [path of a related repository]... [free text: priorities, areas to focus on]"
+argument-hint: "[frontend|mobile|backend|infrastructure|all|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
@@ -23,12 +23,12 @@ You lead the audit. You measure, give areas to reviewers, give their findings to
 
 ## Mode
 
-- `single` is the default: one set of reviewers.
-- `triple`: 3 sets of the same reviewers read the same code, and no set knows about the others. Only step 4 is repeated. The copy, the measurements, the comparison, and the report are made once.
+- `standard` is the default: one review of the code, by one set of reviewers.
+- `thorough`: 3 independent reviews of the code, then the findings are merged. 3 sets of the same reviewers read the same code, and no set knows about the others. Only step 4 is repeated. The copy, the measurements, the comparison, and the report are made once.
 
-The word `triple` in the arguments is the mode only when it stands as an option: as the first word, or directly next to the scope or a path. Then it is not part of the goal. Inside a sentence it is part of the goal, for example in `backend check the triple refund`. The same is true for `single`. If you are not sure, use `single`, and say so.
+The word `thorough` in the arguments is the mode only when it stands as an option: as the first word, or directly next to the scope or a path. Then it is not part of the goal. Inside a sentence it is part of the goal, for example in `backend do a thorough check of refunds`. The same is true for `standard`. If you are not sure, use `standard`, and say so.
 
-A run with a scope and without `triple` is `single`. Do not ask, and do not change the mode yourself.
+A run with a scope and without `thorough` is `standard`. Do not ask, and do not change the mode yourself.
 
 ## Only the report
 
@@ -49,18 +49,18 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
 3. Look for `PLAN.md` in `audit/` and `docs/project-audit/`. If there is one, say that the run will be a re-audit, and give the date of the last one. Do not read the findings.
 4. Look for a connection to a part that is not here, for example a client of an API whose code is in another repository. Say that its path makes the audit better. Do not guess the path.
-5. Suggest 1 to 4 audits, the most useful first. For each: the exact command, what it covers, one line why, and about how many reviewers it starts (step 4), in `single` and in `triple`. Recommend one:
+5. Suggest 1 to 4 audits, the most useful first. For each: the exact command, what it covers, one line why, and about how many reviewers it starts (step 4), in `standard` and in `thorough`. Recommend one:
    - one part: its scope;
    - parts that work together: `all`, because the most expensive defects are often between them. Also offer the part with the highest risk alone, as the smaller choice;
    - parts that have nothing to do with each other: one audit for each, one after the other.
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
 6. Ask which one to start, with the question tool if you have it. In the same step, and in the same call of the tool, ask what the arguments do not say:
-   - **The mode**: `single` or `triple`. For each, give the number of reviewers. Warn that `triple` starts about 3 times as many reviewers, so it uses many more tokens. Nobody has measured how much more: give no number of tokens. Recommend `single`, unless the project or the goal gives a reason for `triple`: money, health data, or safety. Name that reason.
+   - **The mode**: `standard` (one review of the code) or `thorough` (3 independent reviews of the code, then the findings are merged). Explain them with these words, and give the number of reviewers for each. Warn that `thorough` starts about 3 times as many reviewers, so it uses many more tokens. Nobody has measured how much more: give no number of tokens. Recommend `standard`, unless the project or the goal gives a reason for `thorough`: money, health data, or safety. Name that reason.
    - **The goal**: what the user wants from this audit: a worry, an area, a date, or a decision that depends on it. The goal is optional.
 
-   The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `triple`.
-7. After the answer, continue with step 1, the chosen scope, and the chosen mode. Without a choice of the mode, use `single`. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
+   The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `thorough`.
+7. After the answer, continue with step 1, the chosen scope, and the chosen mode. Without a choice of the mode, use `standard`. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
 
 If there is nothing to audit (no code, or no commit), say so and stop.
 
@@ -90,7 +90,7 @@ With a single scope, audit only that scope. Read a related repository only to ch
 5. Give each quality attribute a priority (high, medium, low) for this project, with a reason from the code or from the owner. Money, identity data, health data, and safety make correctness and security high.
 6. Name the **costly flows**: the 3 to 6 flows where a defect costs the most (money, personal data, access, data loss, a stopped business process). For each, note where it starts and ends, also in a related repository.
 
-Tell the user the goal as you understood it, the scope, the stack, the priorities, and the costly flows in a short message. In `triple`, also say the mode and the number of reviewers. The user can correct it while the audit runs. Then continue without a stop.
+Tell the user the goal as you understood it, the scope, the stack, the priorities, and the costly flows in a short message. In `thorough`, also say the mode, what it means, and the number of reviewers. The user can correct it while the audit runs. Then continue without a stop.
 
 ## 3. Measure
 
@@ -98,7 +98,7 @@ Read `reference/measure.md` and do it. Save the output of each command in `<work
 
 ## 4. Review
 
-Read `reference/method.md`. In `triple`, also read "Only in `triple`" below before you start a reviewer. Start the reviewers in parallel with the agent type `project-audit:reviewer`:
+Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below before you start a reviewer. Start the reviewers in parallel with the agent type `project-audit:reviewer`:
 
 - One reviewer for each group of 1 or 2 costly flows, at most 3 reviewers. Areas: `correctness`, and `contracts` when a related repository is in the copy.
 - One for `security`.
@@ -106,7 +106,7 @@ Read `reference/method.md`. In `triple`, also read "Only in `triple`" below befo
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
 
-Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total. In `triple`, these numbers are for each of the 3 independent sets, so at most 24 reviewers.
+Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers.
 
 Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the paths of `reference/method.md`, `reference/writing.md`, and `reference/report.md` (only for "Standard scores"), the priorities, the questions from the goal that fit its areas, its flows or areas, the paths of the measurements and the lists that it needs, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
 
@@ -114,7 +114,7 @@ You write the `dependencies` findings yourself, from the measurements.
 
 Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each one. If questions have no answer, or a defect is only under "Not checked", send the reviewer back one time with these rows. If one fails, start it again once. After a second failure, write its areas under "Not checked".
 
-### Only in `triple`: 3 sets
+### Only in `thorough`: 3 sets
 
 1. Decide the reviewers as above, one time. Then make a folder for each set, after step 3 and before the first reviewer:
 
@@ -131,12 +131,12 @@ Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each 
 
 ## 5. Disprove
 
-1. Merge duplicates: one cause is one finding. In `triple`, also merge across the sets:
+1. Merge duplicates: one cause is one finding. In `thorough`, also merge across the sets:
    - Write the merged candidates to new files in `<work folder>/candidates/`, and copy the best proof of each to `<work folder>/proofs/`. Name only the new path of the proof in the candidate. If the sets give different severities, keep the highest one that has a reason. The skeptic checks it.
    - Note in `<work folder>/found-by.md` how many sets found each cause. Your own `dependencies` findings have no number.
    - Keep a candidate that only one set found, with its severity. If another set answered "correct" there, it is still a candidate. The skeptics decide.
    - Do not tell a skeptic the number of sets, their folders, or `found-by.md`. It would change the verdict.
-2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics, or 8 in `triple`. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
+2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics, or 8 in `thorough`. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
 3. Open the cited lines of each low candidate yourself. Drop it if the lines do not show it.
 4. Use the verdicts. A decided candidate goes to a list "Already decided", with the ID of the decision, and is not a finding. A refuted candidate goes to the list "Refuted" in the report, with one line of reason. A candidate that nobody could prove or refute gets the proof `Verify`, and never the severity critical or high.
 
@@ -163,6 +163,6 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
 
 ## 8. Tell the user
 
-In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/project-audit:run report pdf` makes a PDF. For a re-audit, also: closed, still open, new. In `triple`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
+In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/project-audit:run report pdf` makes a PDF. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.
