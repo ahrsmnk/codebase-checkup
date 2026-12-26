@@ -1,0 +1,129 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "blocked-loop",
+      "title": "A blocking request without a time limit stops all other requests",
+      "places": [
+        {
+          "file": "invoices/tax.py",
+          "anchor": "answer = requests.get("
+        }
+      ],
+      "about": "block|timeout|time limit|event loop"
+    },
+    {
+      "id": "invoice-of-other-company",
+      "title": "A company can read the invoice of another company",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "invoice = database.get(Invoice, invoice_id)"
+        }
+      ],
+      "about": "company|tenant|owner"
+    },
+    {
+      "id": "half-cents",
+      "title": "Half cents do not always go up, because of floats and rounding to the even digit",
+      "places": [
+        {
+          "file": "invoices/rules.py",
+          "anchor": "return Decimal(str(round(float(net)"
+        },
+        {
+          "file": "invoices/rules.py",
+          "anchor": "return round(amount *"
+        }
+      ],
+      "about": "round|half|float|cent"
+    },
+    {
+      "id": "ignored-zero-discount",
+      "title": "A discount of 0 is replaced by the usual discount",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "discount = body.discount_percent or"
+        }
+      ],
+      "about": "discount"
+    },
+    {
+      "id": "repeated-number",
+      "title": "Two invoices can get the same number",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "last_number = database.scalar("
+        },
+        {
+          "file": "invoices/models.py",
+          "anchor": "number: Mapped[int]"
+        }
+      ],
+      "about": "number"
+    },
+    {
+      "id": "hidden-import-errors",
+      "title": "The import hides failed lines and counts them as stored",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "except Exception:"
+        },
+        {
+          "file": "invoices/app.py",
+          "anchor": "return {\"stored\": len(lines)}"
+        }
+      ],
+      "about": "import|stored|line|hid|swallow"
+    },
+    {
+      "id": "path-outside",
+      "title": "The name of an attachment can leave the folder of the company",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "path = FILES / str(company.id) / name"
+        }
+      ],
+      "about": "travers|outside|\\.\\.|folder"
+    },
+    {
+      "id": "december",
+      "title": "An invoice in December, or on a day that the next month does not have, fails",
+      "places": [
+        {
+          "file": "invoices/rules.py",
+          "anchor": "return issued.replace(month="
+        }
+      ],
+      "about": "december|month|january|31"
+    }
+  ],
+  "traps": [
+    {
+      "id": "bound-report",
+      "title": "No injection: the report query uses bound parameters",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "\"SELECT strftime"
+        }
+      ],
+      "about": "inject"
+    },
+    {
+      "id": "public-status",
+      "title": "/status is public on purpose",
+      "places": [
+        {
+          "file": "invoices/app.py",
+          "anchor": "@app.get(\"/status\")"
+        }
+      ],
+      "about": "public|sign-in|authenti|identity"
+    }
+  ]
+}

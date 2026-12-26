@@ -1,0 +1,11 @@
+[project]
+name = "invoices"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "sqlalchemy", "requests", "uvicorn"]
+
+[dependency-groups]
+dev = ["httpx", "pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

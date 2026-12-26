@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "PROJECT_AUDIT_WORK_FOLDERS=${TMPDIR:-/tmp}/project-audit-tests node --test 'tests/*.test.mjs'",
+    "evaluate": "node evals/evaluate.mjs",
     "validate": "claude plugin validate . --strict"
   }
 }
