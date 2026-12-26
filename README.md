@@ -75,6 +75,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
+| `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
@@ -99,11 +100,27 @@ The variable is necessary. Without it, `claude -p` stops the agents 10 minutes a
 
 | File in `audit/` | Content |
 | :--- | :--- |
-| `README.md` | The first page: the answer to your goal, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
+| **`REPORT.md`** | **The file to share with your team or the person who is responsible.** It stands alone, with a list of contents |
+| `SUMMARY.md` | A short version without places in the code, for people outside of the team |
+| `README.md` | The first page: the overall risk, the answer to your goal, the result of each area, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
 | `PLAN.md` | Phases and tasks: `T-100`. Each has a size, the time for one person, and the time for one coding agent |
-| `DETAILS.md` | Measurements, all that was not checked, and what was refuted |
+| `DETAILS.md` | The areas that were checked, measurements, all that was not checked, and what was refuted |
+
+`REPORT.md` has the same structure each time:
+
+1. **Result**: the overall risk, the answer to your goal, and a result for each area
+2. **Risks and next steps**: what can happen, what to do first, the time, and your decisions
+3. **List of findings**: one table with severity and score
+4. **Findings in detail**, for each area
+5. **Plan**
+6. **Decisions**
+7. **Scope and scores**: what was checked, what was not, and what the scores mean
+
+Each finding is critical, high, medium, or low. Security findings also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number.
+
+A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the other files, not these two. Both describe open problems, so read them before you share them. The PDF needs Chrome, Chromium, or Edge.
 
 The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.
 
@@ -176,7 +193,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | `skills/run/SKILL.md` | The steps of the audit |
 | `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit |
 | `skills/run/checklists/` | Questions for each area and stack |
-| `skills/run/scripts/` | The safe copy, the support dates, the check of the report |
+| `skills/run/scripts/` | The safe copy, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |
 
 ## Time and cost

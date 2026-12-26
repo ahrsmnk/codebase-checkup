@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { baseScore, rating, VECTOR } from './cvss.mjs'
 
 const AREAS = join(import.meta.dirname, '../checklists/areas')
-const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+const BUILT_FILES = ['REPORT.md', 'SUMMARY.md']
+export const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 const PROOFS = ['Test', 'Command', 'Code', 'Verify', 'Measured']
 const REQUIRED_FIELDS = ['Status', 'Proof', 'Evidence', 'Effect', 'Fix', 'Task']
 const CLOSED_STATUS = /^(Resolved|Closed|Accepted|Not needed)/i
@@ -15,10 +17,14 @@ const TITLE_WORDS = 15
 const FIELD_WORDS = { Evidence: 80, Effect: 50, Fix: 50 }
 const SENTENCE_WORDS = 25
 const INSTRUCTION_WORDS = 20
-const FIRST_PAGE_WORDS = 750
-const FIRST_PAGE_PARTS = ['Goal and answer', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Counts', 'Not checked', 'Improvements']
+const FIRST_PAGE_WORDS = 650
+const FIRST_PAGE_PARTS = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked', 'Improvements']
+const AREAS_HEADING = /^#{2,3} (?:\d+\.\s*)?Areas\s*$/i
+const CHECKED_VALUES = ['Yes', 'Partly', 'No']
 const FIRST_PAGE_LISTS = ['Largest risks', 'Decisions for you', 'Not checked', 'Improvements']
 const FIRST_PAGE_ITEMS = 5
+const PART_WITH_PLACES = 'Improvements'
+const PLACE_IN_CODE = /`[^`\s]+\.[A-Za-z0-9]+:\d+[^`]*`/
 const HOURS_PER_DAY = 8
 const MINUTES_PER_HOUR = 60
 const LONGEST_IN_MINUTES = 90
@@ -35,9 +41,9 @@ const EFFORT_NOTE = 'These are estimates. A person knows the project, and the ti
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?[^`]*`/g
 
-function markdownFiles(folder) {
+export function markdownFiles(folder) {
   return readdirSync(folder)
-    .filter((name) => name.endsWith('.md'))
+    .filter((name) => name.endsWith('.md') && !BUILT_FILES.includes(name))
     .map((name) => ({ name, lines: readFileSync(join(folder, name), 'utf8').split('\n') }))
 }
 
@@ -74,7 +80,7 @@ export function readFindings(files) {
   })
 }
 
-function isOpen(finding) {
+export function isOpen(finding) {
   return !CLOSED_STATUS.test(finding.fields.Status ?? '')
 }
 
@@ -119,7 +125,7 @@ function lengthProblems({ id, title, fields }) {
   ]
 }
 
-function firstPageProblems(files) {
+function firstPageProblems(findings, files) {
   const lines = files.find(({ name }) => name === 'README.md')?.lines
   if (!lines) return ['README.md does not exist']
   const headings = lines.flatMap((line, index) => (/^## /.test(line) ? [{ name: line.slice(3).trim(), index }] : []))
@@ -128,7 +134,9 @@ function firstPageProblems(files) {
     const position = names.indexOf(part)
     return position === -1 ? [] : lines.slice(headings[position].index + 1, headings[position + 1]?.index)
   }
-  const words = countWords(lines.join('\n'))
+  const generated = generatedParts(findings, files)
+  const ownText = withParts(lines.join('\n'), Object.fromEntries(Object.keys(generated).map((part) => [part, ''])))
+  const words = countWords(ownText)
   return [
     ...(names.join('|') === FIRST_PAGE_PARTS.join('|') ? [] : [`README.md must have exactly these parts in this order: ${FIRST_PAGE_PARTS.join(', ')}`]),
     ...FIRST_PAGE_PARTS.filter((part) => names.includes(part) && !bodyOf(part).join('').trim()).map((part) => `README.md: the part "${part}" is empty. Write "None."`),
@@ -136,36 +144,159 @@ function firstPageProblems(files) {
       const items = bodyOf(part).filter((line) => LIST_ITEM.test(line)).length
       return items > FIRST_PAGE_ITEMS ? [`README.md: "${part}" has ${items} items, the limit is ${FIRST_PAGE_ITEMS}`] : []
     }),
+    ...FIRST_PAGE_PARTS.filter((part) => part !== PART_WITH_PLACES).flatMap((part) => {
+      const place = bodyOf(part).join('\n').match(PLACE_IN_CODE)?.[0]
+      return place ? [`README.md: "${part}" names the place ${place}. Only "${PART_WITH_PLACES}" can do that, because the summary is for people outside of the team`] : []
+    }),
     ...firstActionProblems(bodyOf('What to do first'), files),
-    ...(words > FIRST_PAGE_WORDS ? [`README.md has ${words} words, the limit is ${FIRST_PAGE_WORDS}`] : []),
-    ...longSentences('README.md', lines.join('\n'), SENTENCE_WORDS)
+    ...(words > FIRST_PAGE_WORDS ? [`README.md has ${words} words of its own, the limit is ${FIRST_PAGE_WORDS}`] : []),
+    ...longSentences('README.md', ownText, SENTENCE_WORDS),
+    ...Object.entries(generated).filter(([part, content]) => bodyOf(part).join('\n').trim() !== content).map(([part]) => `README.md: "${part}" is not up to date. Run --fill`)
   ]
 }
 
-function areaLabels() {
+export function areaLabels() {
   return Object.fromEntries(markdownFiles(AREAS).map(({ lines }) => {
     const valueOf = (key) => lines.find((line) => line.startsWith(`${key}: `))?.slice(key.length + 2).trim()
     return [valueOf('prefix'), valueOf('label')]
   }))
 }
 
-export function countTable(findings) {
+function nameOf(severity) {
+  return `${severity[0]}${severity.slice(1).toLowerCase()}`
+}
+
+function highest(findings) {
+  return SEVERITIES.find((severity) => findings.some((finding) => finding.severity === severity))
+}
+
+export function prefixOf({ id }) {
+  return id.split('-')[0]
+}
+
+export function checkedAreas(files) {
+  const lines = files.find(({ name }) => name === 'DETAILS.md')?.lines ?? []
+  const start = lines.findIndex((line) => AREAS_HEADING.test(line))
+  if (start === -1) return []
+  const next = lines.findIndex((line, index) => index > start && /^#{1,6} /.test(line))
+  return lines
+    .slice(start + 1, next === -1 ? undefined : next)
+    .filter((line) => /^\|/.test(line))
+    .slice(2)
+    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
+    .map(([label, checked, note]) => ({ label, checked, note }))
+}
+
+export function areaResults(findings, files) {
   const labels = areaLabels()
-  const labelOf = (prefix) => labels[prefix] ?? prefix
   const open = findings.filter(isOpen)
-  const prefixes = [...new Set(open.map(({ id }) => id.split('-')[0]))].sort((one, other) => labelOf(one).localeCompare(labelOf(other), 'en'))
-  const count = (prefix, severity) =>
-    open.filter((finding) => (!prefix || finding.id.startsWith(`${prefix}-`)) && finding.severity === severity).length
-  const row = (label, prefix) => {
-    const counts = SEVERITIES.map((severity) => count(prefix, severity))
-    return `| ${label} | ${counts.join(' | ')} | ${counts.reduce((sum, value) => sum + value, 0)} |`
-  }
+  const labelOf = (finding) => labels[prefixOf(finding)] ?? prefixOf(finding)
+  const checked = checkedAreas(files)
+  const names = [...new Set([...checked.map(({ label }) => label), ...open.map(labelOf)])]
+  const order = (severity) => (severity ? SEVERITIES.indexOf(severity) : SEVERITIES.length)
+  return names
+    .map((label) => {
+      const own = open.filter((finding) => labelOf(finding) === label)
+      const state = checked.find((area) => area.label === label)?.checked
+      const severity = highest(own)
+      const partly = state === 'Partly' ? ', partly checked' : ''
+      return { label, findings: own, severity, result: state === 'No' ? 'Not checked' : `${severity ? `${nameOf(severity)} risk` : 'No problem found'}${partly}` }
+    })
+    .sort((one, other) => order(one.severity) - order(other.severity) || one.label.localeCompare(other.label, 'en'))
+}
+
+export function overallText(findings, files) {
+  const open = findings.filter(isOpen)
+  const severity = highest(open)
+  const counts = SEVERITIES.map((name) => `${open.filter((finding) => finding.severity === name).length} ${name.toLowerCase()}`).join(', ')
+  const gaps = checkedAreas(files).filter(({ checked }) => checked !== 'Yes').map(({ label }) => label)
   return [
-    '| Open findings | Critical | High | Medium | Low | Total |',
-    '| :--- | ---: | ---: | ---: | ---: | ---: |',
-    ...prefixes.map((prefix) => row(labelOf(prefix), prefix)),
-    row('Total')
+    severity ? `**Overall risk: ${nameOf(severity)}.** Open findings: ${open.length} (${counts}).` : '**Overall risk: no open finding.**',
+    'The overall risk is the highest severity of an open finding.',
+    ...(gaps.length > 0 ? [`Not checked, or only partly: ${gaps.join(', ')}.`] : [])
+  ].join(' ')
+}
+
+export function areaTable(findings, files) {
+  const row = (label, result, own) => {
+    const counts = SEVERITIES.map((severity) => own.filter((finding) => finding.severity === severity).length)
+    return `| ${[label, result, ...counts, own.length].join(' | ')} |`
+  }
+  const severity = highest(findings.filter(isOpen))
+  return [
+    '| Area | Result | Critical | High | Medium | Low | Total |',
+    '| :--- | :--- | ---: | ---: | ---: | ---: | ---: |',
+    ...areaResults(findings, files).map(({ label, result, findings: own }) => row(label, result, own)),
+    row('**All**', severity ? `${nameOf(severity)} risk` : 'No problem found', findings.filter(isOpen))
   ].join('\n')
+}
+
+function generatedParts(findings, files) {
+  return { 'Overall result': overallText(findings, files), 'Result by area': areaTable(findings, files), Effort: effortTable(findings, files) }
+}
+
+function withParts(text, contents) {
+  return Object.entries(contents).reduce((result, [part, content]) => {
+    const lines = result.split('\n')
+    const start = lines.findIndex((line) => line.trim() === `## ${part}`)
+    if (start === -1) return result
+    const next = lines.findIndex((line, index) => index > start && /^## /.test(line))
+    return [...lines.slice(0, start + 1), '', content, '', ...(next === -1 ? [] : lines.slice(next))].join('\n')
+  }, text)
+}
+
+function withScores(text) {
+  return text.replace(/^(- \*\*CVSS\*\*:).*?(CVSS:3\.1\/[A-Z:/]+)\)?/gm, (line, field, vector) => {
+    const score = baseScore(vector)
+    return score === undefined ? line : `${field} ${scoreText(score)} (${vector})`
+  })
+}
+
+function scoreText(score) {
+  return `${score.toFixed(1)} ${rating(score)}`
+}
+
+export function fill(folder) {
+  const change = (name, update) => {
+    const path = join(folder, name)
+    if (existsSync(path)) writeFileSync(path, update(readFileSync(path, 'utf8')))
+  }
+  for (const { name } of markdownFiles(folder)) if (name.startsWith('FINDINGS')) change(name, withScores)
+  const files = markdownFiles(folder)
+  change('README.md', (text) => withParts(text, generatedParts(readFindings(files), files)))
+}
+
+function scoreProblems({ id, severity, fields }) {
+  const { CVSS: cvss = '', CWE: cwe = '', CVE: cve = '' } = fields
+  const vector = cvss.match(VECTOR)?.[0]
+  const score = vector && baseScore(vector)
+  const needed = id.startsWith('SEC-')
+  return [
+    ...(needed && !cvss.trim() ? [`${id}: the field CVSS is empty. Give the vector, or "Not scored: <reason>"`] : []),
+    ...(cvss.trim() && !vector && !/^Not scored: \S/.test(cvss) ? [`${id}: CVSS needs a vector of version 3.1, or "Not scored: <reason>"`] : []),
+    ...(vector && score === undefined ? [`${id}: the CVSS vector is not complete: ${vector}`] : []),
+    ...(score !== undefined && !cvss.startsWith(`${scoreText(score)} (`) ? [`${id}: the CVSS score must be "${scoreText(score)} (${vector})". Run --fill`] : []),
+    ...(score !== undefined && rating(score).toUpperCase() !== severity && !fields['Severity note']?.trim()
+      ? [`${id}: the severity is ${nameOf(severity ?? 'LOW')}, but CVSS says ${rating(score)}. Correct one, or give the reason in the field "Severity note"`]
+      : []),
+    ...(needed && !/^(CWE-\d+ \S|None: \S)/.test(cwe.trim()) ? [`${id}: the field CWE needs "CWE-<number> <name>", or "None: <reason>"`] : []),
+    ...(cve.trim() && !/^(CVE-\d{4}-\d{4,}|GHSA(-[a-z0-9]{4}){3}|[A-Z]+-\d{4}-\d+)/.test(cve.trim()) ? [`${id}: the field CVE must start with the ID of an advisory`] : [])
+  ]
+}
+
+function areaProblems(findings, files) {
+  const labels = areaLabels()
+  const areas = checkedAreas(files)
+  if (areas.length === 0) return ['DETAILS.md has no table under the heading "Areas"']
+  const known = Object.values(labels)
+  return [
+    ...areas.filter(({ label }) => !known.includes(label)).map(({ label }) => `DETAILS.md: unknown area "${label}". Use one of: ${known.join(', ')}`),
+    ...areas.filter(({ checked }) => !CHECKED_VALUES.includes(checked)).map(({ label }) => `DETAILS.md: the area "${label}" needs ${CHECKED_VALUES.join(', ')} in the column "Checked"`),
+    ...areas.filter(({ checked, note }) => checked !== 'Yes' && !note).map(({ label }) => `DETAILS.md: say why the area "${label}" was not fully checked`),
+    ...areaResults(findings, files)
+      .filter(({ label, findings: own }) => own.length > 0 && !areas.some((area) => area.label === label && area.checked !== 'No'))
+      .map(({ label }) => `DETAILS.md: the area "${label}" has findings, but the table does not say that it was checked`)
+  ]
 }
 
 function inUnit([from, to], size, unit) {
@@ -289,7 +420,7 @@ function findingProblems(finding, roots) {
   const proof = finding.fields.Proof?.trim().split(/[\s,.(]/)[0]
   if (proof && !PROOFS.includes(proof)) problems.push(`${finding.id}: unknown proof ${proof}`)
   if (proof === 'Verify' && ['CRITICAL', 'HIGH'].includes(finding.severity)) problems.push(`${finding.id}: a finding with the proof Verify cannot be ${finding.severity}`)
-  return [...problems, ...lengthProblems(finding), ...locationProblems(finding, roots)]
+  return [...problems, ...lengthProblems(finding), ...scoreProblems(finding), ...locationProblems(finding, roots)]
 }
 
 function duplicates(values) {
@@ -313,15 +444,13 @@ function planProblems(findings, files) {
 export function check(folder, roots) {
   const files = markdownFiles(folder)
   const findings = readFindings(files)
-  const readme = files.find(({ name }) => name === 'README.md')?.lines.join('\n') ?? ''
   const problems = [
     ...(findings.length === 0 ? ['No finding has a heading in the correct form, for example "## SEC-01"'] : []),
     ...duplicates(findings.map(({ id }) => id)).map((id) => `${id} is used 2 or more times`),
     ...findings.flatMap((finding) => findingProblems(finding, roots)),
     ...planProblems(findings, files),
-    ...(readme.includes(countTable(findings)) ? [] : ['README.md does not have the exact table of --counts']),
-    ...(readme.includes(effortTable(findings, files)) ? [] : ['README.md does not have the exact text of --effort']),
-    ...firstPageProblems(files),
+    ...firstPageProblems(findings, files),
+    ...areaProblems(findings, files),
     ...(files.some(({ name }) => name === 'DETAILS.md') ? [] : ['DETAILS.md does not exist'])
   ]
   return { findings, problems }
@@ -330,31 +459,25 @@ export function check(folder, roots) {
 export function parseArguments(args) {
   const roots = { '': process.cwd() }
   let folder
-  let countsOnly = false
-  let effortOnly = false
+  let shouldFill = false
   for (let index = 0; index < args.length; index += 1) {
-    if (args[index] === '--counts') countsOnly = true
-    else if (args[index] === '--effort') effortOnly = true
+    if (args[index] === '--fill') shouldFill = true
     else if (args[index] === '--root') {
       index += 1
       const [name, path] = args[index].includes('=') ? args[index].split('=') : ['', args[index]]
       roots[name] = resolve(path)
     } else folder = args[index]
   }
-  return { folder, roots, countsOnly, effortOnly }
+  return { folder, roots, shouldFill }
 }
 
 if (import.meta.filename === resolve(process.argv[1])) {
-  const { folder, roots, countsOnly, effortOnly } = parseArguments(process.argv.slice(2))
+  const { folder, roots, shouldFill } = parseArguments(process.argv.slice(2))
   if (!folder || !existsSync(folder)) {
-    console.error('Usage: check-report.mjs <output folder> [--counts | --effort] [--root <path>] [--root <name>=<path>]...')
+    console.error('Usage: check-report.mjs <output folder> [--fill] [--root <path>] [--root <name>=<path>]...')
     process.exitCode = 2
-  } else if (countsOnly) {
-    console.log(countTable(readFindings(markdownFiles(folder))))
-  } else if (effortOnly) {
-    const files = markdownFiles(folder)
-    console.log(effortTable(readFindings(files), files))
   } else {
+    if (shouldFill) fill(folder)
     const { findings, problems } = check(folder, roots)
     for (const problem of problems) console.error(problem)
     console.log(`${findings.length} findings, ${problems.length} problems`)
