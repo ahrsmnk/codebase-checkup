@@ -1,5 +1,6 @@
 ---
 prefix: REL
+label: Reliability
 scopes: frontend, mobile, backend, infrastructure
 ---
 

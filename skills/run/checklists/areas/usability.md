@@ -1,5 +1,6 @@
 ---
 prefix: UX
+label: Usability and accessibility
 scopes: frontend, mobile
 ---
 

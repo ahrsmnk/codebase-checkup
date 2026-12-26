@@ -1,5 +1,6 @@
 ---
 prefix: INT
+label: Between the parts
 scopes: all, related
 ---
 

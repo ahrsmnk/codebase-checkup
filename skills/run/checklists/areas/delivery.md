@@ -1,5 +1,6 @@
 ---
 prefix: OPS
+label: Delivery and operations
 scopes: frontend, mobile, backend, infrastructure
 ---
 

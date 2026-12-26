@@ -4,17 +4,18 @@
 
 | File | Content |
 | :--- | :--- |
-| `README.md` | Summary, baseline, priorities, counts, not checked, refuted |
+| `README.md` | The first page: the goal and its answer, risks, what to do first, decisions, counts |
 | `FINDINGS.md` | All findings, in the order of their prefix. Above 40 findings, use one `FINDINGS-<PREFIX>.md` for each prefix |
 | `DECISIONS.md` | Decisions of the owner, `D-01` and up. Status: `Confirmed`, `Proposed`, or `Open` |
 | `PLAN.md` | The only plan: phases and tasks, `T-100` and up |
+| `DETAILS.md` | Priorities, measurements, all that was not checked, refuted candidates, method |
 | `COMPARISON.md`, `history/` | Only after a re-audit |
 
-One finding has one ID and one place. Other files link to it. The language is plain, short English, or the language of the existing documents.
+One finding has one ID and one place. Other files link to it. Write as `writing.md` says. The language is English, or the language of the existing documents. The headings, the field names, and the proof names stay in English, because `check-report.mjs` reads them.
 
 ## Prefixes
 
-The `prefix` line of each area checklist gives the prefix. Number from `01` in the order of severity.
+The `prefix` line of each area checklist gives the prefix. Number from `01` in the order of severity. The `label` line gives the full name of the area. Use the full name in each heading, table, and text. The prefix is only a part of an ID.
 
 ## `FINDINGS.md`
 
@@ -31,19 +32,58 @@ The `prefix` line of each area checklist gives the prefix. Number from `01` in t
 - **Task**: T-201
 ```
 
-Each finding has exactly these fields. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
+Put the findings of one area under a heading with its full name, for example `# Security`. Each finding has exactly these fields. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
+
+Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 50, **Fix** 50. If a fix needs more, put the steps in its task. If the evidence has many places, give the 3 most important ones and the count, and put the full list in `DETAILS.md`.
 
 ## `README.md`
 
-1. Project, date, commit, scope, related repositories with their commits, and the method in 2 sentences.
-2. **Summary**: the largest risks first, in words that an owner who does not read code can use. At most 5.
-3. **Priorities**: each quality attribute with its priority and reason. Then the costly flows.
-4. **Counts**: the exact table from `check-report.mjs <output folder> --counts`. Do not type it yourself.
-5. **Critical and high findings**, with a link and the task.
-6. **Measured baseline**: a table with the value and the command.
-7. **Not checked**: areas, tools, environments, stacks without a checklist, and commands that failed. Never leave it empty.
-8. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
-9. The severity scale, and the rules: change a status when the fix merges, do not delete findings.
+The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 700 words. Use exactly these headings, in this order. If a part is empty, write "None."
+
+```markdown
+# Audit of <project>
+
+<date>, commit <commit>, scope <scope>. Related: <name> at <commit>. [Details](DETAILS.md)
+
+## Goal and answer
+**Goal**: <the goal of the owner in one sentence, or "General audit">
+- **<question from the goal>** <the answer in 1 or 2 sentences, with links to the findings>
+
+## Largest risks
+1. **<what can happen, in words for a person who does not read code>** <effect in one sentence>. [SEC-01](FINDINGS.md#sec-01)
+
+## What to do first
+1. **<action>** <reason in one sentence>. Size S. [T-100](PLAN.md)
+
+## Decisions for you
+- **<question>** Recommendation: <option>. [D-01](DECISIONS.md)
+
+## Counts
+
+## Not checked
+
+## Improvements
+- **<change>** <what gets better, and where>.
+```
+
+- **Goal and answer**: answer each question of the goal, also when the answer is good. Use one of these: a problem with its findings; "No problem found" with what was checked; "Not checked" with the reason. Never write "no problem" for a part that nobody checked. For a general audit, give the overall result in 1 or 2 sentences.
+- **Largest risks**: at most 5. Do not list a low finding here.
+- **What to do first**: at most 5 actions, in the order to do them. Each one is a task of the plan. Prefer an action that removes a large risk with a small change.
+- **Decisions for you**: at most 5, the ones that stop other work first.
+- **Counts**: the exact table from `check-report.mjs <output folder> --counts`. Do not type it yourself.
+- **Not checked**: at most 5 lines with the most important gaps. Never leave it empty. The full list is in `DETAILS.md`.
+- **Improvements**: at most 5 changes that are useful but are not defects, for example a missing type of test or a simpler structure. Each one needs a place in this project and a benefit. They have no ID, no severity, and no task, and they are not in the counts. A defect without proof does not go here: it is a finding with the proof `Verify`.
+
+## `DETAILS.md`
+
+For the person who does the work or wants to check the audit:
+
+1. The method in 2 sentences, the severity scale, and the rules: change a status when the fix merges, do not delete findings.
+2. **Priorities**: each quality attribute with its priority and reason. Then the costly flows.
+3. **Critical and high findings**: a table with a link and the task.
+4. **Measured baseline**: a table with the value and the command.
+5. **Not checked**: the full list of areas, tools, environments, stacks without a checklist, and commands that failed.
+6. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
 
 ## `DECISIONS.md`
 

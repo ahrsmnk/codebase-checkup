@@ -77,7 +77,13 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run infrastructure` | Only the infrastructure code |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
-You can add your priorities as text: `/project-audit:run backend focus on payments and refunds`.
+You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
+
+```text
+/project-audit:run backend we launch in March, I worry about refunds
+```
+
+The audit turns the goal into questions, looks harder there, and answers them at the top of the report. It still reports the other defects that it finds.
 
 Commit your work first. The audit reads the last commit, not your open changes.
 
@@ -93,10 +99,13 @@ The variable is necessary. Without it, `claude -p` stops the agents 10 minutes a
 
 | File in `audit/` | Content |
 | :--- | :--- |
-| `README.md` | The largest risks, numbers, what was not checked, what was refuted |
+| `README.md` | The first page: the answer to your goal, the largest risks, what to do first, your decisions, numbers, and improvements |
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
 | `PLAN.md` | Phases and tasks: `T-100` |
+| `DETAILS.md` | Measurements, all that was not checked, and what was refuted |
+
+The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.
 
 The copy of the code, the measurements, and the proof tests are in `~/.cache/project-audit/`. The audit deletes nothing there. Delete old folders by hand.
 
@@ -126,7 +135,7 @@ You do not have to register a stack. A project with an unknown stack gets the ar
   ---
   ```
 
-- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters) and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
+- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
 
 Write questions that can be answered from the code. Write no version numbers: they become old.
 
@@ -143,7 +152,7 @@ npm run validate
 | Path | Content |
 | :--- | :--- |
 | `skills/run/SKILL.md` | The steps of the audit |
-| `skills/run/reference/` | Measurements, evidence and severity, report format, re-audit |
+| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit |
 | `skills/run/checklists/` | Questions for each area and stack |
 | `skills/run/scripts/` | The safe copy, the support dates, the check of the report |
 | `agents/` | The reviewer and the skeptic |

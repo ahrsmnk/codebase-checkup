@@ -26,6 +26,14 @@ Each finding has one proof type:
 
 End the output file with a table "Checklist answers": one row for each question of your area checklists and for each row of the lists that you got. The answer is the title of a finding, "correct" with the file and line that shows it, "does not apply", or "not checked" with the reason. A question without an answer means that the work is not finished. "Read, not tested" next to a wrong default, a hidden error, or a missing check is a candidate, not an answer.
 
+## Goal of the owner
+
+If the brief has questions from the goal, answer each one that fits your areas in a table "Goal answers": the question, the answer, and the finding or the file and line that shows it. The goal says where to look harder. It does not prove that a defect exists there, and it does not limit what you report.
+
+## Improvements
+
+At the end of the output file, you can list at most 3 improvements: changes that are useful but are not defects. For each: the change, the place, and the benefit. Do not put a defect here because its proof is missing.
+
 ## Tests as proof
 
 - Write proof tests only in the copy, with file names that start with `audit-proof-<your name>-`. Change no existing file in the copy: other reviewers use it. If you must change one, make your own copy in the work folder.
@@ -58,4 +66,4 @@ Set the severity from the effect in this project, not from the label of a tool. 
 - **Fix**: The smallest change that removes the cause.
 ```
 
-Write short sentences in plain English. One cause is one finding. List all places of the same cause in one finding.
+Write as `writing.md` says. One cause is one finding. List all places of the same cause in one finding.

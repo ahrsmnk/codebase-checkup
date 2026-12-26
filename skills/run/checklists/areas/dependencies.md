@@ -1,5 +1,6 @@
 ---
 prefix: DEP
+label: Dependencies and versions
 scopes: frontend, mobile, backend, infrastructure
 ---
 
