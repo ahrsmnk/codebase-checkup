@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const AREAS = join(import.meta.dirname, '../checklists/areas')
-const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+const BUILT_FILES = ['REPORT.md', 'SUMMARY.md']
+export const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 const PROOFS = ['Test', 'Command', 'Code', 'Verify', 'Measured']
 const REQUIRED_FIELDS = ['Status', 'Proof', 'Evidence', 'Effect', 'Fix', 'Task']
 const CLOSED_STATUS = /^(Resolved|Closed|Accepted|Not needed)/i
@@ -19,6 +20,8 @@ const FIRST_PAGE_WORDS = 750
 const FIRST_PAGE_PARTS = ['Goal and answer', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Counts', 'Not checked', 'Improvements']
 const FIRST_PAGE_LISTS = ['Largest risks', 'Decisions for you', 'Not checked', 'Improvements']
 const FIRST_PAGE_ITEMS = 5
+const PART_WITH_PLACES = 'Improvements'
+const PLACE_IN_CODE = /`[^`\s]+\.[A-Za-z0-9]+:\d+[^`]*`/
 const HOURS_PER_DAY = 8
 const MINUTES_PER_HOUR = 60
 const LONGEST_IN_MINUTES = 90
@@ -35,9 +38,9 @@ const EFFORT_NOTE = 'These are estimates. A person knows the project, and the ti
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?[^`]*`/g
 
-function markdownFiles(folder) {
+export function markdownFiles(folder) {
   return readdirSync(folder)
-    .filter((name) => name.endsWith('.md'))
+    .filter((name) => name.endsWith('.md') && !BUILT_FILES.includes(name))
     .map((name) => ({ name, lines: readFileSync(join(folder, name), 'utf8').split('\n') }))
 }
 
@@ -74,7 +77,7 @@ export function readFindings(files) {
   })
 }
 
-function isOpen(finding) {
+export function isOpen(finding) {
   return !CLOSED_STATUS.test(finding.fields.Status ?? '')
 }
 
@@ -136,13 +139,17 @@ function firstPageProblems(files) {
       const items = bodyOf(part).filter((line) => LIST_ITEM.test(line)).length
       return items > FIRST_PAGE_ITEMS ? [`README.md: "${part}" has ${items} items, the limit is ${FIRST_PAGE_ITEMS}`] : []
     }),
+    ...FIRST_PAGE_PARTS.filter((part) => part !== PART_WITH_PLACES).flatMap((part) => {
+      const place = bodyOf(part).join('\n').match(PLACE_IN_CODE)?.[0]
+      return place ? [`README.md: "${part}" names the place ${place}. Only "${PART_WITH_PLACES}" can do that, because the summary is for people outside of the team`] : []
+    }),
     ...firstActionProblems(bodyOf('What to do first'), files),
     ...(words > FIRST_PAGE_WORDS ? [`README.md has ${words} words, the limit is ${FIRST_PAGE_WORDS}`] : []),
     ...longSentences('README.md', lines.join('\n'), SENTENCE_WORDS)
   ]
 }
 
-function areaLabels() {
+export function areaLabels() {
   return Object.fromEntries(markdownFiles(AREAS).map(({ lines }) => {
     const valueOf = (key) => lines.find((line) => line.startsWith(`${key}: `))?.slice(key.length + 2).trim()
     return [valueOf('prefix'), valueOf('label')]

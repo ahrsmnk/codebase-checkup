@@ -9,6 +9,7 @@
 | `DECISIONS.md` | Decisions of the owner, `D-01` and up. Status: `Confirmed`, `Proposed`, or `Open` |
 | `PLAN.md` | The only plan: phases and tasks, `T-100` and up |
 | `DETAILS.md` | Priorities, measurements, all that was not checked, refuted candidates, method |
+| `REPORT.md`, `SUMMARY.md` | Made by `build-report.mjs` from the other files, to share. Never edit them |
 | `COMPARISON.md`, `history/` | Only after a re-audit |
 
 One finding has one ID and one place. Other files link to it. Write as `writing.md` says. The language is English, or the language of the existing documents. The headings, the field names, and the proof names stay in English, because `check-report.mjs` reads them.
@@ -38,7 +39,7 @@ Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 
 
 ## `README.md`
 
-The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 750 words. Use exactly these headings, in this order. If a part is empty, write "None."
+The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 750 words. Use exactly these headings, in this order. If a part is empty, write "None." All parts except "Improvements" also go to `SUMMARY.md`, for people outside of the team. Do not name files or lines there, and say what can happen, not how to attack it.
 
 ```markdown
 # Audit of <project>
@@ -81,13 +82,13 @@ The first page. The owner reads only this page, so it must be enough to decide w
 
 ## `DETAILS.md`
 
-For the person who does the work or wants to check the audit:
+For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" also goes to `REPORT.md`.
 
 1. The method in 2 sentences, the severity scale, and the rules: change a status when the fix merges, do not delete findings.
 2. **Priorities**: each quality attribute with its priority and reason. Then the costly flows.
 3. **Critical and high findings**: a table with a link and the task.
 4. **Measured baseline**: a table with the value and the command.
-5. **Not checked**: the full list of areas, tools, environments, stacks without a checklist, and commands that failed.
+5. **Not checked**: under a heading `## Not checked`, the full list of areas, tools, environments, stacks without a checklist, and commands that failed.
 6. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
 
 ## `DECISIONS.md`
@@ -112,3 +113,12 @@ Only questions that the owner must answer: business rules, accepted risks, money
 - For each task a section `### T-xxx` with the steps and a line **Done when** that can be checked.
 - One task is one change that can be reviewed. Small findings with the same files can share a task.
 - Each open finding has a task. Each task has a finding or a decision.
+
+## `REPORT.md` and `SUMMARY.md`
+
+`build-report.mjs <output folder>` makes both. `--pdf` also makes a PDF of each.
+
+- `REPORT.md` stands alone: the first page, all open findings with the most severe first, the table of the plan, the decisions, and all that was not checked. It is for the team and for the person who is responsible.
+- `SUMMARY.md` is the first page without links and improvements. It is for people who do not see the code.
+
+The script stops when a text has a path of this computer, for example the work folder. Put such paths only in `DETAILS.md`, outside of "Not checked".
