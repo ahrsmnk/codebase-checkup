@@ -56,7 +56,7 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
 6. Ask which one to start, with the question tool if you have it. In the same step, and in the same call of the tool, ask what the arguments do not say:
-   - **The mode**: `standard` (one review of the code) or `thorough` (3 independent reviews of the code, then the findings are merged). Explain them with these words, and give the number of reviewers for each. Warn that `thorough` starts about 3 times as many reviewers, so it uses many more tokens. Nobody has measured how much more: give no number of tokens. Recommend `standard`, unless the project or the goal gives a reason for `thorough`: money, health data, or safety. Name that reason.
+   - **The mode**: `standard` (one review of the code) or `thorough` (3 independent reviews of the code, then the findings are merged). Explain them with these words, and give the number of reviewers for each. Warn that `thorough` starts about 3 times as many reviewers, so it uses many more tokens. There is only one measurement, on a very small project: give no number of tokens. Recommend `standard`, unless the project or the goal gives a reason for `thorough`: money, health data, or safety. Name that reason.
    - **The goal**: what the user wants from this audit: a worry, an area, a date, or a decision that depends on it. The goal is optional.
 
    The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `thorough`.
@@ -133,9 +133,9 @@ Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each 
 
 1. Merge duplicates: one cause is one finding. In `thorough`, also merge across the sets:
    - Write the merged candidates to new files in `<work folder>/candidates/`, and copy the best proof of each to `<work folder>/proofs/`. Name only the new path of the proof in the candidate. If the sets give different severities, keep the highest one that has a reason. The skeptic checks it.
-   - Note in `<work folder>/found-by.md` how many sets found each cause. Your own `dependencies` findings have no number.
+   - Count how many sets found each cause, but write the counts to no file yet. A skeptic can open each file in the work folder. Write `<work folder>/found-by.md` only after all skeptics are finished. Your own `dependencies` findings have no number.
    - Keep a candidate that only one set found, with its severity. If another set answered "correct" there, it is still a candidate. The skeptics decide.
-   - Do not tell a skeptic the number of sets, their folders, or `found-by.md`. It would change the verdict.
+   - Do not tell a skeptic that there were sets, their folders, or the counts. It would change the verdict.
 2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics, or 8 in `thorough`. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
 3. Open the cited lines of each low candidate yourself. Drop it if the lines do not show it.
 4. Use the verdicts. A decided candidate goes to a list "Already decided", with the ID of the decision, and is not a finding. A refuted candidate goes to the list "Refuted" in the report, with one line of reason. A candidate that nobody could prove or refute gets the proof `Verify`, and never the severity critical or high.
