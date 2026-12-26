@@ -15,10 +15,23 @@ const TITLE_WORDS = 15
 const FIELD_WORDS = { Evidence: 80, Effect: 50, Fix: 50 }
 const SENTENCE_WORDS = 25
 const INSTRUCTION_WORDS = 20
-const FIRST_PAGE_WORDS = 700
-const FIRST_PAGE_PARTS = ['Goal and answer', 'Largest risks', 'What to do first', 'Decisions for you', 'Counts', 'Not checked', 'Improvements']
-const FIRST_PAGE_LISTS = ['Largest risks', 'What to do first', 'Decisions for you', 'Not checked', 'Improvements']
+const FIRST_PAGE_WORDS = 750
+const FIRST_PAGE_PARTS = ['Goal and answer', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Counts', 'Not checked', 'Improvements']
+const FIRST_PAGE_LISTS = ['Largest risks', 'Decisions for you', 'Not checked', 'Improvements']
 const FIRST_PAGE_ITEMS = 5
+const HOURS_PER_DAY = 8
+const MINUTES_PER_HOUR = 60
+const LONGEST_IN_MINUTES = 90
+const SIZES = {
+  S: { personHours: [1, 4], agentMinutes: [5, 10] },
+  M: { personHours: [8, 16], agentMinutes: [10, 30] },
+  L: { personHours: [24, 40], agentMinutes: [30, 90] },
+  XL: { personHours: [48, 80], agentMinutes: [90, 240] }
+}
+const TASK_ROW = /^\|\s*(?:\[|\*\*)*(T-\d+)/
+const FINISHED_TASK = /^(Done|Not needed)/i
+const SEVERE = ['CRITICAL', 'HIGH']
+const EFFORT_NOTE = 'These are estimates. A person knows the project, and the time has tests and review. An agent writes and tests the change; the review by a person is extra. Waiting for decisions is not included.'
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?[^`]*`/g
 
@@ -115,7 +128,6 @@ function firstPageProblems(files) {
     const position = names.indexOf(part)
     return position === -1 ? [] : lines.slice(headings[position].index + 1, headings[position + 1]?.index)
   }
-  const planTasks = files.filter(({ name }) => name.startsWith('PLAN')).flatMap(({ lines: planLines }) => planLines.flatMap((line) => line.match(TASK_HEADING)?.[1] ?? []))
   const words = countWords(lines.join('\n'))
   return [
     ...(names.join('|') === FIRST_PAGE_PARTS.join('|') ? [] : [`README.md must have exactly these parts in this order: ${FIRST_PAGE_PARTS.join(', ')}`]),
@@ -124,9 +136,7 @@ function firstPageProblems(files) {
       const items = bodyOf(part).filter((line) => LIST_ITEM.test(line)).length
       return items > FIRST_PAGE_ITEMS ? [`README.md: "${part}" has ${items} items, the limit is ${FIRST_PAGE_ITEMS}`] : []
     }),
-    ...bodyOf('What to do first')
-      .filter((line) => LIST_ITEM.test(line) && !(line.match(/T-\d+/g) ?? []).some((task) => planTasks.includes(task)))
-      .map((line) => `README.md: this action has no task of the plan: "${plainText(line).slice(0, 60)}"`),
+    ...firstActionProblems(bodyOf('What to do first'), files),
     ...(words > FIRST_PAGE_WORDS ? [`README.md has ${words} words, the limit is ${FIRST_PAGE_WORDS}`] : []),
     ...longSentences('README.md', lines.join('\n'), SENTENCE_WORDS)
   ]
@@ -156,6 +166,97 @@ export function countTable(findings) {
     ...prefixes.map((prefix) => row(labelOf(prefix), prefix)),
     row('Total')
   ].join('\n')
+}
+
+function inUnit([from, to], size, unit) {
+  const halves = (value) => Math.max(0.5, Math.round((value / size) * 2) / 2)
+  const [low, high] = [halves(from), halves(to)]
+  return low === high ? `about ${high} ${unit}` : `${low} to ${high} ${unit}`
+}
+
+function personTime(hours) {
+  return hours[1] <= HOURS_PER_DAY ? `${hours[0]} to ${hours[1]} hours` : inUnit(hours, HOURS_PER_DAY, 'days')
+}
+
+function agentTime(minutes) {
+  return minutes[1] <= LONGEST_IN_MINUTES ? `${minutes[0]} to ${minutes[1]} minutes` : inUnit(minutes, MINUTES_PER_HOUR, 'hours')
+}
+
+function planRows(files) {
+  return files.filter(({ name }) => name.startsWith('PLAN')).flatMap(({ lines }) =>
+    lines.filter((line) => TASK_ROW.test(line)).map((line) => {
+      const task = line.match(TASK_ROW)[1]
+      const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
+      return {
+        task,
+        cells,
+        size: cells.find((cell) => Object.hasOwn(SIZES, cell)),
+        needs: (line.match(/T-\d+/g) ?? []).filter((other) => other !== task),
+        finished: cells.some((cell) => FINISHED_TASK.test(cell))
+      }
+    })
+  )
+}
+
+function withNeeds(tasks, rows) {
+  const all = new Set()
+  const add = (task) => {
+    if (all.has(task)) return
+    all.add(task)
+    rows.find((row) => row.task === task)?.needs.forEach(add)
+  }
+  tasks.forEach(add)
+  return all
+}
+
+export function effortTable(findings, files) {
+  const rows = planRows(files)
+  const severeTasks = findings
+    .filter((finding) => isOpen(finding) && SEVERE.includes(finding.severity))
+    .flatMap((finding) => finding.fields.Task?.match(/T-\d+/g) ?? [])
+  const severe = withNeeds(severeTasks, rows)
+  const line = (label, selected) => {
+    const open = selected.filter(({ size, finished }) => size && !finished)
+    const sum = (key) => [0, 1].map((end) => open.reduce((total, { size }) => total + SIZES[size][key][end], 0))
+    const times = open.length === 0 ? ['none', 'none'] : [personTime(sum('personHours')), agentTime(sum('agentMinutes'))]
+    return `| ${[label, open.length, ...times].join(' | ')} |`
+  }
+  return [
+    '| Work | Tasks | One person | One coding agent |',
+    '| :--- | ---: | :--- | :--- |',
+    line('Critical and high findings, with the tasks that they need', rows.filter(({ task }) => severe.has(task))),
+    line('Full plan', rows),
+    '',
+    EFFORT_NOTE
+  ].join('\n')
+}
+
+function sizeProblems(files) {
+  return planRows(files).flatMap(({ task, cells, size }) => {
+    if (!size) return [`${task}: the plan has no size (${Object.keys(SIZES).join(', ')}) in a column of its own`]
+    const times = [personTime(SIZES[size].personHours), agentTime(SIZES[size].agentMinutes)]
+    return times.filter((time) => !cells.includes(time)).map((time) => `${task}: the size ${size} needs a column with "${time}"`)
+  })
+}
+
+function firstActionProblems(lines, files) {
+  const rows = planRows(files)
+  const actions = lines.filter((line) => /^\|/.test(line)).slice(2)
+  return [
+    ...(actions.length > FIRST_PAGE_ITEMS ? [`README.md: "What to do first" has ${actions.length} rows, the limit is ${FIRST_PAGE_ITEMS}`] : []),
+    ...actions.flatMap((line) => {
+      const row = rows.find(({ task }) => line.includes(task))
+      const start = plainText(line).slice(0, 60)
+      if (!row) return [`README.md: this action has no task of the plan: "${start}"`]
+      if (!row.size) return []
+      const cells = line.split('|').slice(1, -1).map((cell) => cell.trim())
+      const expected = [row.size, personTime(SIZES[row.size].personHours), agentTime(SIZES[row.size].agentMinutes)]
+      return [
+        ...(cells[1] ? [] : [`README.md: the action for ${row.task} does not say what happens without it`]),
+        ...expected.filter((value) => !cells.includes(value)).map((value) => `README.md: the action for ${row.task} needs a column with "${value}"`)
+      ]
+    })
+  ]
 }
 
 function lineCount(path) {
@@ -204,7 +305,9 @@ function planProblems(findings, files) {
   )
   const planText = plan.lines.join('\n')
   const notInPlan = findings.filter((finding) => isOpen(finding) && !planText.includes(finding.id)).map(({ id }) => `${id}: the plan does not name it`)
-  return [...duplicates(taskHeadings).map((task) => `${task} has 2 or more sections`), ...missingTasks, ...notInPlan]
+  const tasksInTable = planRows(files).map(({ task }) => task)
+  const notInTable = taskHeadings.filter((task) => !tasksInTable.includes(task)).map((task) => `${task} has no row in the table of the plan`)
+  return [...duplicates(taskHeadings).map((task) => `${task} has 2 or more sections`), ...missingTasks, ...notInPlan, ...notInTable, ...sizeProblems(files)]
 }
 
 export function check(folder, roots) {
@@ -217,6 +320,7 @@ export function check(folder, roots) {
     ...findings.flatMap((finding) => findingProblems(finding, roots)),
     ...planProblems(findings, files),
     ...(readme.includes(countTable(findings)) ? [] : ['README.md does not have the exact table of --counts']),
+    ...(readme.includes(effortTable(findings, files)) ? [] : ['README.md does not have the exact text of --effort']),
     ...firstPageProblems(files),
     ...(files.some(({ name }) => name === 'DETAILS.md') ? [] : ['DETAILS.md does not exist'])
   ]
@@ -227,24 +331,29 @@ export function parseArguments(args) {
   const roots = { '': process.cwd() }
   let folder
   let countsOnly = false
+  let effortOnly = false
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === '--counts') countsOnly = true
+    else if (args[index] === '--effort') effortOnly = true
     else if (args[index] === '--root') {
       index += 1
       const [name, path] = args[index].includes('=') ? args[index].split('=') : ['', args[index]]
       roots[name] = resolve(path)
     } else folder = args[index]
   }
-  return { folder, roots, countsOnly }
+  return { folder, roots, countsOnly, effortOnly }
 }
 
 if (import.meta.filename === resolve(process.argv[1])) {
-  const { folder, roots, countsOnly } = parseArguments(process.argv.slice(2))
+  const { folder, roots, countsOnly, effortOnly } = parseArguments(process.argv.slice(2))
   if (!folder || !existsSync(folder)) {
-    console.error('Usage: check-report.mjs <output folder> [--counts] [--root <path>] [--root <name>=<path>]...')
+    console.error('Usage: check-report.mjs <output folder> [--counts | --effort] [--root <path>] [--root <name>=<path>]...')
     process.exitCode = 2
   } else if (countsOnly) {
     console.log(countTable(readFindings(markdownFiles(folder))))
+  } else if (effortOnly) {
+    const files = markdownFiles(folder)
+    console.log(effortTable(readFindings(files), files))
   } else {
     const { findings, problems } = check(folder, roots)
     for (const problem of problems) console.error(problem)

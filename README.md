@@ -99,10 +99,10 @@ The variable is necessary. Without it, `claude -p` stops the agents 10 minutes a
 
 | File in `audit/` | Content |
 | :--- | :--- |
-| `README.md` | The first page: the answer to your goal, the largest risks, what to do first, your decisions, numbers, and improvements |
+| `README.md` | The first page: the answer to your goal, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
-| `PLAN.md` | Phases and tasks: `T-100` |
+| `PLAN.md` | Phases and tasks: `T-100`. Each has a size, the time for one person, and the time for one coding agent |
 | `DETAILS.md` | Measurements, all that was not checked, and what was refuted |
 
 The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.

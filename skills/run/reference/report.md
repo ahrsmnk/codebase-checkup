@@ -4,7 +4,7 @@
 
 | File | Content |
 | :--- | :--- |
-| `README.md` | The first page: the goal and its answer, risks, what to do first, decisions, counts |
+| `README.md` | The first page: the goal and its answer, risks, what to do first, effort, decisions, counts |
 | `FINDINGS.md` | All findings, in the order of their prefix. Above 40 findings, use one `FINDINGS-<PREFIX>.md` for each prefix |
 | `DECISIONS.md` | Decisions of the owner, `D-01` and up. Status: `Confirmed`, `Proposed`, or `Open` |
 | `PLAN.md` | The only plan: phases and tasks, `T-100` and up |
@@ -38,7 +38,7 @@ Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 
 
 ## `README.md`
 
-The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 700 words. Use exactly these headings, in this order. If a part is empty, write "None."
+The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 750 words. Use exactly these headings, in this order. If a part is empty, write "None."
 
 ```markdown
 # Audit of <project>
@@ -53,7 +53,11 @@ The first page. The owner reads only this page, so it must be enough to decide w
 1. **<what can happen, in words for a person who does not read code>** <effect in one sentence>. [SEC-01](FINDINGS.md#sec-01)
 
 ## What to do first
-1. **<action>** <reason in one sentence>. Size S. [T-100](PLAN.md)
+| Action | If you do not do it | Size | One person | One coding agent |
+| :--- | :--- | :--- | :--- | :--- |
+| **<action>** [T-100](PLAN.md) | <what happens, to whom, and how easily> | S | 1 to 4 hours | 5 to 10 minutes |
+
+## Effort
 
 ## Decisions for you
 - **<question>** Recommendation: <option>. [D-01](DECISIONS.md)
@@ -68,7 +72,8 @@ The first page. The owner reads only this page, so it must be enough to decide w
 
 - **Goal and answer**: answer each question of the goal, also when the answer is good. Use one of these: a problem with its findings; "No problem found" with what was checked; "Not checked" with the reason. Never write "no problem" for a part that nobody checked. For a general audit, give the overall result in 1 or 2 sentences.
 - **Largest risks**: at most 5. Do not list a low finding here.
-- **What to do first**: at most 5 actions, in the order to do them. Each one is a task of the plan. Prefer an action that removes a large risk with a small change.
+- **What to do first**: at most 5 actions, in the order to do them. Each one is a task of the plan. Prefer an action that removes a large risk with a small change. The second column is the cost of not fixing it, in at most 25 words: the effect from the findings, in words for the owner. Use a number only if the audit measured it or the project states it.
+- **Effort**: the exact text from `check-report.mjs <output folder> --effort`. Do not type it yourself.
 - **Decisions for you**: at most 5, the ones that stop other work first.
 - **Counts**: the exact table from `check-report.mjs <output folder> --counts`. Do not type it yourself.
 - **Not checked**: at most 5 lines with the most important gaps. Never leave it empty. The full list is in `DETAILS.md`.
@@ -92,7 +97,18 @@ Only questions that the owner must answer: business rules, accepted risks, money
 ## `PLAN.md`
 
 - Phases in this order when they apply: urgent (fixed dates and active loss), safety net (tests, checks, monitoring), security and correctness, reliability, upgrades, architecture.
-- A table with the task, the title, the findings, the size (S: up to half a day, M: 1 to 2 days, L: 3 to 5 days, XL: more), what it depends on, and the status.
+- A table with one column for each of these: the task, the title, the findings, the size, the time for one person, the time for one coding agent, what it depends on, and the status (`Open`, `Done`, or `Not needed`). Do not write the ID of another task in the title.
+- Choose the size from the change, its tests, and its review. Then copy the times of that size:
+
+  | Size | One person | One coding agent |
+  | :--- | :--- | :--- |
+  | S | 1 to 4 hours | 5 to 10 minutes |
+  | M | 1 to 2 days | 10 to 30 minutes |
+  | L | 3 to 5 days | 30 to 90 minutes |
+  | XL | 6 to 10 days | 1.5 to 4 hours |
+
+  A person knows the project. An agent writes the change and runs its tests, and a person still reviews it. If the tests or the build of the project are slow, say so under the table, with the measured time. Divide a task that is larger than XL.
+- Give time only. Do not give a price for the work.
 - For each task a section `### T-xxx` with the steps and a line **Done when** that can be checked.
 - One task is one change that can be reviewed. Small findings with the same files can share a task.
 - Each open finding has a task. Each task has a finding or a decision.
