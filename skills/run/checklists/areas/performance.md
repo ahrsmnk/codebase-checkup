@@ -1,5 +1,6 @@
 ---
 prefix: PER
+label: Performance
 scopes: frontend, mobile, backend, infrastructure
 ---
 

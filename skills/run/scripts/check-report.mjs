@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
+const AREAS = join(import.meta.dirname, '../checklists/areas')
 const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 const PROOFS = ['Test', 'Command', 'Code', 'Verify', 'Measured']
 const REQUIRED_FIELDS = ['Status', 'Proof', 'Evidence', 'Effect', 'Fix', 'Task']
@@ -131,9 +132,18 @@ function firstPageProblems(files) {
   ]
 }
 
+function areaLabels() {
+  return Object.fromEntries(markdownFiles(AREAS).map(({ lines }) => {
+    const valueOf = (key) => lines.find((line) => line.startsWith(`${key}: `))?.slice(key.length + 2).trim()
+    return [valueOf('prefix'), valueOf('label')]
+  }))
+}
+
 export function countTable(findings) {
+  const labels = areaLabels()
+  const labelOf = (prefix) => labels[prefix] ?? prefix
   const open = findings.filter(isOpen)
-  const prefixes = [...new Set(open.map(({ id }) => id.split('-')[0]))].sort()
+  const prefixes = [...new Set(open.map(({ id }) => id.split('-')[0]))].sort((one, other) => labelOf(one).localeCompare(labelOf(other), 'en'))
   const count = (prefix, severity) =>
     open.filter((finding) => (!prefix || finding.id.startsWith(`${prefix}-`)) && finding.severity === severity).length
   const row = (label, prefix) => {
@@ -143,7 +153,7 @@ export function countTable(findings) {
   return [
     '| Open findings | Critical | High | Medium | Low | Total |',
     '| :--- | ---: | ---: | ---: | ---: | ---: |',
-    ...prefixes.map((prefix) => row(prefix, prefix)),
+    ...prefixes.map((prefix) => row(labelOf(prefix), prefix)),
     row('Total')
   ].join('\n')
 }

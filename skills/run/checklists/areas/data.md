@@ -1,5 +1,6 @@
 ---
 prefix: DAT
+label: Data
 scopes: backend, infrastructure
 ---
 

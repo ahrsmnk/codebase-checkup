@@ -1,5 +1,6 @@
 ---
 prefix: COR
+label: Correctness
 scopes: frontend, mobile, backend
 ---
 

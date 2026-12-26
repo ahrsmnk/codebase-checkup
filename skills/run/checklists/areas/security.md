@@ -1,5 +1,6 @@
 ---
 prefix: SEC
+label: Security
 scopes: frontend, mobile, backend, infrastructure
 ---
 

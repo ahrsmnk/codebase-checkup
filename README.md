@@ -135,7 +135,7 @@ You do not have to register a stack. A project with an unknown stack gets the ar
   ---
   ```
 
-- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters) and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
+- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
 
 Write questions that can be answered from the code. Write no version numbers: they become old.
 

@@ -1,5 +1,6 @@
 ---
 prefix: MOB
+label: Mobile app
 scopes: mobile
 ---
 

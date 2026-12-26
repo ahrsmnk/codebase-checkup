@@ -28,6 +28,7 @@ test('each area has its own prefix and known scopes, and a reviewer gets it', ()
   assert.equal(new Set(areas.map(({ header }) => header.prefix)).size, areas.length)
   for (const { file, name, header } of areas) {
     assert.match(header.prefix, /^[A-Z]{2,5}$/, file)
+    assert.ok(header.label, `${file}: no label`)
     for (const scope of header.scopes.split(', ')) assert.ok(SCOPES.includes(scope), `${file}: ${scope}`)
     assert.ok(steps.includes(`\`${name}\``), `${file}: step 4 of SKILL.md does not name it`)
   }

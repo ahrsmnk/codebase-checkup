@@ -15,7 +15,7 @@ One finding has one ID and one place. Other files link to it. Write as `writing.
 
 ## Prefixes
 
-The `prefix` line of each area checklist gives the prefix. Number from `01` in the order of severity.
+The `prefix` line of each area checklist gives the prefix. Number from `01` in the order of severity. The `label` line gives the full name of the area. Use the full name in each heading, table, and text. The prefix is only a part of an ID.
 
 ## `FINDINGS.md`
 
@@ -32,7 +32,7 @@ The `prefix` line of each area checklist gives the prefix. Number from `01` in t
 - **Task**: T-201
 ```
 
-Each finding has exactly these fields. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
+Put the findings of one area under a heading with its full name, for example `# Security`. Each finding has exactly these fields. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
 
 Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 50, **Fix** 50. If a fix needs more, put the steps in its task. If the evidence has many places, give the 3 most important ones and the count, and put the full list in `DETAILS.md`.
 

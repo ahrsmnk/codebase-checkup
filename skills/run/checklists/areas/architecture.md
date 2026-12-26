@@ -1,5 +1,6 @@
 ---
 prefix: ARC
+label: Architecture
 scopes: frontend, mobile, backend, infrastructure
 ---
 

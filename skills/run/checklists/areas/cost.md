@@ -1,5 +1,6 @@
 ---
 prefix: CST
+label: Cost
 scopes: infrastructure
 ---
 

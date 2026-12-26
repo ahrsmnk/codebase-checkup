@@ -72,3 +72,9 @@ test('sentences: lists, tables, code, and links', () => {
   const text = 'One `a. b` two. Three [four](http://x.y/z).\n- Five\n- Six\n\n| a | b |\n\n```\ncode. code\n```\n1. Seven'
   assert.deepEqual(sentences(text), ['One code two.', 'Three four.', 'Five', 'Six', 'Seven'])
 })
+
+test('the counts use the full name of an area, and the prefix when no area has it', () => {
+  const text = finding() + finding({ id: 'COR-01' }) + finding({ id: 'OLD-01' })
+  const table = countTable(readFindings([{ name: 'F.md', lines: text.split('\n') }]))
+  assert.deepEqual(table.split('\n').slice(2).map((row) => row.split(' | ')[0]), ['| Correctness', '| OLD', '| Security', '| Total'])
+})
