@@ -16,5 +16,5 @@ Use this when two sides of a connection are in the copy. Put both sides next to 
 - **Repeat and time**: do create requests have a key against repeats? Which side has a time limit, and which one is shorter?
 - **Dates, zones, paging, sorting**: the same meaning on both sides?
 - **Configuration**: do names of variables, secrets, ports, health paths, queues, and buckets agree between the code, the pipeline, and the infrastructure? Which values are set in one and read in none?
-- **Order of release**: can an old client work with a new server, and a new client with an old one? Who checks it?
+- **Order of release**: can an old client work with a new server, and a new client with an old one? Who checks it? Installed mobile apps stay old for months: compare the server also with the oldest version that is still supported.
 - **Test data**: do the fake answers in the tests have the form of the real contract?

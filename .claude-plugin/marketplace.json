@@ -6,7 +6,7 @@
     {
       "name": "project-audit",
       "source": "./",
-      "description": "Audit of a frontend, a backend, infrastructure, or all of them together"
+      "description": "Audit of a frontend, a mobile app, a backend, infrastructure, or all of them together"
     }
   ]
 }

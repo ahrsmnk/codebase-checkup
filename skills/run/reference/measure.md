@@ -5,29 +5,30 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
 ## Order
 
 1. **Size**: source files, lines without generated files, the 10 largest source files.
-2. **Dependencies**: install from the lock file with install scripts turned off where the package manager can do that. If the install fails, use the lock file only and say so.
-3. **Project checks**: the commands that the project itself has for lint, types, build, and unit tests, with coverage when it exists. Use dummy values for variables that the build needs. Do not run tests that need a live service. Say which ones you left out.
+2. **Dependencies**: install from the lock file with install scripts turned off where the package manager can do that. Put package caches and virtual environments in the work folder, not in the project or the system. If the install fails, use the lock file only and say so.
+3. **Project checks**: the commands that the project itself has for lint, types, build, and unit tests, with coverage when it exists. Use dummy values for variables that the build needs. Do not run tests that need a live service. Say which ones you left out. For a mobile app, unit tests can use a simulator that already exists on the computer. Do not start the app itself: it contacts its server. Many iOS test targets start the app as their host: run these only when the server address in that build is a dummy. No signing, no upload, no device of the user.
 4. **Outdated packages**: the outdated command of the package manager. Count the packages that are 1 or more major versions behind.
 5. **Advisories**: the audit command of the package manager. Separate runtime and development packages. If `osv-scanner` is installed, use it too.
 6. **Abandoned packages**: for each direct runtime dependency with no recent release, read its last release date and its deprecation text from the registry.
 7. **End of life**: the language, the runtime, the framework, the database, and the base images:
 
    ```bash
-   node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" nodejs=<version> dotnet=<version> postgresql=<version>
+   node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" nodejs=<version> dotnet=<version> go=<version> python=<version> postgresql=<version>
    ```
 
-   The names are the product names of endoflife.date. Compare the versions in CI, in container files, in version files, and in the infrastructure code. A difference between them is a finding.
+   The names are the product names of endoflife.date. It also has, for example, `django`, `nestjs`, `express`, `nextjs`, `react-native`, `ionic`, `kotlin`, `gradle`, `android`, and `ios`. For a product that it does not know (such as Flutter, Swift, Xcode, Expo, FastAPI, or Flask), use the official release page and give its address, or write "not checked". Compare the versions in CI, in container files, in version files, and in the infrastructure code. A difference between them is a finding.
 8. **Secrets**: if `gitleaks` is installed, run it on the original repository with `--redact`, so that it also reads the history. Report the rule, the file, and the commit. Never report the value.
 9. **Static analysis**: only tools that are installed, with telemetry turned off (for `semgrep`: `--metrics=off`). A tool result is a candidate, not a finding.
 10. **Infrastructure**: format and lint checks, and a configuration scan on the files. No plan, no refresh, no state, no cloud credentials.
 11. **Time and change**: from the git log of the original project: the age of the last release tag, commits after it, and the files that change most often.
 
 12. **Complete lists** for the reviewers, in `<work folder>/measurements/lists.md`, with the file and the line of each row. Make them with a search, not from memory:
-    - each use of the current date or time in product code (`new Date()`, `Date.now`, `getFullYear`, `DateTime.Now`, `UtcNow`, `now()`), without logs and tests;
+    - each use of the current date or time in product code (`new Date()`, `getFullYear`, `DateTime.Now`, `UtcNow`, `time.Now()`, `datetime.now`, `timezone.now`, `LocalDate.now`, `System.currentTimeMillis`, `Date()`, `Date.now`, `now()`), without logs and tests;
     - each request of the costly flows, with the permission or role that the server asks for, when the server is in the copy;
     - each form that edits a saved record;
     - each place that calculates an amount, a rate, a fee, or a limit;
-    - each entry point that needs no identity.
+    - each entry point that needs no identity;
+    - for a mobile app: each permission, each deep link and exported component, each place that stores data on the device, and each SDK of another company.
 
     Give each list to the reviewer of its area. A reviewer answers each row: a finding, correct, or not checked.
 
