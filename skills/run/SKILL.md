@@ -35,14 +35,16 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
    - parts that have nothing to do with each other: one audit for each, one after the other.
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
-6. Ask which one to start, with the question tool if you have it. The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use.
+6. Ask which one to start, with the question tool if you have it. If the arguments give no goal, ask in the same step what the user wants from this audit: a worry, an area, a date, or a decision that depends on it. The goal is optional. The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use.
 7. After the answer, continue with step 1 and the chosen scope. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
 
 If there is nothing to audit (no code, or no commit), say so and stop.
 
 ## 1. Scope and copy
 
-1. Take the scope from the arguments or from the answer in step 0. `mobile` is an app for iOS or Android, native or cross-platform. If one code base makes a website and an app, use both `frontend` and `mobile`. Paths in the arguments are related repositories. Other text gives the priorities of the owner.
+1. Take the scope from the arguments or from the answer in step 0. `mobile` is an app for iOS or Android, native or cross-platform. If one code base makes a website and an app, use both `frontend` and `mobile`. Paths in the arguments are related repositories. Other text is the **goal** of the owner: what they want to know, where to look harder, dates, and priorities.
+
+   Turn the goal into 1 to 5 questions that the audit can answer, for example "Can a refund be paid 2 times?". Keep the meaning of the owner, and add no worry of your own. If a part of the goal is outside the scope, say so now. If the arguments name a scope but no goal, do not ask: it is a general audit.
 2. Make the copy. Give the current project first, then each related repository:
 
    ```bash
@@ -64,7 +66,7 @@ With a single scope, audit only that scope. Read a related repository only to ch
 5. Give each quality attribute a priority (high, medium, low) for this project, with a reason from the code or from the owner. Money, identity data, health data, and safety make correctness and security high.
 6. Name the **costly flows**: the 3 to 6 flows where a defect costs the most (money, personal data, access, data loss, a stopped business process). For each, note where it starts and ends, also in a related repository.
 
-Tell the user the scope, the stack, the priorities, and the costly flows in a short message. Then continue without a stop.
+Tell the user the goal as you understood it, the scope, the stack, the priorities, and the costly flows in a short message. The user can correct it while the audit runs. Then continue without a stop.
 
 ## 3. Measure
 
@@ -82,11 +84,11 @@ Read `reference/method.md`. Start the reviewers in parallel with the agent type 
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total.
 
-Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the path of `reference/method.md`, the priorities, its flows or areas, the paths of the measurements and the lists that it needs, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
+Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the paths of `reference/method.md` and `reference/writing.md`, the priorities, the questions from the goal that fit its areas, its flows or areas, the paths of the measurements and the lists that it needs, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
 
 You write the `dependencies` findings yourself, from the measurements.
 
-Wait for all reviewers. Read the "Checklist answers" of each one. If questions have no answer, or a defect is only under "Not checked", send the reviewer back one time with these rows. If one fails, start it again once. After a second failure, write its areas under "Not checked".
+Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each one. If questions have no answer, or a defect is only under "Not checked", send the reviewer back one time with these rows. If one fails, start it again once. After a second failure, write its areas under "Not checked".
 
 ## 5. Disprove
 
@@ -101,17 +103,17 @@ For a re-audit only: read `reference/reaudit.md` and do it.
 
 ## 7. Write
 
-Read `reference/report.md`. Write the output files. Then run:
+Read `reference/report.md` and `reference/writing.md`. Write the output files. Then run:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --root . --root <name>=<related path>
 node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" verify <work folder>
 ```
 
-Correct each problem that the first command prints, and run it again until it passes. The second command proves that the audit changed only its own documents. If it fails, tell the user exactly what is different. Do not restore anything yourself.
+Correct each problem that the first command prints, and run it again until it passes. To shorten a text, remove words, not facts that change the meaning. The second command proves that the audit changed only its own documents. If it fails, tell the user exactly what is different. Do not restore anything yourself.
 
 ## 8. Tell the user
 
-In at most 25 lines: the largest risks in plain words, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of the report. For a re-audit, also: closed, still open, new.
+In at most 25 lines: the answer to the goal, the largest risks in plain words, what to do first, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of the report. For a re-audit, also: closed, still open, new.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.
