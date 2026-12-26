@@ -68,6 +68,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 
 | Command | What it does |
 | :--- | :--- |
+| `/project-audit:run` | Looks at the project, suggests which audits to run, and waits for your choice. **Start here if you are not sure** |
 | `/project-audit:run frontend` | Only this frontend |
 | `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
 | `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
@@ -80,7 +81,7 @@ You can add your priorities as text: `/project-audit:run backend focus on paymen
 
 Commit your work first. The audit reads the last commit, not your open changes.
 
-Without a window, for example in a script:
+Without a window, for example in a script, name the scope. Without one, the run only prints its suggestion and ends:
 
 ```bash
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
