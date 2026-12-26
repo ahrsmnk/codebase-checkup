@@ -114,6 +114,6 @@ Correct each problem that the first command prints, and run it again until it pa
 
 ## 8. Tell the user
 
-In at most 25 lines: the answer to the goal, the largest risks in plain words, what to do first, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of the report. For a re-audit, also: closed, still open, new.
+In at most 25 lines: the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of the report. For a re-audit, also: closed, still open, new.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.
