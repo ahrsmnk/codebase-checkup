@@ -7,7 +7,6 @@ import { readFindings } from '../skills/run/scripts/check-report.mjs'
 
 const EVALS = import.meta.dirname
 const PLUGIN = join(EVALS, '..')
-const DEFAULT_BUDGET = '10'
 const NEAR_LINES = 6
 const FILES_THAT_ARE_NOT_COPIED = /(^|\/)(node_modules|\.venv|__pycache__|\.expo)(\/|$)/
 const CITED_LINES = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/g
@@ -88,10 +87,10 @@ function readReport(folder) {
 
 function run(sample, budget) {
   const project = prepare(sample)
-  console.log(`Audit of ${project}, at most $${budget}`)
+  console.log(`Audit of ${project}, ${budget ? `at most $${budget}` : 'no cost limit'}`)
   const { stdout, status } = spawnSync(
     'claude',
-    ['-p', `/project-audit:run ${readAnswers(sample).scope}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--max-budget-usd', budget, '--output-format', 'json'],
+    ['-p', `/project-audit:run ${readAnswers(sample).scope}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
     { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1024 ** 3, env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' } }
   )
   const cost = stdout ? JSON.parse(stdout).total_cost_usd : undefined
@@ -109,7 +108,7 @@ function main([command, sample, value]) {
     console.log(prepare(sample))
     return 0
   }
-  const folder = command === 'run' ? run(sample, value ?? DEFAULT_BUDGET) : resolve(value)
+  const folder = command === 'run' ? run(sample, value) : resolve(value)
   if (!existsSync(folder)) throw new Error(`no report in ${folder}`)
   console.log(describe(sample, score(sample, readReport(folder))))
   return 0

@@ -161,10 +161,10 @@ npm run validate
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
-npm run evaluate -- run go-orders 10
+npm run evaluate -- run go-orders
 ```
 
-This starts a **real audit that costs money**, at most the number of dollars at the end. Then it prints the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+This starts a **real audit that costs money**. A number at the end, for example `10`, is an optional limit in dollars. An audit that reaches its limit stops without a score. Then it prints the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
 
 To score a report that exists, use `npm run evaluate -- score go-orders <audit folder>`.
 
