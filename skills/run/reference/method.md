@@ -24,14 +24,14 @@ Each finding has one proof type:
 
 ## Answers to the checklists
 
-End the output file with a table "Checklist answers": one row for each question of your area checklists and for each row of the lists that you got. The answer is the title of a finding, "correct" with the file and line that shows it, "does not apply", or "not checked" with the reason. A question without an answer means that the work is not finished.
+End the output file with a table "Checklist answers": one row for each question of your area checklists and for each row of the lists that you got. The answer is the title of a finding, "correct" with the file and line that shows it, "does not apply", or "not checked" with the reason. A question without an answer means that the work is not finished. "Read, not tested" next to a wrong default, a hidden error, or a missing check is a candidate, not an answer.
 
 ## Tests as proof
 
 - Write proof tests only in the copy, with file names that start with `audit-proof-<your name>-`. Change no existing file in the copy: other reviewers use it. If you must change one, make your own copy in the work folder.
 - After the run, move the test and its output to `<work folder>/proofs/`.
 - The test must show the wrong result with realistic input. Say what the input was and what came out.
-- Contact no network service. Use fake answers that have the same form as the real contract. A fake that is nicer than the real answer hides defects.
+- Contact no network service. Use fake answers that have the same form as the real contract. A fake that is nicer than the real answer hides defects. When the fake has no answer for a case (another currency, a refused role, an error), add it. A case that the fake could not answer is not checked.
 
 ## Severity
 
