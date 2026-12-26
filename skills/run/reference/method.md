@@ -20,6 +20,12 @@ Each finding has one proof type:
 - Measure. Do not estimate counts, sizes, or durations.
 - Prove a defect in logic with a test when the project can run one. Use the real code, not a copy of the logic.
 
+- A defect that you saw but could not prove is a candidate with the proof `Verify`. It is not a line under "Not checked". "Not checked" is only for things that you did not look at.
+
+## Answers to the checklists
+
+End the output file with a table "Checklist answers": one row for each question of your area checklists and for each row of the lists that you got. The answer is the title of a finding, "correct" with the file and line that shows it, "does not apply", or "not checked" with the reason. A question without an answer means that the work is not finished.
+
 ## Tests as proof
 
 - Write proof tests only in the copy, with file names that start with `audit-proof-<your name>-`. Change no existing file in the copy: other reviewers use it. If you must change one, make your own copy in the work folder.

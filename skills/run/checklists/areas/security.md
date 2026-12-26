@@ -10,7 +10,7 @@ Name the attacker, the input, and what the attacker gets. Without these 3, it is
 ## Identity and session
 - Where do tokens and session data live, who can read them, and how long are they valid? Can the server revoke them?
 - Does sign-out end the session on the server and remove all local data?
-- Which limits exist for wrong passwords, PINs, and one-time codes? Per user, per address, or none?
+- Which limits exist for wrong passwords, PINs, and one-time codes? Per user, per address, or none? "No limit found" is a finding, also when the limit can be in the infrastructure: then use the proof `Verify`.
 - What happens when a lock, a sign-out, or a token refresh fails half way?
 
 ## Access

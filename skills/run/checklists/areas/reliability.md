@@ -10,7 +10,7 @@ scopes: frontend, backend, infrastructure
 - Which errors are caught and forgotten? Does the user see success after a failure? Is typed work lost?
 - Which loops, polls, jobs, and consumers can run without an end, in parallel with themselves, or 2 times? Where do failed messages go, and who sees them?
 - What happens at a stop or a deploy to running work?
-- Which form or window loses input on a key, a click outside, a reload, or an end of the session?
+- Which form or window loses input on a key (Escape in an open list inside a popup), a click outside, a reload, or an end of the session?
 - Is each send action protected against a second click?
 - What is the single point of failure? What is the effect of one instance, one zone, or one task?
 - Do health checks show the real state? Do they stop a bad release?

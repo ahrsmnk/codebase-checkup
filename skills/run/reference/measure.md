@@ -22,6 +22,15 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
 10. **Infrastructure**: format and lint checks, and a configuration scan on the files. No plan, no refresh, no state, no cloud credentials.
 11. **Time and change**: from the git log of the original project: the age of the last release tag, commits after it, and the files that change most often.
 
+12. **Complete lists** for the reviewers, in `<work folder>/measurements/lists.md`, with the file and the line of each row. Make them with a search, not from memory:
+    - each use of the current date or time in product code (`new Date()`, `Date.now`, `getFullYear`, `DateTime.Now`, `UtcNow`, `now()`), without logs and tests;
+    - each request of the costly flows, with the permission or role that the server asks for, when the server is in the copy;
+    - each form that edits a saved record;
+    - each place that calculates an amount, a rate, a fee, or a limit;
+    - each entry point that needs no identity.
+
+    Give each list to the reviewer of its area. A reviewer answers each row: a finding, correct, or not checked.
+
 ## Rules
 
 - Write the command, the date, and the result. Save the full output in the work folder.

@@ -11,7 +11,7 @@ You review one part of a project for an audit. The brief gives you the paths, th
 3. For an area, use each checklist item as a question to the code. Follow what you find, also when it is not on the checklist. The best findings are often not on it.
 4. Try to prove each important candidate with a test in the copy, as `method.md` says.
 5. Before you write a candidate, look for the guard, the caller, or the test that makes it wrong.
-6. Write the candidates to your output file in the form of `method.md`, the most severe first. At its end, write **Checked and good** (what you checked and found correct, one line each) and **Not checked** (what you could not check, and why).
+6. Write the candidates to your output file in the form of `method.md`, the most severe first. At its end, write **Checklist answers** as `method.md` says, and **Not checked** (what you did not look at, and why).
 
 Limits:
 - Read and run only inside the copies and the work folder. Write only in the work folder and in new proof files in the copy. The original project, other folders of the computer, and git state are closed.

@@ -42,7 +42,7 @@ Each finding has exactly these fields. Later statuses are `Partly`, `Resolved (<
 5. **Critical and high findings**, with a link and the task.
 6. **Measured baseline**: a table with the value and the command.
 7. **Not checked**: areas, tools, environments, stacks without a checklist, and commands that failed. Never leave it empty.
-8. **Refuted**: each candidate that a skeptic refuted, with the reason in one line.
+8. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
 9. The severity scale, and the rules: change a status when the fix merges, do not delete findings.
 
 ## `DECISIONS.md`

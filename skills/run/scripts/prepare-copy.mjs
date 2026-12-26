@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
 
 const SECRET_FILE_PATTERNS = [
@@ -15,6 +15,7 @@ const SECRET_FILE_PATTERNS = [
   /\.(auto\.)?tfvars(\.json)?$/i
 ]
 const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?$/i]
+const WORK_FOLDERS = process.env.PROJECT_AUDIT_WORK_FOLDERS ?? join(homedir(), '.cache', 'project-audit')
 const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
 
 export function canHoldSecrets(path) {
@@ -74,7 +75,8 @@ function uniqueName(name, usedNames) {
 
 export function create(paths) {
   const roots = paths.map((path) => git(resolve(path), 'rev-parse', '--show-toplevel').trim())
-  const workFolder = mkdtempSync(join(tmpdir(), `project-audit-${basename(roots[0])}-`))
+  mkdirSync(WORK_FOLDERS, { recursive: true })
+  const workFolder = mkdtempSync(join(WORK_FOLDERS, `${basename(roots[0])}-${new Date().toISOString().slice(0, 10)}-`))
   for (const folder of ['candidates', 'verdicts', 'measurements', 'proofs', 'copies']) mkdirSync(join(workFolder, folder))
   const usedNames = new Set()
   const repositories = roots.map((root) => {

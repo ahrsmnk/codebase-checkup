@@ -30,7 +30,7 @@ You lead the audit. You measure, give areas to reviewers, give their findings to
    node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" create . <related path>...
    ```
 
-   It prints JSON: the work folder, the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
+   It prints JSON: the work folder (in `~/.cache/project-audit/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
 3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`), use `docs/project-audit/` instead.
 4. If the output folder has a previous audit, this run is a **re-audit**. Do not read the previous findings now. Step 6 uses them.
 
@@ -62,18 +62,18 @@ Read `reference/method.md`. Start the reviewers in parallel with the agent type 
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total.
 
-Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the path of `reference/method.md`, the priorities, its flows or areas, the paths of the measurements that it needs, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
+Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the path of `reference/method.md`, the priorities, its flows or areas, the paths of the measurements and the lists that it needs, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
 
 You write the `dependencies` findings yourself, from the measurements.
 
-Wait for all reviewers. If one fails, start it again once. After a second failure, write its areas under "Not checked".
+Wait for all reviewers. Read the "Checklist answers" of each one. If questions have no answer, or a defect is only under "Not checked", send the reviewer back one time with these rows. If one fails, start it again once. After a second failure, write its areas under "Not checked".
 
 ## 5. Disprove
 
 1. Merge duplicates: one cause is one finding.
-2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, and `reference/method.md`. Give no opinion.
+2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
 3. Open the cited lines of each low candidate yourself. Drop it if the lines do not show it.
-4. Use the verdicts. A refuted candidate goes to the list "Refuted" in the report, with one line of reason. A candidate that nobody could prove or refute gets the proof `Verify`, and never the severity critical or high.
+4. Use the verdicts. A decided candidate goes to a list "Already decided", with the ID of the decision, and is not a finding. A refuted candidate goes to the list "Refuted" in the report, with one line of reason. A candidate that nobody could prove or refute gets the proof `Verify`, and never the severity critical or high.
 
 ## 6. Compare
 
@@ -94,4 +94,4 @@ Correct each problem that the first command prints, and run it again until it pa
 
 In at most 25 lines: the largest risks in plain words, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of the report. For a re-audit, also: closed, still open, new.
 
-Keep the work folder, and give its path. It has the proofs.
+Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.
