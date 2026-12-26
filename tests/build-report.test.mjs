@@ -26,12 +26,14 @@ function auditWith(files) {
 
 test('the report stands alone, with the most severe finding first', () => {
   const report = buildReports(auditWith(FILES))['REPORT.md']
-  assert.ok(report.indexOf('#### COR-01') < report.indexOf('#### SEC-01'))
-  assert.ok(!report.includes('#### SEC-02'))
-  assert.match(report, /1 closed findings are not in this report/)
-  assert.match(report, /\[COR-01\]\(#cor-01\) \[T-100\]\(#plan\) \[D-01\]\(#d-01\) old \[web\]\(https:\/\/example\.com\)/)
-  assert.match(report, /\(Correctness, high\)/)
-  assert.match(report, /## Everything that was not checked\n\n- The gateway\.\n/)
+  assert.ok(report.indexOf('#### COR-01:') < report.indexOf('#### SEC-01:'))
+  assert.ok(!report.includes('SEC-02'))
+  assert.match(report, /Closed findings that are not in this report: 1\./)
+  assert.match(report, /\[COR-01\]\(#cor-01-title-of-cor-01\) \[T-100\]\(#5-plan\) \[D-01\]\(#d-01\) old \[web\]\(https:\/\/example\.com\)/)
+  assert.match(report, /\| Title of COR-01 \| Correctness \| High \| n\/a \| \[T-100\]\(#5-plan\) \|/)
+  assert.match(report, /### What was not checked\n\n- The gateway\.\n/)
+  const html = toHtml(report)
+  for (const [, anchor] of report.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(html.includes(`id="${anchor}"`), anchor)
   assert.doesNotMatch(report, /\]\([^#h]|Secret step|work folder|Details/)
 })
 

@@ -15,6 +15,12 @@ const STYLE = `
   th { background: #f6f8fa }
   tr { break-inside: avoid }
   code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; background: #f0f1f3; padding: 0 2pt; border-radius: 2pt; overflow-wrap: anywhere }
+  td.critical, td.high, td.medium, td.low { font-weight: 600; white-space: nowrap }
+  td.critical { background: #f8d0d3 }
+  td.high { background: #fbdcc4 }
+  td.medium { background: #fbeeb8 }
+  td.low { background: #dbeafe }
+  html { -webkit-print-color-adjust: exact }
   pre { background: #f6f8fa; padding: 6pt; white-space: pre-wrap }
   a { color: #0550ae; text-decoration: none }
   a[href^="#"] { white-space: nowrap }`
@@ -45,9 +51,14 @@ function cellsOf(row) {
   return row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => inline(cell.trim().replace(/\\\|/g, '|')))
 }
 
+function cell(content, tag) {
+  const severity = tag === 'td' && content.match(/^(Critical|High|Medium|Low)(?= risk|$)/)?.[1]
+  return `<${tag}${severity ? ` class="${severity.toLowerCase()}"` : ''}>${content}</${tag}>`
+}
+
 function table(rows) {
   const [head, , ...body] = rows
-  const line = (row, tag) => `<tr>${cellsOf(row).map((cell) => `<${tag}>${cell}</${tag}>`).join('')}</tr>`
+  const line = (row, tag) => `<tr>${cellsOf(row).map((content) => cell(content, tag)).join('')}</tr>`
   return `<table><thead>${line(head, 'th')}</thead><tbody>${body.map((row) => line(row, 'td')).join('')}</tbody></table>`
 }
 

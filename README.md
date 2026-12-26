@@ -100,13 +100,25 @@ The variable is necessary. Without it, `claude -p` stops the agents 10 minutes a
 
 | File in `audit/` | Content |
 | :--- | :--- |
-| **`REPORT.md`** | **The file to share with your team or the person who is responsible.** It stands alone: the first page, the findings, the plan, and the decisions |
+| **`REPORT.md`** | **The file to share with your team or the person who is responsible.** It stands alone, with a list of contents |
 | `SUMMARY.md` | A short version without places in the code, for people outside of the team |
-| `README.md` | The first page: the answer to your goal, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
+| `README.md` | The first page: the overall risk, the answer to your goal, the result of each area, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
 | `PLAN.md` | Phases and tasks: `T-100`. Each has a size, the time for one person, and the time for one coding agent |
-| `DETAILS.md` | Measurements, all that was not checked, and what was refuted |
+| `DETAILS.md` | The areas that were checked, measurements, all that was not checked, and what was refuted |
+
+`REPORT.md` has the same structure each time:
+
+1. **Result**: the overall risk, the answer to your goal, and a result for each area
+2. **Risks and next steps**: what can happen, what to do first, the time, and your decisions
+3. **List of findings**: one table with severity and score
+4. **Findings in detail**, for each area
+5. **Plan**
+6. **Decisions**
+7. **Scope and scores**: what was checked, what was not, and what the scores mean
+
+Each finding is critical, high, medium, or low. Security findings also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number.
 
 A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the other files, not these two. Both describe open problems, so read them before you share them. The PDF needs Chrome, Chromium, or Edge.
 
