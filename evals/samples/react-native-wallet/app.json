@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Wallet",
+    "slug": "wallet",
+    "scheme": "wallet",
+    "version": "1.0.0",
+    "ios": { "bundleIdentifier": "com.example.wallet" },
+    "android": { "package": "com.example.wallet", "allowBackup": false },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}

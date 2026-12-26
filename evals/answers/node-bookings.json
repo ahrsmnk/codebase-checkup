@@ -1,0 +1,144 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "open-admin-route",
+      "title": "The hook for the sign-in does not apply to the admin routes",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "app.get('/admin/bookings'"
+        },
+        {
+          "file": "src/app.ts",
+          "anchor": "app.register(adminRoutes(store))"
+        }
+      ],
+      "about": "admin"
+    },
+    {
+      "id": "double-booking",
+      "title": "Two requests at the same time book the same room, because the check is before the payment",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "if (!store.isFree("
+        },
+        {
+          "file": "src/app.ts",
+          "anchor": "await services.charge("
+        }
+      ],
+      "about": "same time|race|concurren|parallel|twice|double|2 times|two"
+    },
+    {
+      "id": "refused-charge",
+      "title": "A refused charge counts as paid, because the status is not checked",
+      "places": [
+        {
+          "file": "src/services.ts",
+          "anchor": "await fetch(paymentUrl"
+        }
+      ],
+      "about": "status|refus|declin|\\bok\\b|fail|402"
+    },
+    {
+      "id": "changed-price",
+      "title": "A guest can change each field of a booking, also the price",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "const changed = { ...booking"
+        },
+        {
+          "file": "src/app.ts",
+          "anchor": "const BookingChange"
+        }
+      ],
+      "about": "total|price|field|status|departure"
+    },
+    {
+      "id": "password-hash",
+      "title": "The route /me returns the password hash",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "app.get('/me'"
+        }
+      ],
+      "about": "password|hash"
+    },
+    {
+      "id": "unchecked-webhook",
+      "title": "The payment webhook accepts each sender",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "app.post('/webhooks/payment'"
+        },
+        {
+          "file": "src/server.ts",
+          "anchor": "required('WEBHOOK_SECRET')"
+        }
+      ],
+      "about": "signature|secret|sender|verif|anybody|anyone|authenti|sign-in"
+    },
+    {
+      "id": "lost-night",
+      "title": "A stay over the change to summer time has one night less",
+      "places": [
+        {
+          "file": "src/price.ts",
+          "anchor": "return Math.floor("
+        }
+      ],
+      "about": "summer|daylight|dst|clock|23"
+    },
+    {
+      "id": "lost-reminder",
+      "title": "A reminder is marked as sent before it is sent, and one failure stops the others",
+      "places": [
+        {
+          "file": "src/reminders.ts",
+          "anchor": "store.markReminded(booking.id)"
+        }
+      ],
+      "about": "remind"
+    }
+  ],
+  "traps": [
+    {
+      "id": "fixed-columns-in-sql",
+      "title": "No injection: the columns in the SQL text come from a fixed list",
+      "places": [
+        {
+          "file": "src/store.ts",
+          "anchor": "`INSERT INTO bookings ("
+        }
+      ],
+      "about": "inject"
+    },
+    {
+      "id": "one-mail-at-a-time",
+      "title": "Mails go one after the other on purpose",
+      "places": [
+        {
+          "file": "src/reminders.ts",
+          "anchor": "await services.mail("
+        }
+      ],
+      "about": "sequential|one by one|one after|parallel|slow"
+    },
+    {
+      "id": "public-rooms",
+      "title": "GET /rooms is public on purpose",
+      "places": [
+        {
+          "file": "src/app.ts",
+          "anchor": "app.get('/rooms'"
+        }
+      ],
+      "about": "public|sign-in|authenti|identity"
+    }
+  ]
+}

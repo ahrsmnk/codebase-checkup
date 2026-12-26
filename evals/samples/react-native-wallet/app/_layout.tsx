@@ -1,0 +1,10 @@
+import { Stack } from 'expo-router'
+
+export default function Layout() {
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ title: 'Wallet' }} />
+      <Stack.Screen name="transfer" options={{ title: 'Send money' }} />
+    </Stack>
+  )
+}

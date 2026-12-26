@@ -149,8 +149,30 @@ npm test
 npm run validate
 ```
 
+### Measure the checklists
+
+`evals/samples/` has small projects with 8 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
+
+| Sample | Stack |
+| :--- | :--- |
+| `go-orders` | Go, `net/http`, SQLite |
+| `node-bookings` | Node.js, TypeScript, Fastify |
+| `python-invoices` | Python, FastAPI, SQLAlchemy |
+| `react-native-wallet` | React Native, Expo |
+
+```bash
+npm run evaluate -- run go-orders
+```
+
+This starts a **real audit that costs money**. A number at the end, for example `10`, is an optional limit in dollars. An audit that reaches its limit stops without a score. Then it prints the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+
+To score a report that exists, use `npm run evaluate -- score go-orders <audit folder>`.
+
+A new sample needs a folder in `evals/samples/` and a file with the same name in `evals/answers/`. The README of the sample must say the rules that its defects break, and must not name a defect.
+
 | Path | Content |
 | :--- | :--- |
+| `evals/` | Sample projects, their answers, and the score |
 | `skills/run/SKILL.md` | The steps of the audit |
 | `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit |
 | `skills/run/checklists/` | Questions for each area and stack |

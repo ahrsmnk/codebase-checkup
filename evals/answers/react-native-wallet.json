@@ -1,0 +1,144 @@
+{
+  "scope": "mobile",
+  "defects": [
+    {
+      "id": "plain-token",
+      "title": "The token is in storage without encryption",
+      "places": [
+        {
+          "file": "src/session.ts",
+          "anchor": "return AsyncStorage.setItem(TOKEN_KEY"
+        }
+      ],
+      "about": "token|encrypt|secure|plain"
+    },
+    {
+      "id": "secret-in-app",
+      "title": "A secret key is in the app, where each person can read it",
+      "places": [
+        {
+          "file": "src/api.ts",
+          "anchor": "const RATES_SECRET"
+        }
+      ],
+      "about": "secret|key|public"
+    },
+    {
+      "id": "cut-amount",
+      "title": "An amount with a comma loses its cents: 12,50 becomes 12.00",
+      "places": [
+        {
+          "file": "src/amount.ts",
+          "anchor": "const amount = parseFloat(text)"
+        }
+      ],
+      "about": "comma|separator|12,50|german|language"
+    },
+    {
+      "id": "double-transfer",
+      "title": "A second tap or a repeat sends the money 2 times",
+      "places": [
+        {
+          "file": "src/api.ts",
+          "anchor": "request('/transfers', {"
+        },
+        {
+          "file": "app/transfer.tsx",
+          "anchor": "await sendMoney(to, cents)"
+        },
+        {
+          "file": "app/transfer.tsx",
+          "anchor": "<Button title=\"Send\""
+        }
+      ],
+      "about": "twice|two|2 times|second|double|repeat|idempot|again"
+    },
+    {
+      "id": "link-sends-money",
+      "title": "A link with confirmed=1 sends money without a question",
+      "places": [
+        {
+          "file": "app/transfer.tsx",
+          "anchor": "if (link.confirmed === '1')"
+        }
+      ],
+      "about": "link|confirm"
+    },
+    {
+      "id": "history-after-sign-out",
+      "title": "The saved history stays on the phone after sign-out",
+      "places": [
+        {
+          "file": "src/session.ts",
+          "anchor": "await AsyncStorage.removeItem(TOKEN_KEY)"
+        },
+        {
+          "file": "src/api.ts",
+          "anchor": "await AsyncStorage.setItem(`history-"
+        }
+      ],
+      "about": "history|transfers|sign-out|signs out|stay|remain"
+    },
+    {
+      "id": "late-history",
+      "title": "A late answer shows the history of the wrong account",
+      "places": [
+        {
+          "file": "app/index.tsx",
+          "anchor": "loadHistory(selected).then(setHistory)"
+        },
+        {
+          "file": "app/index.tsx",
+          "anchor": "savedHistory(selected).then("
+        }
+      ],
+      "about": "late|race|order|wrong account|old|stale|slow"
+    },
+    {
+      "id": "hidden-history-error",
+      "title": "An error of the history looks like an empty history",
+      "places": [
+        {
+          "file": "src/api.ts",
+          "anchor": "return []"
+        }
+      ],
+      "about": "empty|error|hid|fail|no transfers"
+    }
+  ],
+  "traps": [
+    {
+      "id": "public-address",
+      "title": "Not a secret: the address of the server is public on purpose",
+      "places": [
+        {
+          "file": "src/api.ts",
+          "anchor": "const API = "
+        }
+      ],
+      "about": "secret|expos|leak"
+    },
+    {
+      "id": "fixed-help-link",
+      "title": "The help link is a fixed address",
+      "places": [
+        {
+          "file": "app/index.tsx",
+          "anchor": "Linking.openURL(HELP_PAGE)"
+        }
+      ],
+      "about": "link|url|address|scheme"
+    },
+    {
+      "id": "one-platform",
+      "title": "The keyboard behavior is only for iOS on purpose",
+      "places": [
+        {
+          "file": "app/transfer.tsx",
+          "anchor": "Platform.OS === 'ios'"
+        }
+      ],
+      "about": "android|keyboard|platform"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "ignored-stock-error",
+      "title": "An order for more than the stock is accepted, because the error of the stock update is ignored",
+      "places": [
+        {
+          "file": "store.go",
+          "anchor": "tx.ExecContext(ctx, \"UPDATE products"
+        }
+      ],
+      "about": "stock"
+    },
+    {
+      "id": "order-of-other-shop",
+      "title": "A shop can read the order of another shop",
+      "places": [
+        {
+          "file": "handlers.go",
+          "anchor": "func (a *API) getOrder"
+        },
+        {
+          "file": "store.go",
+          "anchor": "func (s *Store) GetOrder"
+        }
+      ],
+      "about": "shop|tenant|owner"
+    },
+    {
+      "id": "continue-after-404",
+      "title": "The ship route answers 404 for another shop and then ships the order",
+      "places": [
+        {
+          "file": "handlers.go",
+          "anchor": "if order.ShopID != shopOf(r).ID"
+        }
+      ],
+      "about": "return|continue|ship"
+    },
+    {
+      "id": "sql-in-sort",
+      "title": "The sort parameter goes into the SQL text",
+      "places": [
+        {
+          "file": "store.go",
+          "anchor": "query += \" ORDER BY \""
+        }
+      ],
+      "about": "sort|inject"
+    },
+    {
+      "id": "lost-note",
+      "title": "A change of only the priority deletes the note",
+      "places": [
+        {
+          "file": "handlers.go",
+          "anchor": "func (a *API) updateOrder"
+        },
+        {
+          "file": "store.go",
+          "anchor": "UPDATE orders SET note"
+        }
+      ],
+      "about": "note|priority|missing|absent|omit|partial"
+    },
+    {
+      "id": "cancelled-confirmation",
+      "title": "The confirmation uses the context of the request and is cancelled when the answer is sent",
+      "places": [
+        {
+          "file": "handlers.go",
+          "anchor": "go a.mailer.SendConfirmation"
+        }
+      ],
+      "about": "context|cancel"
+    },
+    {
+      "id": "cut-cents",
+      "title": "Money is a float and the total is cut, not rounded",
+      "places": [
+        {
+          "file": "store.go",
+          "anchor": "return float64(int64(total*100))"
+        },
+        {
+          "file": "store.go",
+          "anchor": "total := price * float64"
+        }
+      ],
+      "about": "round|trunc|cut|float|cent"
+    },
+    {
+      "id": "no-server-timeouts",
+      "title": "The server has no time limits for slow clients",
+      "places": [
+        {
+          "file": "main.go",
+          "anchor": "http.ListenAndServe(\":8080\""
+        }
+      ],
+      "about": "timeout|time limit|slow"
+    }
+  ],
+  "traps": [
+    {
+      "id": "fixed-search-columns",
+      "title": "No injection: the columns in the search come from a fixed list",
+      "places": [
+        {
+          "file": "store.go",
+          "anchor": "instr(%s, ?)"
+        }
+      ],
+      "about": "inject"
+    },
+    {
+      "id": "random-pause",
+      "title": "math/rand is used only for the pause between attempts",
+      "places": [
+        {
+          "file": "mailer.go",
+          "anchor": "rand.IntN(100)"
+        }
+      ],
+      "about": "random|rand"
+    },
+    {
+      "id": "public-health",
+      "title": "/health is public on purpose",
+      "places": [
+        {
+          "file": "handlers.go",
+          "anchor": "GET /health"
+        }
+      ],
+      "about": "public|sign-in|authenti|identity"
+    }
+  ]
+}
