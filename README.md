@@ -68,13 +68,14 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 
 | Command | What it does |
 | :--- | :--- |
-| `/project-audit:run` | Looks at the project, suggests which audits to run, and waits for your choice. **Start here if you are not sure** |
+| `/project-audit:run` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
 | `/project-audit:run frontend` | Only this frontend |
 | `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
 | `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
 | `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
+| `/project-audit:run backend triple` | The same audit with 3 independent sets of reviewers. It uses many more tokens. See [One review or three](#one-review-or-three) |
 | `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
@@ -94,7 +95,24 @@ Without a window, for example in a script, name the scope. Without one, the run 
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
 ```
 
+This is a `single` run. For the other mode, write `triple` in the command: `"/project-audit:run backend triple"`.
+
 The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
+
+### One review or three
+
+| Mode | What it does | Reviewers |
+| :--- | :--- | :--- |
+| `single` (default) | One set of reviewers reads the code | 2 to 8 |
+| `triple` | 3 sets of the same reviewers read the code, and no set knows about the others | 6 to 24 |
+
+Two reviews of the same code do not always find the same defects. `triple` is made to miss fewer of them. Only the review is repeated: the copy, the measurements, and the report are made once. Other agents then try to refute the critical, high, and medium findings, as in `single`. A finding from only one set stays if they cannot refute it. The report says how many sets found each one.
+
+**`triple` starts about 3 times as many reviewers, so expect much higher token use.** Use it when a missed defect is expensive: money, health data, or safety. For other projects, start with `single`.
+
+**`triple` has not been measured yet.** We do not know how many more defects it finds, or how much more it costs.
+
+Write `triple` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `triple`, the run is `single` and does not ask.
 
 ## Result
 
@@ -128,7 +146,7 @@ The copy of the code, the measurements, and the proof tests are in `~/.cache/pro
 
 ## Re-audit
 
-Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new.
+Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new. If the two audits had different modes, it says so, because a difference can come from the mode.
 
 Keep the status of findings and decisions up to date between audits. A decision with the status `Confirmed` is respected.
 
@@ -181,7 +199,20 @@ npm run validate
 npm run evaluate -- run go-orders
 ```
 
-This starts a **real audit that costs money**. A number at the end, for example `10`, is an optional limit in dollars. An audit that reaches its limit stops without a score. Then it prints the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+This starts a **real audit that costs money**. A number after the sample, for example `10`, is an optional limit in dollars for each audit. An audit that reaches its limit stops without a score, and its real cost can be a little higher than the limit. After the audit, the command prints the cost, the models that were used, the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+
+Two audits of the same sample can have different scores. These options show how much:
+
+| Option | What it does |
+| :--- | :--- |
+| `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
+| `--triple` | Runs each audit in the mode `triple` |
+
+```bash
+npm run evaluate -- run go-orders 10 --runs 3 --triple
+```
+
+The limit is **for each audit**: here the largest total is about $30, and the command prints it before it starts. With 2 or more runs, a summary shows the lowest and the highest score, how many runs found each defect, the false findings, and the total cost. If one run fails, the others still count, and the command ends with an error.
 
 To score a report that exists, use `npm run evaluate -- score go-orders <audit folder>`.
 
@@ -198,7 +229,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 
 ## Time and cost
 
-Measured on 2026-12-26 with Claude Opus 5.6, at list prices:
+Measured on 2026-12-26 with Claude Opus 5.6, at list prices, in the mode `single`. There are no measurements of `triple` yet:
 
 | Run | Time | Cost |
 | :--- | ---: | ---: |

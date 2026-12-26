@@ -35,7 +35,7 @@ The `prefix` line of each area checklist gives the prefix. Number from `01` in t
 - **Task**: T-201
 ```
 
-Put the findings of one area under a heading with its full name, for example `# Security`. Each finding has these fields. `CVSS` and `CWE` are only for the areas below. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
+Put the findings of one area under a heading with its full name, for example `# Security`. Each finding has these fields. `CVSS` and `CWE` are only for the areas below. In `triple`, add a field **Found by** after **Proof**: `<number> of 3 sets`. Write it only for findings of the reviewers, not for your own `dependencies` findings. The number does not change the severity or the proof. Later statuses are `Partly`, `Resolved (<change>)`, and `Accepted (D-xx)`.
 
 Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 50, **Fix** 50. If a fix needs more, put the steps in its task. If the evidence has many places, give the 3 most important ones and the count, and put the full list in `DETAILS.md`.
 
@@ -57,7 +57,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 ```markdown
 # Audit of <project>
 
-<date>, commit <commit>, scope <scope>. Related: <name> at <commit>. [Details](DETAILS.md)
+<date>, commit <commit>, scope <scope>, mode <single or triple>. Related: <name> at <commit>. [Details](DETAILS.md)
 
 ## Overall result
 
@@ -99,7 +99,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" also goes to `REPORT.md`.
 
 1. **Areas**: under a heading `## Areas`, a table with the columns Area, Checked, and Note. Give one row for each area of the scope, with the `label` of its checklist. Checked is `Yes`, `Partly`, or `No`. Write `Yes` only if the questions of its checklist have an answer. For `Partly` and `No`, the note says why. An area without a finding shows as "No problem found", so this table must be honest.
-2. The method in 2 sentences, the severity scale, and the rules: change a status when the fix merges, do not delete findings.
+2. The method in 2 sentences, the mode, the severity scale, and the rules: change a status when the fix merges, do not delete findings. In `triple`, also one line with how many findings came from 1, 2, and 3 sets.
 3. **Priorities**: each quality attribute with its priority and reason. Then the costly flows.
 4. **Critical and high findings**: a table with a link and the task.
 5. **Measured baseline**: a table with the value and the command.

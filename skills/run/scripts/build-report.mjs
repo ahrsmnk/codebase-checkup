@@ -31,6 +31,7 @@ const SCALE = `| Severity | CVSS 3.1 score | Meaning |
 - **CVSS** is the public standard for the score of a security problem. Only security findings and known vulnerabilities have it; the others show "n/a". It does not measure other defects, such as a wrong total. This audit chose the values, and a script calculated the score.
 - **CWE** is the public list of types of weakness. **CVE** is the public ID of a known vulnerability in a package. A defect in the code of this project has no CVE.
 - **Proof** says how the audit knows it. \`Test\`: a test showed it. \`Command\`: the output of a tool shows it. \`Code\`: the lines show it. \`Verify\`: it is probable, but somebody must check it.`
+const FOUND_BY_NOTE = '- **Found by** says how many of the independent sets of reviewers found it. A low number does not make a finding less true: other agents tried to refute each critical, high, and medium one.'
 const TEXT_FIELDS = { Effect: 'What happens', Evidence: 'Where and why', Fix: 'How to fix it', 'Severity note': 'Why this severity' }
 const CODE_AT_START = /^[A-Z]{1,5}-\d+(?=:|$)/
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
@@ -114,6 +115,7 @@ function findingText({ id, title, severity, fields }) {
     ['Weakness', fields.CWE && withLink(fields.CWE)],
     ['Known vulnerability', fields.CVE],
     ['Proof', fields.Proof],
+    ['Found by', fields['Found by']],
     ['Status', /^Open\s*$/i.test(fields.Status ?? '') ? '' : fields.Status],
     ['Task', taskLink(fields.Task)]
   ].filter(([, value]) => value?.trim())
@@ -179,7 +181,7 @@ export function buildReports(folder) {
     details: findingDetails(findings, files),
     plan: planTable(linesOf('PLAN.md')),
     decisions: deeper(withoutTitle(linesOf('DECISIONS.md'))) || 'None.',
-    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${notChecked(linesOf('DETAILS.md'))}\n\n### What the scores mean\n\n${SCALE}`
+    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${notChecked(linesOf('DETAILS.md'))}\n\n### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
   }
   const report = [
     head,

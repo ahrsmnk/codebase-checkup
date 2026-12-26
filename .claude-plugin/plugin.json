@@ -1,6 +1,6 @@
 {
   "name": "project-audit",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Audits a frontend, a mobile app, a backend, infrastructure, or all of them together: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
   "author": { "name": "Anton" },
   "keywords": ["audit", "architecture", "security", "mobile", "dependencies"]

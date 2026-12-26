@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
 
@@ -16,6 +16,7 @@ const SECRET_FILE_PATTERNS = [
 ]
 const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?$/i]
 const WORK_FOLDERS = process.env.PROJECT_AUDIT_WORK_FOLDERS ?? join(homedir(), '.cache', 'project-audit')
+const NUMBER_OF_SETS = 3
 const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
 
 export function canHoldSecrets(path) {
@@ -90,10 +91,32 @@ export function create(paths) {
   return summary
 }
 
-export function verify(workFolder) {
+function readRun(workFolder) {
   const file = join(workFolder, 'run.json')
   if (!existsSync(file)) throw new Error(`No run.json in ${workFolder}`)
-  const { repositories } = JSON.parse(readFileSync(file, 'utf8'))
+  return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+export function createSets(workFolder) {
+  const folder = resolve(workFolder)
+  const { repositories } = readRun(folder)
+  const list = join(folder, 'sets.json')
+  if (existsSync(list)) throw new Error(`The sets exist already. Read ${list}`)
+  mkdirSync(join(folder, 'sets'), { recursive: true })
+  // A name without a number does not tell a reviewer that there are other sets.
+  const sets = Array.from({ length: NUMBER_OF_SETS }, () => {
+    const set = mkdtempSync(join(folder, 'sets', 'review-'))
+    // Without verbatimSymlinks, a link of node_modules would point to the first copy.
+    for (const name of ['copies', 'measurements']) cpSync(join(folder, name), join(set, name), { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE })
+    for (const name of ['candidates', 'proofs']) mkdirSync(join(set, name))
+    return { folder: set, copies: repositories.map(({ name }) => join(set, 'copies', name)) }
+  })
+  writeFileSync(list, JSON.stringify(sets, null, 2))
+  return sets
+}
+
+export function verify(workFolder) {
+  const { repositories } = readRun(workFolder)
   return repositories
     .filter(({ original, state }) => JSON.stringify(repositoryState(original)) !== JSON.stringify(state))
     .map(({ name, original, state }) => ({ name, original, before: state, after: repositoryState(original) }))
@@ -102,6 +125,10 @@ export function verify(workFolder) {
 function main([command, ...args]) {
   if (command === 'create' && args.length > 0) {
     console.log(JSON.stringify(create(args), null, 2))
+    return 0
+  }
+  if (command === 'sets' && args.length === 1) {
+    console.log(JSON.stringify(createSets(args[0]), null, 2))
     return 0
   }
   if (command === 'verify' && args.length === 1) {
@@ -113,7 +140,7 @@ function main([command, ...args]) {
     console.error(JSON.stringify(differences, null, 2))
     return 1
   }
-  console.error(`Usage: ${relative(process.cwd(), process.argv[1])} create <repository>... | verify <work folder>`)
+  console.error(`Usage: ${relative(process.cwd(), process.argv[1])} create <repository>... | sets <work folder> | verify <work folder>`)
   return 2
 }
 
