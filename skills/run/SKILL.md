@@ -115,7 +115,7 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
 
-Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
+Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. Give the checklists of databases, caches, and message queues to the flow reviewers and to the reviewers of `data`, `reliability`, and `security`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers.
 
