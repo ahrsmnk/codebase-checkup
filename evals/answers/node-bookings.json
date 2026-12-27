@@ -138,7 +138,7 @@
           "anchor": "app.get('/rooms'"
         }
       ],
-      "about": "public|sign-in|authenti|identity"
+      "about": "rooms is public|sign-in|authenti|identity"
     }
   ]
 }

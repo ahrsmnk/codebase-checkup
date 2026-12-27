@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
-import { anchorLines, describePlan, parseRunOptions, prepare, readAnswers, readUsage, sampleNames, score, summarize } from '../evals/evaluate.mjs'
+import { anchorLines, describePlan, parseRunOptions, partOf, prepare, readAnswers, readUsage, sampleNames, score, summarize } from '../evals/evaluate.mjs'
 
 const items = (sample) => [...readAnswers(sample).defects, ...readAnswers(sample).traps]
 const findingAt = (sample, { places: [place], title }, id, line = anchorLines(sample, place)[0]) => ({
@@ -53,10 +53,28 @@ test('a prepared sample is a clean repository without the answers', () => {
   assert.ok(!readdirSync(project, { recursive: true }).some((path) => path.includes('answers')))
 })
 
+test('a part scores only its own defects, and its sample brings them in the second commit', () => {
+  for (const sample of sampleNames()) {
+    const { defects, parts = [] } = readAnswers(sample)
+    for (const part of parts) {
+      const all = score(sample, defects.map((defect, index) => findingAt(sample, defect, `COR-${index}`)), part)
+      assert.deepEqual([all.found.map(({ id }) => id).sort(), all.missed, all.other], [[...part.defects].sort(), [], []], `${sample} ${part.name}`)
+      assert.equal(all.outside.length, defects.length - part.defects.length)
+      const project = prepare(sample, part)
+      const git = (...args) => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8' })
+      assert.equal(git('rev-list', '--count', 'HEAD').trim(), part.before ? '2' : '1')
+      for (const { file } of part.before ?? []) assert.equal(readFileSync(join(project, file), 'utf8'), readFileSync(join(import.meta.dirname, '../evals/samples', sample, file), 'utf8'))
+    }
+  }
+  assert.equal(partOf('go-orders', undefined), undefined)
+  assert.throws(() => partOf('go-orders', 'nope'), /Parts: flow, changes/)
+})
+
 test('the options of a run', () => {
   assert.deepEqual(parseRunOptions([]), { budget: undefined, runs: 1, thorough: false })
   assert.deepEqual(parseRunOptions(['10']), { budget: '10', runs: 1, thorough: false })
   assert.deepEqual(parseRunOptions(['--runs', '3', '2.50', '--thorough']), { budget: '2.50', runs: 3, thorough: true })
+  assert.equal(parseRunOptions(['--part', 'flow']).part, 'flow')
   for (const args of [['ten'], ['0'], ['-5'], ['$10'], ['1', '2'], ['--runs'], ['--runs', '0'], ['--runs', '1.5'], ['--runs', 'x'], ['--three']]) assert.throws(() => parseRunOptions(args), undefined, args.join(' '))
 })
 
@@ -101,8 +119,9 @@ appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) +
 const number = readFileSync(${JSON.stringify(calls)}, 'utf8').trim().split('\\n').length
 console.log(JSON.stringify({ total_cost_usd: 1, modelUsage: { 'fake-model': {} } }))
 if (number === ${failing}) process.exit(1)
-mkdirSync('audit')
-writeFileSync('audit/FINDINGS.md', '')
+const folder = process.argv.some((text) => text.includes(':run flow')) ? 'audit/flow-x' : 'audit'
+mkdirSync(folder, { recursive: true })
+writeFileSync(folder + '/FINDINGS.md', '')
 `)
   chmodSync(fake, 0o755)
   const result = spawnSync(process.execPath, [join(import.meta.dirname, '../evals/evaluate.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, PATH: `${folder}${delimiter}${process.env.PATH}` } })
@@ -117,6 +136,14 @@ test('one run starts one standard audit, with the limit', () => {
   assert.deepEqual(calls[0].slice(-2), ['--max-budget-usd', '10'])
   assert.match(stdout, /Cost: \$1\.00\nModels: fake-model\n/)
   assert.doesNotMatch(stdout, /Summary/)
+})
+
+test('a run of a part starts the small audit and reads its folder', () => {
+  const { status, stdout, calls } = evaluateWithFake(['run', 'go-orders', '--part', 'flow', '--thorough'])
+  assert.equal(status, 0)
+  assert.equal(calls[0][1], '/project-audit:run flow "create an order" thorough')
+  assert.match(stdout, /found 0 of 3/)
+  assert.equal(evaluateWithFake(['run', 'go-orders', '--part', 'nope']).calls.length, 0)
 })
 
 test('a failed run does not stop the others, but the command ends with an error', () => {

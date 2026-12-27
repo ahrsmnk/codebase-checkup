@@ -43,6 +43,12 @@ test('an audit folder that is product code stays in the copy', () => {
   assert.equal(existsSync(join(repository.copy, 'audit/log.ts')), true)
 })
 
+test('small audits without a full audit are not in the copy', () => {
+  const { repositories: [repository] } = create([repositoryWith({ 'audit/log.ts': 'x', 'audit/flow-pay/PLAN.md': 'old', 'audit/flow-pay/FINDINGS.md': 'old' })])
+  assert.deepEqual(repository.hiddenAuditFolders, ['audit/flow-pay'])
+  assert.deepEqual(['audit/log.ts', 'audit/flow-pay/FINDINGS.md'].map((path) => existsSync(join(repository.copy, path))), [true, false])
+})
+
 test('verify permits audit documents and finds other changes', () => {
   const project = repositoryWith({ 'src/a.ts': 'x' })
   const { workFolder } = create([project])

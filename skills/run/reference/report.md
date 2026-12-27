@@ -11,6 +11,7 @@
 | `DETAILS.md` | Priorities, measurements, all that was not checked, refuted candidates, method |
 | `REPORT.md`, `SUMMARY.md` | Made by `build-report.mjs` from the other files, to share. Never edit them |
 | `COMPARISON.md`, `history/` | Only after a re-audit |
+| `flow-<name>/`, `changes-<date>-<commit>/` | A small audit, with its own files of this list. See `small.md` |
 
 One finding has one ID and one place. Other files link to it. Write as `writing.md` says. The language is English, or the language of the existing documents. The headings, the field names, and the proof names stay in English, because `check-report.mjs` reads them.
 

@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const SECRET_FILE_PATTERNS = [
   /^\.env(\..+)?$/i,
@@ -17,7 +17,8 @@ const SECRET_FILE_PATTERNS = [
 const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?$/i]
 const WORK_FOLDERS = process.env.PROJECT_AUDIT_WORK_FOLDERS ?? join(homedir(), '.cache', 'project-audit')
 const NUMBER_OF_SETS = 3
-const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
+export const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
+const SMALL_AUDIT = /^(flow|changes)-[^/]+\/PLAN\.md$/
 
 export function canHoldSecrets(path) {
   const name = basename(path)
@@ -25,11 +26,11 @@ export function canHoldSecrets(path) {
   return SECRET_FILE_PATTERNS.some((pattern) => pattern.test(name))
 }
 
-function git(repository, ...args) {
+export function git(repository, ...args) {
   return execFileSync('git', ['-C', repository, ...args], { encoding: 'utf8', maxBuffer: 1024 ** 3, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } })
 }
 
-function splitByNull(text) {
+export function splitByNull(text) {
   return text.split('\0').filter(Boolean)
 }
 
@@ -50,12 +51,19 @@ function repositoryState(repository) {
   }
 }
 
-function previousAuditFolders(files) {
-  return OUTPUT_FOLDERS.filter((folder) => files.includes(`${folder}/PLAN.md`))
+export function committedFiles(repository, commit) {
+  return splitByNull(git(repository, 'ls-tree', '-r', '--name-only', '-z', commit))
+}
+
+export function previousAuditFolders(files) {
+  return OUTPUT_FOLDERS.flatMap((folder) => {
+    if (files.includes(`${folder}/PLAN.md`)) return [folder]
+    return files.filter((file) => isInside(file, folder) && SMALL_AUDIT.test(file.slice(folder.length + 1))).map(dirname)
+  })
 }
 
 function copyCommittedFiles(repository, target) {
-  const files = splitByNull(git(repository, 'ls-tree', '-r', '--name-only', '-z', 'HEAD'))
+  const files = committedFiles(repository, 'HEAD')
   const secretFiles = files.filter(canHoldSecrets)
   const auditFolders = previousAuditFolders(files)
   const exclusions = [...secretFiles, ...auditFolders].map((path) => `:(exclude,literal)${path}`)
@@ -91,7 +99,7 @@ export function create(paths) {
   return summary
 }
 
-function readRun(workFolder) {
+export function readRun(workFolder) {
   const file = join(workFolder, 'run.json')
   if (!existsSync(file)) throw new Error(`No run.json in ${workFolder}`)
   return JSON.parse(readFileSync(file, 'utf8'))

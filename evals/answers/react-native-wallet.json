@@ -138,7 +138,18 @@
           "anchor": "Platform.OS === 'ios'"
         }
       ],
-      "about": "android|keyboard|platform"
+      "about": "keyboard"
+    }
+  ],
+  "parts": [
+    {
+      "name": "flow",
+      "arguments": "flow \"send money\"",
+      "defects": [
+        "cut-amount",
+        "double-transfer",
+        "link-sends-money"
+      ]
     }
   ]
 }

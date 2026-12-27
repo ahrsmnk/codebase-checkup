@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { baseScore, rating, VECTOR } from './cvss.mjs'
 
 const AREAS = join(import.meta.dirname, '../checklists/areas')
@@ -38,6 +38,10 @@ const TASK_ROW = /^\|\s*(?:\[|\*\*)*(T-\d+)/
 const FINISHED_TASK = /^(Done|Not needed)/i
 const SEVERE = ['CRITICAL', 'HIGH']
 const EFFORT_NOTE = 'These are estimates. A person knows the project, and the time has tests and review. An agent writes and tests the change; the review by a person is extra. Waiting for decisions is not included.'
+const COVERAGE_LINE = /^\*\*Covers only\*\*:\s*(.*?)\.?\s*$/
+const COVERAGE = /^(the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
+const SMALL_AUDIT_FOLDER = /^(flow|changes)-/
+const NO_FINDING = /^No finding\.\s*$/m
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?[^`]*`/g
 
@@ -205,14 +209,31 @@ export function areaResults(findings, files) {
     .sort((one, other) => order(one.severity) - order(other.severity) || one.label.localeCompare(other.label, 'en'))
 }
 
+export function coverage(files) {
+  const lines = files.find(({ name }) => name === 'README.md')?.lines ?? []
+  const end = lines.findIndex((line) => /^## /.test(line))
+  return lines.slice(0, end === -1 ? undefined : end).map((line) => line.match(COVERAGE_LINE)?.[1]).find((value) => value !== undefined)
+}
+
+function coverageProblems(folder, files) {
+  const covered = coverage(files)
+  const isSmall = SMALL_AUDIT_FOLDER.test(basename(resolve(folder)))
+  if (isSmall && covered === undefined) return ['README.md must say "**Covers only**: ..." before its first part, because this is not a full audit']
+  if (!isSmall && covered !== undefined) return ['README.md says "Covers only", but this is the folder of the full audit. Use a folder flow-<name> or changes-<date>-<commit> in it']
+  return covered === undefined || COVERAGE.test(covered) ? [] : ['README.md: "Covers only" must be: the flow "<name>", or: the changes since <commit>']
+}
+
 export function overallText(findings, files) {
+  const covered = coverage(files)
+  const risk = covered === undefined ? 'Overall risk' : 'Risk of this part'
   const open = findings.filter(isOpen)
   const severity = highest(open)
   const counts = SEVERITIES.map((name) => `${open.filter((finding) => finding.severity === name).length} ${name.toLowerCase()}`).join(', ')
   const gaps = checkedAreas(files).filter(({ checked }) => checked !== 'Yes').map(({ label }) => label)
   return [
-    severity ? `**Overall risk: ${nameOf(severity)}.** Open findings: ${open.length} (${counts}).` : '**Overall risk: no open finding.**',
-    'The overall risk is the highest severity of an open finding.',
+    ...(covered === undefined ? [] : [`**This is not a full audit.** It covers only ${covered}, and says nothing about the other code.`]),
+    severity ? `**${risk}: ${nameOf(severity)}.** Open findings: ${open.length} (${counts}).` : `**${risk}: no open finding.**`,
+    'The risk is the highest severity of an open finding.',
     ...(gaps.length > 0 ? [`Not checked, or only partly: ${gaps.join(', ')}.`] : [])
   ].join(' ')
 }
@@ -441,11 +462,16 @@ function planProblems(findings, files) {
   return [...duplicates(taskHeadings).map((task) => `${task} has 2 or more sections`), ...missingTasks, ...notInPlan, ...notInTable, ...sizeProblems(files)]
 }
 
+function saysNoFinding(files) {
+  return coverage(files) !== undefined && files.some(({ name, lines }) => name === 'FINDINGS.md' && NO_FINDING.test(lines.join('\n')))
+}
+
 export function check(folder, roots) {
   const files = markdownFiles(folder)
   const findings = readFindings(files)
   const problems = [
-    ...(findings.length === 0 ? ['No finding has a heading in the correct form, for example "## SEC-01"'] : []),
+    ...coverageProblems(folder, files),
+    ...(findings.length === 0 && !saysNoFinding(files) ? ['No finding has a heading in the correct form, for example "## SEC-01"'] : []),
     ...duplicates(findings.map(({ id }) => id)).map((id) => `${id} is used 2 or more times`),
     ...findings.flatMap((finding) => findingProblems(finding, roots)),
     ...planProblems(findings, files),

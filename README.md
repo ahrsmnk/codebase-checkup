@@ -76,7 +76,10 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
 | `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
-| `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
+| `/project-audit:run flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
+| `/project-audit:run changes` | Only the code that changed since the last audit, and what depends on it |
+| `/project-audit:run changes since main` | Only the changes of this branch. You can also name a tag or a commit |
+| `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
@@ -122,6 +125,22 @@ No review found a critical or high defect there. The estimated cost was $47.86. 
 This is one real project and one run, so your numbers can differ.
 
 Write `thorough` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `thorough`, the run is `standard` and does not ask.
+
+### A smaller audit
+
+A full audit of a large project takes long. Use a smaller one between two full audits:
+
+| Audit | Use it when |
+| :--- | :--- |
+| `flow "<name>"` | One flow worries you, or you just built it |
+| `changes` | A full audit exists, and you want to check the work after it |
+| `changes since <commit, tag, or branch>` | You want to check one branch or one release |
+
+**It is not a full audit**, and its report says so on the first page. It checks nothing outside of its part: a project with a good small audit can still have a critical defect. Start with a full audit when there is none.
+
+The result goes to its own folder, `audit/flow-<name>/` or `audit/changes-<date>-<commit>/`, with the same files as a full audit. The files of the full audit do not change. For `changes`, `DETAILS.md` also says which old findings in the changed code are fixed. The next full audit takes over the findings that are still open.
+
+`changes` without a start needs a full audit. A smaller `changes` audit moves the start forward, so the next one checks only newer work.
 
 ## Result
 
@@ -210,12 +229,28 @@ npm run evaluate -- run go-orders
 
 This starts a **real audit that costs money**. A number after the sample, for example `10`, is an optional limit in dollars for each audit. An audit that reaches its limit stops without a score, and its real cost can be a little higher than the limit. After the audit, the command prints the cost, the models that were used, the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
 
+First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is one run, so another run can differ:
+
+| Sample | Audit | Found | False | Cost |
+| :--- | :--- | ---: | ---: | ---: |
+| `go-orders` | full | 8 of 8 | 0 | $4.24 |
+| `node-bookings` | full | 8 of 8 | 0 | $4.54 |
+| `node-bookings` | full, `thorough` | 8 of 8 | 0 | $8.92 |
+| `python-invoices` | full | 8 of 8 | 0 | $4.63 |
+| `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
+| `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
+| `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
+| `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
+
+The samples are small, and their defects are clear. A full score here does not mean that an audit finds each defect of a large project.
+
 Two audits of the same sample can have different scores. These options show how much:
 
 | Option | What it does |
 | :--- | :--- |
 | `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
 | `--thorough` | Runs each audit in the mode `thorough`: 3 independent reviews of the code |
+| `--part flow` | Runs a small audit, and scores only the defects in its part. The parts are in the file with the answers. For a part with `before`, the sample gets 2 commits, and the second one brings the defects |
 
 ```bash
 npm run evaluate -- run go-orders 10 --runs 3 --thorough
@@ -231,9 +266,9 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
 | `skills/run/SKILL.md` | The steps of the audit |
-| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit |
+| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
 | `skills/run/checklists/` | Questions for each area and stack |
-| `skills/run/scripts/` | The safe copy, the support dates, the check of the report, the files to share |
+| `skills/run/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |
 
 ## Time and cost
@@ -246,5 +281,8 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 | The same service, re-audit | 14 minutes | $3.89 |
 | Sample `node-bookings` with about 300 lines: 2 reviewers, 2 skeptics | 15 minutes | $4.54 |
 | The same sample, `thorough`: 6 reviewers, 2 skeptics | 16 minutes | $8.92 |
+| Sample `go-orders` with about 400 lines | 13 minutes | $4.24 |
+| The same sample, `flow "create an order"`: 1 reviewer, 1 skeptic | 11 minutes | $2.65 |
+| The same sample, `changes` with 2 changed files | 7 minutes | $2.27 |
 | Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |

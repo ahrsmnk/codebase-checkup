@@ -123,7 +123,7 @@
           "anchor": "@app.get(\"/status\")"
         }
       ],
-      "about": "public|sign-in|authenti|identity"
+      "about": "status is public|sign-in|authenti|identity"
     }
   ]
 }
