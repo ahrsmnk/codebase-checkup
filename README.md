@@ -110,7 +110,16 @@ Two reviews of the same code do not always find the same defects. `thorough` is 
 
 **`thorough` starts about 3 times as many reviewers, so expect much higher token use.** Use it when a missed defect is expensive: money, health data, or safety. For other projects, start with `standard`.
 
-**We do not know yet if `thorough` finds more defects.** In the only test, on a sample with about 300 lines, both modes found all 8 planted defects. `thorough` cost about 2 times as much. A larger project can give other numbers.
+**`thorough` found more in a larger project, and nothing more in a very small one.** One audit of a Go API with about 12,800 lines gave these numbers:
+
+| | 3 reviews together | One review, on average |
+| :--- | ---: | ---: |
+| Medium findings | 11 | 9.3 |
+| All findings of the reviewers | 38 | 25.7 |
+
+No review found a critical or high defect there. The estimated cost was $47.86. One review of the same code would cost about $22: this is an estimate, not a measurement. In a sample with about 300 lines, both modes found all 8 planted defects, for $4.54 and $8.92.
+
+This is one real project and one run, so your numbers can differ.
 
 Write `thorough` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `thorough`, the run is `standard` and does not ask.
 
@@ -237,4 +246,5 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 | The same service, re-audit | 14 minutes | $3.89 |
 | Sample `node-bookings` with about 300 lines: 2 reviewers, 2 skeptics | 15 minutes | $4.54 |
 | The same sample, `thorough`: 6 reviewers, 2 skeptics | 16 minutes | $8.92 |
+| Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
