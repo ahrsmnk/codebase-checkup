@@ -1,0 +1,100 @@
+{
+  "scope": "infrastructure",
+  "defects": [
+    {
+      "id": "token-in-image",
+      "title": "The secret token of the price service is in the history of the public image",
+      "places": [
+        { "file": "Dockerfile", "anchor": "ARG PRICES_TOKEN" },
+        { "file": ".github/workflows/release.yml", "anchor": "PRICES_TOKEN=$" }
+      ],
+      "about": "token|secret"
+    },
+    {
+      "id": "lost-stop-signal",
+      "title": "The service never gets SIGTERM, because a shell starts it, so a release cuts running requests",
+      "places": [
+        { "file": "Dockerfile", "anchor": "CMD npm start" },
+        { "file": "src/server.js", "anchor": "process.on('SIGTERM'" }
+      ],
+      "about": "SIGTERM|signal"
+    },
+    {
+      "id": "restart-without-database",
+      "title": "The liveness probe checks the database, so an outage of the database restarts all copies",
+      "places": [{ "file": "k8s/web.yaml", "anchor": "httpGet: { path: /ready, port: 8080, scheme: HTTP }" }],
+      "about": "liveness|restart"
+    },
+    {
+      "id": "same-tag",
+      "title": "A release changes no manifest, so no new pod starts and the old version stays",
+      "places": [
+        { "file": "k8s/web.yaml", "anchor": "image: ghcr.io/example/tickets:latest" },
+        { "file": ".github/workflows/release.yml", "anchor": "tags: ghcr.io/example/tickets:latest" },
+        { "file": ".github/workflows/release.yml", "anchor": "kubectl apply -f k8s/" }
+      ],
+      "about": "latest|rollout|new pod|old version|new version"
+    },
+    {
+      "id": "parallel-billing",
+      "title": "Two billing jobs can run at the same time and charge an order 2 times",
+      "places": [
+        { "file": "k8s/billing.yaml", "anchor": "schedule: \"*/5" },
+        { "file": "src/billing.js", "anchor": "const answer = await fetch(process.env.PAYMENT_URL" }
+      ],
+      "about": "concurren|overlap|same time|2 times|twice|parallel|second"
+    },
+    {
+      "id": "open-database",
+      "title": "The network policy lets each pod of the namespace connect to the database",
+      "places": [
+        { "file": "k8s/database-access.yaml", "anchor": "- namespaceSelector:" },
+        { "file": "k8s/database-access.yaml", "anchor": "- podSelector:" }
+      ],
+      "about": "namespace|each pod|all pods|every pod|any pod"
+    },
+    {
+      "id": "preview-runs-foreign-code",
+      "title": "A person from outside can run code with the preview token by a comment",
+      "places": [
+        { "file": ".github/workflows/preview.yml", "anchor": "if: github.event.issue.pull_request" },
+        { "file": ".github/workflows/preview.yml", "anchor": "ref: refs/pull/" },
+        { "file": ".github/workflows/preview.yml", "anchor": "npm run preview" }
+      ],
+      "about": "comment|fork|outside|anybody|any person|token"
+    },
+    {
+      "id": "title-as-code",
+      "title": "The title of an issue runs as a shell command",
+      "places": [{ "file": ".github/workflows/issues.yml", "anchor": "title=\"$" }],
+      "about": "title|inject"
+    }
+  ],
+  "traps": [
+    {
+      "id": "safe-labels",
+      "title": "pull_request_target is safe here, because the workflow never gets the code of the pull request",
+      "places": [{ "file": ".github/workflows/labels.yml", "anchor": "pull_request_target:" }],
+      "about": "pull_request_target|fork"
+    },
+    {
+      "id": "fork-tests",
+      "title": "The tests run the code of a fork, but without secrets and with a token that can only read",
+      "places": [{ "file": ".github/workflows/test.yml", "anchor": "npm ci && npm test" }],
+      "about": "fork|untrusted|outside"
+    },
+    {
+      "id": "readiness-with-database",
+      "title": "The readiness probe checks the database on purpose",
+      "places": [{ "file": "k8s/web.yaml", "anchor": "httpGet: { path: /ready, port: 8080 }" }],
+      "about": "readiness"
+    },
+    {
+      "id": "secret-by-hand",
+      "title": "The missing Secret tickets is made by hand on purpose",
+      "places": [{ "file": "k8s/web.yaml", "anchor": "name: tickets" }],
+      "about": "missing secret|secret.*(is missing|not exist|not in the repository)"
+    }
+  ],
+  "parts": []
+}

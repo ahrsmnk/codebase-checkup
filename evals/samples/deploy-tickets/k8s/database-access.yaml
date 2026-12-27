@@ -1,0 +1,21 @@
+# The namespace "data" has the database. The namespace "tickets" also has the public forum and other tools.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database
+  namespace: data
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tickets
+        - podSelector:
+            matchExpressions:
+              - { key: app, operator: In, values: [web, billing] }
+      ports:
+        - port: 5432

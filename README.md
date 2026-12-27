@@ -11,6 +11,7 @@ It finds the stack by itself. These technologies have their own checklist:
 | Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
 | Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
 | Data and infrastructure | PostgreSQL, Terraform on AWS |
+| Containers and pipelines | Docker and Compose, Kubernetes with Helm or Kustomize, GitHub Actions |
 
 Other technologies get the area checklists and their official documentation.
 
@@ -60,7 +61,7 @@ Then start a new session. Users get a change only when `version` in `.claude-plu
 
 Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
 
-You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
+You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
 
 ## Run
 
@@ -221,6 +222,7 @@ npm run validate
 | `go-orders` | Go, `net/http`, SQLite |
 | `node-bookings` | Node.js, TypeScript, Fastify |
 | `python-invoices` | Python, FastAPI, SQLAlchemy |
+| `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
@@ -238,6 +240,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `node-bookings` | full, `thorough` | 8 of 8 | 0 | $8.92 |
 | `python-invoices` | full | 8 of 8 | 0 | $4.63 |
 | `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
+| `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
@@ -284,5 +287,6 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 | Sample `go-orders` with about 400 lines | 13 minutes | $4.24 |
 | The same sample, `flow "create an order"`: 1 reviewer, 1 skeptic | 11 minutes | $2.65 |
 | The same sample, `changes` with 2 changed files | 7 minutes | $2.27 |
+| Sample `deploy-tickets`: a container file, manifests, and 5 pipelines | 15 minutes | $4.46 |
 | Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |

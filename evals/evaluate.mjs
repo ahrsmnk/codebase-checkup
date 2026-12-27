@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { readFindings } from '../skills/run/scripts/check-report.mjs'
+import { FILE, readFindings } from '../skills/run/scripts/check-report.mjs'
 
 const EVALS = import.meta.dirname
 const PLUGIN = join(EVALS, '..')
@@ -14,7 +14,7 @@ const USAGE = `Usage: evaluate.mjs prepare <sample> [<part>]
 The largest cost is for each audit, not for all runs together. The real cost can be a little higher.`
 const NEAR_LINES = 6
 const FILES_THAT_ARE_NOT_COPIED = /(^|\/)(node_modules|\.venv|__pycache__|\.expo)(\/|$)/
-const CITED_LINES = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/g
+const CITED_LINES = new RegExp(`\`(${FILE}):(\\d+)(?:-(\\d+))?`, 'g')
 
 export function sampleNames() {
   return readdirSync(join(EVALS, 'samples')).sort()

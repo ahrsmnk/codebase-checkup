@@ -1,0 +1,19 @@
+name: New issue
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          title="${{ github.event.issue.title }}"
+          if [ "${#title}" -lt 10 ]; then
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "Please write a longer title."
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}

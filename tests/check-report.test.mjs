@@ -36,6 +36,7 @@ function problemsOf(findingsText, { plan = smallTask, readme, page, details = AR
 test('a correct report has no problems', () => {
   assert.deepEqual(problemsOf(finding()), [])
   assert.deepEqual(problemsOf(finding({ evidence: '`api/src/a.ts:1-2`' })), [])
+  assert.deepEqual(problemsOf(finding({ evidence: 'The port of `localhost:8080` and `5432:5432`.' })), [])
 })
 
 test('each defect of a report is found', () => {
@@ -43,6 +44,7 @@ test('each defect of a report is found', () => {
     [finding() + finding(), {}, /used 2 or more times/],
     [finding({ evidence: '`src/b.ts:1`' }), {}, /does not exist/],
     [finding({ evidence: '`src/a.ts:3`' }), {}, /has 2 lines, not 3/],
+    [finding({ evidence: '`deploy/Dockerfile:1`' }), {}, /deploy\/Dockerfile does not exist/],
     [finding({ severity: 'SEVERE' }), {}, /unknown severity/],
     [finding({ proof: 'Verify' }), {}, /cannot be HIGH/],
     [finding({ task: 'T-999' }), {}, /no section in the plan/],

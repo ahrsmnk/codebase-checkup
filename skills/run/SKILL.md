@@ -92,11 +92,11 @@ With a single scope, audit only that scope. Read a related repository only to ch
 ## 2. Stack and priorities
 
 1. List the manifests, lock files, CI files, and container files in the copy.
-2. Print the first 6 lines of each file in `checklists/stacks/`. Select each file with a `detect` line that fits. More than one can fit, also for one part: a React Native app uses the React file too. In a repository with several parts, note which file is for which folder.
+2. Print the first 6 lines of each file in `checklists/stacks/`. Select each file with a `detect` line that fits. More than one can fit, also for one part: a React Native app uses the React file too, and a backend with a container file and a pipeline uses `docker.md` and `github-actions.md` too. In a repository with several parts, note which file is for which folder.
 3. For a technology with no file, use the area checklists and the official documentation of its installed version. Name it in the report as "no stack checklist".
 4. Print the first 6 lines of each file in `checklists/areas/`. Select the areas with the scope of this run.
 5. Give each quality attribute a priority (high, medium, low) for this project, with a reason from the code or from the owner. Money, identity data, health data, and safety make correctness and security high.
-6. Name the **costly flows**: the 3 to 6 flows where a defect costs the most (money, personal data, access, data loss, a stopped business process). For each, note where it starts and ends, also in a related repository.
+6. Name the **costly flows**: the 3 to 6 flows where a defect costs the most (money, personal data, access, data loss, a stopped business process). For each, note where it starts and ends, also in a related repository. For `infrastructure`, they are for example a release, a pipeline that a person from outside can start, a scheduled job, and the way to the stored data.
 
 Tell the user the goal as you understood it, the scope, the stack, the priorities, and the costly flows in a short message. In `thorough`, also say the mode, what it means, and the number of reviewers. The user can correct it while the audit runs. Then continue without a stop.
 
@@ -113,6 +113,8 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One for `reliability`, `performance`, and `usability`.
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
+
+Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers.
 
