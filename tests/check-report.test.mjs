@@ -69,6 +69,8 @@ test('each defect of a report is found', () => {
     [finding(), { details: AREAS.replace('Security', 'Safety') }, /unknown area "Safety"/],
     [finding(), { details: AREAS.replace('Yes', 'Partly') }, /say why the area "Security"/],
     [finding(), { details: AREAS.replace('Yes | |', 'No | No access |') }, /the table does not say that it was checked/],
+    [finding(), { details: AREAS.replace('Yes | |', 'Not used | No server |') }, /the table does not say that it was checked/],
+    [finding(), { details: AREAS.replace('Yes', 'Not used') }, /how you know that the product does not use it/],
     [finding({ scores: '' }), {}, /field CVSS is empty[^]*field CWE needs/],
     [finding({ scores: SCORES.replace('/A:N', '') }), {}, /CVSS vector is not complete/],
     [finding({ severity: 'LOW' }), {}, /severity is Low, but CVSS says High/],
@@ -131,12 +133,13 @@ test('sentences: lists, tables, code, and links', () => {
 
 test('the result of each area: the worst first, with areas that were not checked', () => {
   const findings = readFindings([{ name: 'F.md', lines: (finding({ severity: 'LOW' }) + finding({ id: 'COR-01' }) + finding({ id: 'OLD-01' })).split('\n') }])
-  const details = `${AREAS}| Performance | No | No server |\n| Data | Yes | |\n| Correctness | Partly | No time |\n`
+  const details = `${AREAS}| Performance | No | No server |\n| Data | Yes | |\n| Correctness | Partly | No time |\n| AI features | Not used | No model in the code |\n`
   const files = [{ name: 'DETAILS.md', lines: details.split('\n') }]
   assert.deepEqual(areaTable(findings, files).split('\n').slice(2).map((row) => row.split(' | ').slice(0, 2).join(': ').slice(2)), [
     'Correctness: High risk, partly checked',
     'OLD: High risk',
     'Security: Low risk',
+    'AI features: Not used',
     'Data: No problem found',
     'Performance: Not checked',
     '**All**: High risk'

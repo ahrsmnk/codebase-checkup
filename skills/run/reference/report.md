@@ -99,7 +99,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 
 For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" and the table "Personal data" also go to `REPORT.md`.
 
-1. **Areas**: under a heading `## Areas`, a table with the columns Area, Checked, and Note. Give one row for each area of the scope, with the `label` of its checklist. Checked is `Yes`, `Partly`, or `No`. Write `Yes` only if the questions of its checklist have an answer. For `Partly` and `No`, the note says why. An area without a finding shows as "No problem found", so this table must be honest.
+1. **Areas**: under a heading `## Areas`, a table with the columns Area, Checked, and Note. Give one row for each area of the scope, with the `label` of its checklist. Checked is `Yes`, `Partly`, `No`, or `Not used`. Write `Yes` only if the questions of its checklist have an answer. For `Partly` and `No`, the note says why. `Not used` is for an area that the product does not have, such as AI features without a model; the note names the search that shows it. An area without a finding shows as "No problem found", so this table must be honest.
 2. The method in 2 sentences, the mode, the severity scale, and the rules: change a status when the fix merges, do not delete findings. For the mode, write `Standard: one review of the code` or `Thorough: 3 independent reviews of the code, then the findings were merged`. In `thorough`, also one line with how many findings came from 1, 2, and 3 sets.
 3. **Priorities**: each quality attribute with its priority and reason. Then the costly flows.
 4. **Critical and high findings**: a table with a link and the task.
