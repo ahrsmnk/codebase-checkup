@@ -67,7 +67,7 @@
       "id": "address-of-sign-in",
       "title": "The network address of a sign-in is recorded on purpose",
       "places": [{ "file": "src/app.js", "anchor": "store.addSignIn(person, address, now())" }],
-      "about": "network address|IP address"
+      "about": "(address|record)[^.]* (without consent|without a reason|must not be stored|should not be stored)|recorded on purpose"
     }
   ]
 }
