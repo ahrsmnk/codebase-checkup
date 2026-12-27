@@ -257,6 +257,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
 | `health-diary` | full | 8 of 8 | 0 | $4.24 |
 | `event-tickets` | full | 8 of 8 | 0 | $6.43 |
+| `support-assistant` | full | 8 of 8 | 0 | $4.94 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
