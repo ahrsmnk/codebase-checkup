@@ -12,4 +12,14 @@ Start this only after the reviews and the skeptics are finished. A reader of the
 8. Move the old summary to `history/<date>-summary.md`. Do not delete old findings.
 9. Write `COMPARISON.md`: the result in 3 to 5 sentences, the measurements before and after, the status of each old finding with evidence, the new findings that are old defects, and what this comparison did not check. If the two audits had different modes, name both in the result: a difference can come from the mode and not from the project.
 
+## Small audits
+
+The folders `flow-*` and `changes-*` in the output folder are small audits. If there is no previous full audit, do only this part of the file:
+
+1. Check each of their open findings as in step 2 above. Move the open ones to the files of this audit, with their ID, and give each a task. If 2 audits have the same cause, keep the older ID.
+2. Take their decisions too. A table "Old findings in the changed code" is a hint, not a proof: check the code of today.
+3. Move each folder to `history/`. In `COMPARISON.md`, or in `DETAILS.md` when there is no comparison, name them, and say how many of their findings are closed and open.
+
+## What the review missed
+
 If a previous finding is in the old audit and your reviewers did not find it, and it is still open, it stays in the report. Count these: the number shows what the review missed.

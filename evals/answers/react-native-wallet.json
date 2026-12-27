@@ -140,5 +140,16 @@
       ],
       "about": "android|keyboard|platform"
     }
+  ],
+  "parts": [
+    {
+      "name": "flow",
+      "arguments": "flow \"send money\"",
+      "defects": [
+        "cut-amount",
+        "double-transfer",
+        "link-sends-money"
+      ]
+    }
   ]
 }

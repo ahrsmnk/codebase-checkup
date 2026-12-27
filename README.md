@@ -76,6 +76,9 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
 | `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
+| `/project-audit:run flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
+| `/project-audit:run changes` | Only the code that changed since the last audit, and what depends on it |
+| `/project-audit:run changes since main` | Only the changes of this branch. You can also name a tag or a commit |
 | `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
@@ -122,6 +125,22 @@ No review found a critical or high defect there. The estimated cost was $47.86. 
 This is one real project and one run, so your numbers can differ.
 
 Write `thorough` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `thorough`, the run is `standard` and does not ask.
+
+### A smaller audit
+
+A full audit of a large project takes long. Use a smaller one between two full audits:
+
+| Audit | Use it when |
+| :--- | :--- |
+| `flow "<name>"` | One flow worries you, or you just built it |
+| `changes` | A full audit exists, and you want to check the work after it |
+| `changes since <commit, tag, or branch>` | You want to check one branch or one release |
+
+**It is not a full audit**, and its report says so on the first page. It checks nothing outside of its part: a project with a good small audit can still have a critical defect. Start with a full audit when there is none.
+
+The result goes to its own folder, `audit/flow-<name>/` or `audit/changes-<date>-<commit>/`, with the same files as a full audit. The files of the full audit do not change. For `changes`, `DETAILS.md` also says which old findings in the changed code are fixed. The next full audit takes over the findings that are still open.
+
+`changes` without a start needs a full audit. A smaller `changes` audit moves the start forward, so the next one checks only newer work.
 
 ## Result
 
@@ -216,6 +235,7 @@ Two audits of the same sample can have different scores. These options show how 
 | :--- | :--- |
 | `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
 | `--thorough` | Runs each audit in the mode `thorough`: 3 independent reviews of the code |
+| `--part flow` | Runs a small audit, and scores only the defects in its part. The parts are in the file with the answers. For a part with `before`, the sample gets 2 commits, and the second one brings the defects |
 
 ```bash
 npm run evaluate -- run go-orders 10 --runs 3 --thorough
@@ -231,9 +251,9 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
 | `skills/run/SKILL.md` | The steps of the audit |
-| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit |
+| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
 | `skills/run/checklists/` | Questions for each area and stack |
-| `skills/run/scripts/` | The safe copy, the support dates, the check of the report, the files to share |
+| `skills/run/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |
 
 ## Time and cost

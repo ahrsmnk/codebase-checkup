@@ -19,15 +19,15 @@ const action = (cells) => `| Action | Without it | Size | Person | Agent |\n| --
 const firstPage = ({ actions = action('Do it [T-100](PLAN.md) | Loss | S | 1 to 4 hours | 5 to 10 minutes'), improvements = 'None.' } = {}) =>
   `# Audit\n\n## Overall result\n\n## Goal and answer\n**Goal**: General audit\n\n## Result by area\n\n## Largest risks\nNone.\n\n## What to do first\n${actions}\n\n## Effort\n\n## Decisions for you\nNone.\n\n## Not checked\n- Load.\n\n## Improvements\n${improvements}\n`
 
-function problemsOf(findingsText, { plan = smallTask, readme, page, details = AREAS } = {}) {
+function problemsOf(findingsText, { plan = smallTask, readme, page, details = AREAS, folder = 'audit', covers } = {}) {
   const project = mkdtempSync(join(tmpdir(), 'report-'))
-  const audit = join(project, 'audit')
-  mkdirSync(audit)
+  const audit = join(project, folder)
+  mkdirSync(audit, { recursive: true })
   mkdirSync(join(project, 'src'))
   writeFileSync(join(project, 'src/a.ts'), 'one\ntwo\n')
   writeFileSync(join(audit, 'FINDINGS.md'), findingsText)
   writeFileSync(join(audit, 'PLAN.md'), plan)
-  writeFileSync(join(audit, 'README.md'), readme ?? firstPage(page))
+  writeFileSync(join(audit, 'README.md'), readme ?? firstPage(page).replace('# Audit\n', `# Audit\n${covers ? `\n**Covers only**: ${covers}\n` : ''}`))
   writeFileSync(join(audit, 'DETAILS.md'), details)
   if (!readme) fill(audit)
   return check(audit, { '': project, api: project }).problems
@@ -74,6 +74,19 @@ test('each defect of a report is found', () => {
     ['', {}, /No finding/]
   ]
   for (const [text, options, expected] of cases) assert.match(problemsOf(text, options).join('\n'), expected)
+})
+
+test('a small audit says what it covers, in its own folder', () => {
+  const small = { folder: 'audit/flow-pay', covers: 'the flow "Pay"' }
+  assert.deepEqual(problemsOf(finding(), small), [])
+  assert.deepEqual(problemsOf(finding(), { folder: 'audit/changes-2030-01-01-1a2b3c4', covers: 'the changes since 1a2b3c4d.' }), [])
+  assert.deepEqual(problemsOf('No finding.\n', { ...small, plan: '', page: { actions: 'None.' } }), [])
+  assert.match(problemsOf('No finding.\n').join('\n'), /No finding has a heading/)
+  assert.match(problemsOf(finding(), { folder: 'audit/flow-pay' }).join('\n'), /must say "\*\*Covers only/)
+  assert.match(problemsOf(finding(), { covers: 'the flow "Pay"' }).join('\n'), /folder of the full audit/)
+  assert.match(problemsOf(finding(), { ...small, covers: 'some code' }).join('\n'), /"Covers only" must be/)
+  const files = [{ name: 'README.md', lines: ['**Covers only**: the flow "Pay".', '## Overall result', '**Covers only**: x'] }]
+  assert.match(overallText([], files), /^\*\*This is not a full audit\.\*\* It covers only the flow "Pay", .*Risk of this part: no open finding/)
 })
 
 test('a script calculates the score, and a reason can explain a different severity', () => {

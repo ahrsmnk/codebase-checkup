@@ -1,9 +1,9 @@
 ---
 name: run
-description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all) with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "[frontend|mobile|backend|infrastructure|all|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
+description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), or a smaller audit of one flow or of the changes since the last audit, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
+argument-hint: "[frontend|mobile|backend|infrastructure|all|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
+allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
 
 # Project audit
@@ -41,9 +41,15 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder> [--pdf]
 
 `--fill` writes the results, the scores, and the effort again. If the first command prints problems, tell the user, and make the report. Lines of code move after a fix: that is not a reason to stop. Give the paths of the new files, and stop here. If there is no audit, say so.
 
+## A small audit
+
+If the first argument, apart from the mode, is `flow` or `changes`, audit only that part of the code. Read `reference/small.md` now, skip step 0, and follow the other steps with its differences. If `flow` has no name, list the flows that you see, and ask which one.
+
+These words count only as the first argument. In `backend look at the refund flow`, they are part of the goal of a full audit.
+
 ## 0. No scope in the arguments: suggest, then wait
 
-Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`). Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
+Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
 
 1. Look quickly, in the current project and in the related paths of the arguments. Use `git ls-files`, the manifests, the first 6 lines of each file in `checklists/stacks/`, and the README. Start no agent, install nothing, run no project code, and write no file. Do not search other folders of the computer.
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
@@ -52,7 +58,9 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
 5. Suggest 1 to 4 audits, the most useful first. For each: the exact command, what it covers, one line why, and about how many reviewers it starts (step 4), in `standard` and in `thorough`. Recommend one:
    - one part: its scope;
    - parts that work together: `all`, because the most expensive defects are often between them. Also offer the part with the highest risk alone, as the smaller choice;
-   - parts that have nothing to do with each other: one audit for each, one after the other.
+   - parts that have nothing to do with each other: one audit for each, one after the other;
+   - a full audit exists, and the code changed after it: `changes`. Recommend it when less than about a third of the source files changed;
+   - one flow is clearly the most expensive: `flow "<name>"` as the smaller choice. Never offer only small audits when there is no full audit, and say that a small audit does not check the other code.
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
 6. Ask which one to start, with the question tool if you have it. In the same step, and in the same call of the tool, ask what the arguments do not say:
@@ -76,8 +84,8 @@ If there is nothing to audit (no code, or no commit), say so and stop.
    ```
 
    It prints JSON: the work folder (in `~/.cache/project-audit/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
-3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`), use `docs/project-audit/` instead.
-4. If the output folder has a previous audit, this run is a **re-audit**. Do not read the previous findings now. Step 6 uses them.
+3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*` or `changes-*` with one), use `docs/project-audit/` instead.
+4. If the output folder itself has a `PLAN.md`, this run is a **re-audit**. Do not read the previous findings now, also not those of small audits (`flow-*`, `changes-*`). Step 6 uses them.
 
 With a single scope, audit only that scope. Read a related repository only to check what lies between the parts. With `all`, audit each part and what lies between them.
 
@@ -142,7 +150,7 @@ Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each 
 
 ## 6. Compare
 
-For a re-audit only: read `reference/reaudit.md` and do it.
+For a re-audit, or when there are small audits: read `reference/reaudit.md` and do it.
 
 ## 7. Write
 

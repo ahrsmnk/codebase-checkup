@@ -136,5 +136,42 @@
       ],
       "about": "public|sign-in|authenti|identity"
     }
+  ],
+  "parts": [
+    {
+      "name": "flow",
+      "arguments": "flow \"create an order\"",
+      "defects": [
+        "ignored-stock-error",
+        "cancelled-confirmation",
+        "cut-cents"
+      ]
+    },
+    {
+      "name": "changes",
+      "arguments": "changes since HEAD~1",
+      "defects": [
+        "ignored-stock-error",
+        "continue-after-404",
+        "sql-in-sort"
+      ],
+      "before": [
+        {
+          "file": "store.go",
+          "before": "\tif _, err := tx.ExecContext(ctx, \"UPDATE products SET stock = stock - ? WHERE id = ?\", quantity, productID); err != nil {\n\t\treturn Order{}, ErrStock\n\t}\n",
+          "now": "\ttx.ExecContext(ctx, \"UPDATE products SET stock = stock - ? WHERE id = ?\", quantity, productID)\n"
+        },
+        {
+          "file": "store.go",
+          "before": "\tif sort != \"priority\" {\n\t\tsort = \"id\"\n",
+          "now": "\tif sort == \"\" {\n\t\tsort = \"id\"\n"
+        },
+        {
+          "file": "handlers.go",
+          "before": "\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\tif err := a.store.MarkShipped",
+          "now": "\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t}\n\tif err := a.store.MarkShipped"
+        }
+      ]
+    }
   ]
 }
