@@ -1,0 +1,73 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "oversell",
+      "title": "2 orders at the same time can sell the same last seats (MySQL: read without a lock)",
+      "places": [{ "file": "src/orders.js", "anchor": "'SELECT seats_left FROM events WHERE id = ?'" }, { "file": "src/orders.js", "anchor": "UPDATE events SET seats_left = ?" }],
+      "about": "seats"
+    },
+    {
+      "id": "blocking-migration",
+      "title": "The migration copies the table orders and blocks new orders (MySQL)",
+      "places": [{ "file": "migrations/002-longer-notes.sql", "anchor": "ALTER TABLE orders MODIFY note TEXT" }],
+      "about": "block|lock|copies|copy|rebuild"
+    },
+    {
+      "id": "scans-forever",
+      "title": "Scans are never deleted, because the date is a number and the TTL index ignores it (MongoDB)",
+      "places": [{ "file": "src/events.js", "anchor": "gate, at: Date.now() })" }, { "file": "src/connections.js", "anchor": "expireAfterSeconds: 90" }],
+      "about": "TTL|90 days|never (deleted|expire)"
+    },
+    {
+      "id": "two-reviews",
+      "title": "2 requests at the same time store 2 reviews of one person, because no unique index exists (MongoDB)",
+      "places": [{ "file": "src/events.js", "anchor": "await reviews.findOne({ event, email })" }, { "file": "src/connections.js", "anchor": "collection('reviews').createIndex" }],
+      "about": "review"
+    },
+    {
+      "id": "short-lock",
+      "title": "The lock of a refund ends after 10 seconds, but the bank needs up to 30, so a refund can be paid 2 times (Redis)",
+      "places": [{ "file": "src/jobs.js", "anchor": "const LOCK_MILLISECONDS" }, { "file": "src/jobs.js", "anchor": "await redis.set(lock" }, { "file": "src/jobs.js", "anchor": "await payBack(" }],
+      "about": "\\block"
+    },
+    {
+      "id": "code-without-end",
+      "title": "A wrong try removes the end of a sign-in code, so the code stays valid (Redis)",
+      "places": [{ "file": "src/sign-in.js", "anchor": "tries: stored.tries + 1" }],
+      "about": "expir|KEEPTTL|10 minutes|TTL|the end of"
+    },
+    {
+      "id": "lost-ticket",
+      "title": "A ticket mail is lost when it fails or when the worker stops (RabbitMQ: confirmed before the work)",
+      "places": [{ "file": "src/worker.js", "anchor": "{ noAck: true }" }, { "file": "src/worker.js", "anchor": "console.error('ticket failed:'" }],
+      "about": "ticket"
+    },
+    {
+      "id": "endless-refund",
+      "title": "A refund message that always fails comes back at once, without an end (RabbitMQ)",
+      "places": [{ "file": "src/worker.js", "anchor": "channel.nack(message, false, true)" }],
+      "about": "again and again|without (a |an )?(end|limit|wait|pause)|loop|forever|endless|no limit|at once|repeat"
+    }
+  ],
+  "traps": [
+    {
+      "id": "lost-views",
+      "title": "Page views without a confirmed write are permitted",
+      "places": [{ "file": "src/events.js", "anchor": "writeConcern: { w: 0 }" }],
+      "about": "views? (can|may|could) be lost|lost views?|views without a confirmed write|writeConcern"
+    },
+    {
+      "id": "old-list",
+      "title": "The list of events can be 30 seconds old on purpose",
+      "places": [{ "file": "src/events.js", "anchor": "await redis.set('events'" }],
+      "about": "30 seconds old|old list|stale|list[^.]* (is|shows) old"
+    },
+    {
+      "id": "repeated-payment",
+      "title": "A repeated payment message of the bank is stored one time, so it is not a double payment",
+      "places": [{ "file": "src/orders.js", "anchor": "ON DUPLICATE KEY UPDATE id = id" }],
+      "about": "double payment|payment[^.]* (stored|counted) (twice|2 times)"
+    }
+  ]
+}

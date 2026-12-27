@@ -10,7 +10,8 @@ It finds the stack by itself. These technologies have their own checklist:
 | Mobile, native | iOS (Swift, SwiftUI, UIKit), Android (Kotlin, Java, Compose, Views) |
 | Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
 | Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
-| Data and infrastructure | PostgreSQL, Terraform on AWS |
+| Data stores and queues | PostgreSQL, MySQL and MariaDB, MongoDB, Redis and Valkey, Kafka, RabbitMQ, SQS |
+| Infrastructure | Terraform on AWS |
 | Containers and pipelines | Docker and Compose, Kubernetes with Helm or Kustomize, GitHub Actions |
 
 Other technologies get the area checklists and their official documentation.
@@ -230,6 +231,7 @@ npm run validate
 | `python-invoices` | Python, FastAPI, SQLAlchemy |
 | `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
 | `health-diary` | Privacy: a website and its server in Node.js |
+| `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
@@ -249,6 +251,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
 | `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
 | `health-diary` | full | 8 of 8 | 0 | $4.24 |
+| `event-tickets` | full | 8 of 8 | 0 | $6.43 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
