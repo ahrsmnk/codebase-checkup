@@ -20,7 +20,8 @@ const INSTRUCTION_WORDS = 20
 const FIRST_PAGE_WORDS = 650
 const FIRST_PAGE_PARTS = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked', 'Improvements']
 const AREAS_HEADING = /^#{2,3} (?:\d+\.\s*)?Areas\s*$/i
-const CHECKED_VALUES = ['Yes', 'Partly', 'No']
+const NOT_USED = 'Not used'
+const CHECKED_VALUES = ['Yes', 'Partly', 'No', NOT_USED]
 const FIRST_PAGE_LISTS = ['Largest risks', 'Decisions for you', 'Not checked', 'Improvements']
 const FIRST_PAGE_ITEMS = 5
 const PART_WITH_PLACES = 'Improvements'
@@ -206,7 +207,8 @@ export function areaResults(findings, files) {
       const state = checked.find((area) => area.label === label)?.checked
       const severity = highest(own)
       const partly = state === 'Partly' ? ', partly checked' : ''
-      return { label, findings: own, severity, result: state === 'No' ? 'Not checked' : `${severity ? `${nameOf(severity)} risk` : 'No problem found'}${partly}` }
+      if (state === 'No' || state === NOT_USED) return { label, findings: own, severity, result: state === 'No' ? 'Not checked' : NOT_USED }
+      return { label, findings: own, severity, result: `${severity ? `${nameOf(severity)} risk` : 'No problem found'}${partly}` }
     })
     .sort((one, other) => order(one.severity) - order(other.severity) || one.label.localeCompare(other.label, 'en'))
 }
@@ -231,7 +233,7 @@ export function overallText(findings, files) {
   const open = findings.filter(isOpen)
   const severity = highest(open)
   const counts = SEVERITIES.map((name) => `${open.filter((finding) => finding.severity === name).length} ${name.toLowerCase()}`).join(', ')
-  const gaps = checkedAreas(files).filter(({ checked }) => checked !== 'Yes').map(({ label }) => label)
+  const gaps = checkedAreas(files).filter(({ checked }) => checked !== 'Yes' && checked !== NOT_USED).map(({ label }) => label)
   return [
     ...(covered === undefined ? [] : [`**This is not a full audit.** It covers only ${covered}, and says nothing about the other code.`]),
     severity ? `**${risk}: ${nameOf(severity)}.** Open findings: ${open.length} (${counts}).` : `**${risk}: no open finding.**`,
@@ -315,9 +317,9 @@ function areaProblems(findings, files) {
   return [
     ...areas.filter(({ label }) => !known.includes(label)).map(({ label }) => `DETAILS.md: unknown area "${label}". Use one of: ${known.join(', ')}`),
     ...areas.filter(({ checked }) => !CHECKED_VALUES.includes(checked)).map(({ label }) => `DETAILS.md: the area "${label}" needs ${CHECKED_VALUES.join(', ')} in the column "Checked"`),
-    ...areas.filter(({ checked, note }) => checked !== 'Yes' && !note).map(({ label }) => `DETAILS.md: say why the area "${label}" was not fully checked`),
+    ...areas.filter(({ checked, note }) => checked !== 'Yes' && !note).map(({ label }) => `DETAILS.md: say why the area "${label}" was not fully checked, or how you know that the product does not use it`),
     ...areaResults(findings, files)
-      .filter(({ label, findings: own }) => own.length > 0 && !areas.some((area) => area.label === label && area.checked !== 'No'))
+      .filter(({ label, findings: own }) => own.length > 0 && !areas.some((area) => area.label === label && area.checked !== 'No' && area.checked !== NOT_USED))
       .map(({ label }) => `DETAILS.md: the area "${label}" has findings, but the table does not say that it was checked`)
   ]
 }

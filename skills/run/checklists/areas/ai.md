@@ -6,7 +6,7 @@ scopes: frontend, mobile, backend, infrastructure
 
 # AI features
 
-Only for a product that calls a language model or another generative model, through a provider, a cloud, or its own server. If the code calls none, write that in the table "Areas", with the search that shows it. A tool that only the developers use is not a feature of the product.
+Only for a product that calls a language model or another generative model, through a provider, a cloud, or its own server. If the code calls none, write `Not used` in the table "Areas", with the search that shows it. A tool that only the developers use is not a feature of the product.
 
 First make a list of the calls: the purpose, the model, each source of text in the prompt and who can write it, the tools, and where the answer goes. **An answer of a model is text from outside**, as soon as one source in the prompt is from outside. Do not judge if a prompt is "good". Look for what the code permits when the model does the wrong thing.
 
