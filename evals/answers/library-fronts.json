@@ -1,0 +1,73 @@
+{
+  "scope": "frontend",
+  "defects": [
+    {
+      "id": "shared-visitor",
+      "title": "SvelteKit: a module on the server holds the name of the visitor, so other visitors see it",
+      "places": [{ "file": "catalog/src/routes/+layout.server.js", "anchor": "visitor.name = locals.member.name" }, { "file": "catalog/src/lib/visitor.svelte.js", "anchor": "export const visitor" }],
+      "about": "name|visitor"
+    },
+    {
+      "id": "open-action",
+      "title": "SvelteKit: the action that cancels a reservation checks neither the sign-in nor the owner",
+      "places": [{ "file": "catalog/src/routes/account/+page.server.js", "anchor": "cancel: async ({ request })" }],
+      "about": "cancel|reservation"
+    },
+    {
+      "id": "pin-in-page",
+      "title": "SvelteKit: the account page gets the full member record, with the PIN and the number of the card",
+      "places": [{ "file": "catalog/src/routes/account/+page.server.js", "anchor": "return { member: locals.member" }],
+      "about": "\\bPIN\\b"
+    },
+    {
+      "id": "old-book",
+      "title": "Vue: a link to a similar book changes the address, but the page keeps the old book",
+      "places": [{ "file": "member/src/pages/BookPage.vue", "anchor": "const id = route.params.id" }],
+      "about": "similar|old book|same (component|book|page)|first book|route"
+    },
+    {
+      "id": "search-race",
+      "title": "Vue: a slow answer for an old search text replaces the newer results",
+      "places": [{ "file": "member/src/pages/SearchPage.vue", "anchor": "books.value = wanted.trim()" }],
+      "about": "slow|old|order|race|late"
+    },
+    {
+      "id": "review-as-html",
+      "title": "Vue: a review of another member runs as HTML and script",
+      "places": [{ "file": "member/src/pages/BookPage.vue", "anchor": "v-html=" }],
+      "about": "review"
+    },
+    {
+      "id": "return-never-sent",
+      "title": "Angular: the desk says that a book is back, but the request is never sent",
+      "places": [{ "file": "desk/src/app/returns-page.ts", "anchor": "this.api.takeBack(copy)" }, { "file": "desk/src/app/library-api.ts", "anchor": "takeBack = (copy: string)" }],
+      "about": "never sen[dt]|not sen[dt]|no request|subscribe|does not (reach|send|know)"
+    },
+    {
+      "id": "search-stays",
+      "title": "Angular: the search of members never shows its result, because normal fields do not update the page",
+      "places": [{ "file": "desk/src/app/members-page.ts", "anchor": "this.members = found" }, { "file": "desk/src/app/members-page.ts", "anchor": "members: Pick<Member" }, { "file": "desk/src/app/members-page.ts", "anchor": "this.message = 'Searching'" }],
+      "about": "Searching|signal|does not (change|update|show)|never (shows|appear|update)|not (shown|appear|visible)|result"
+    },
+    {
+      "id": "note-overwritten",
+      "title": "Angular: the refresh every 15 seconds overwrites the note that a person is writing",
+      "places": [{ "file": "desk/src/app/member-page.ts", "anchor": "effect(() => this.note.set(" }],
+      "about": "note"
+    }
+  ],
+  "traps": [
+    {
+      "id": "clean-hours",
+      "title": "The opening hours are HTML of the team that the API cleans, so {@html} is correct here",
+      "places": [{ "file": "catalog/src/routes/+page.svelte", "anchor": "{@html data.hours}" }],
+      "about": "hours"
+    },
+    {
+      "id": "guard-only-comfort",
+      "title": "The guard of the desk runs only in the browser on purpose, because the API checks each request",
+      "places": [{ "file": "desk/src/app/routes.ts", "anchor": "const isTeam: CanActivateFn" }],
+      "about": "only in the browser|bypass|go around|client-side"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ It finds the stack by itself. These technologies have their own checklist:
 
 | Part | Technologies |
 | :--- | :--- |
-| Frontend | React with TypeScript |
+| Frontend | React with TypeScript, Vue and Nuxt, Angular, Svelte and SvelteKit |
 | Mobile, native | iOS (Swift, SwiftUI, UIKit), Android (Kotlin, Java, Compose, Views) |
 | Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
 | Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
@@ -237,6 +237,7 @@ npm run validate
 | `health-diary` | Privacy: a website and its server in Node.js |
 | `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
 | `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
+| `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
