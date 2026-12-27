@@ -159,9 +159,9 @@ function planTable(lines) {
   return table.length === 0 ? 'None.' : table.join('\n')
 }
 
-function notChecked(lines) {
-  const start = lines.findIndex((line) => /^#{1,6} (?:\d+\.\s*)?Not checked/i.test(line))
-  if (start === -1) return 'None.'
+function partOf(lines, heading) {
+  const start = lines.findIndex((line) => new RegExp(`^#{1,6} (?:\\d+\\.\\s*)?${heading}`, 'i').test(line))
+  if (start === -1) return ''
   const next = lines.findIndex((line, index) => index > start && /^#{1,6} /.test(line))
   return lines.slice(start + 1, next === -1 ? undefined : next).join('\n').trim()
 }
@@ -173,6 +173,7 @@ export function buildReports(folder) {
   const { head, sections } = parts(linesOf('README.md').join('\n').replace(DETAILS_LINK, '').split('\n'))
   const findings = readFindings(files)
   const show = (names, level) => names.flatMap((name) => sections.filter((section) => section.name === name).map(({ text }) => `${level} ${name}\n\n${text}`)).join('\n\n')
+  const personalData = partOf(linesOf('DETAILS.md'), 'Personal data')
   const areas = checkedAreas(files).map(({ label, checked, note }) => [label, checked, note ?? ''])
   const texts = {
     result: show(RESULT_PARTS, '###'),
@@ -181,7 +182,7 @@ export function buildReports(folder) {
     details: findingDetails(findings, files),
     plan: planTable(linesOf('PLAN.md')),
     decisions: deeper(withoutTitle(linesOf('DECISIONS.md'))) || 'None.',
-    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${notChecked(linesOf('DETAILS.md'))}\n\n### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
+    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${partOf(linesOf('DETAILS.md'), 'Not checked') || 'None.'}\n\n${personalData && `### Personal data\n\n${personalData}\n\n`}### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
   }
   const report = [
     head,

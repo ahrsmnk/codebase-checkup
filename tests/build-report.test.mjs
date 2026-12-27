@@ -37,6 +37,14 @@ test('the report stands alone, with the most severe finding first', () => {
   assert.doesNotMatch(report, /\]\([^#h]|Secret step|work folder|Details/)
 })
 
+test('the table of personal data is in the report, only when the audit has one', () => {
+  assert.doesNotMatch(buildReports(auditWith(FILES))['REPORT.md'], /Personal data/)
+  const details = `${FILES['DETAILS.md']}\n## Personal data\n\n| Data | Stored in |\n| --- | --- |\n| Email | people |\n\n## Method 2\n`
+  const reports = buildReports(auditWith({ ...FILES, 'DETAILS.md': details }))
+  assert.match(reports['REPORT.md'], /### Personal data\n\n\| Data \| Stored in \|[^#]*\| Email \| people \|\n\n### What the scores mean/)
+  assert.doesNotMatch(reports['SUMMARY.md'], /Personal data/)
+})
+
 test('the summary has no places in the code and no findings', () => {
   const summary = buildReports(auditWith(FILES))['SUMMARY.md']
   assert.match(summary, /No\. COR-01 T-100 D-01 old \[web\]/)

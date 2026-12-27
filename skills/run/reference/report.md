@@ -97,7 +97,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 
 ## `DETAILS.md`
 
-For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" also goes to `REPORT.md`.
+For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" and the table "Personal data" also go to `REPORT.md`.
 
 1. **Areas**: under a heading `## Areas`, a table with the columns Area, Checked, and Note. Give one row for each area of the scope, with the `label` of its checklist. Checked is `Yes`, `Partly`, or `No`. Write `Yes` only if the questions of its checklist have an answer. For `Partly` and `No`, the note says why. An area without a finding shows as "No problem found", so this table must be honest.
 2. The method in 2 sentences, the mode, the severity scale, and the rules: change a status when the fix merges, do not delete findings. For the mode, write `Standard: one review of the code` or `Thorough: 3 independent reviews of the code, then the findings were merged`. In `thorough`, also one line with how many findings came from 1, 2, and 3 sets.
@@ -105,7 +105,8 @@ For the person who does the work or wants to check the audit. Use the bold words
 4. **Critical and high findings**: a table with a link and the task.
 5. **Measured baseline**: a table with the value and the command.
 6. **Not checked**: under a heading `## Not checked`, the full list of areas, tools, environments, stacks without a checklist, and commands that failed.
-7. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
+7. **Personal data**: only when `privacy` was checked and the product handles personal data. Under a heading `## Personal data`, a table with the columns Data, Stored in, Who else gets it, How long, and Deleted with the account. Write what the code does, not what the documents promise. Write "not known" where the code does not show it. This table also goes to `REPORT.md`. It is not a legal document.
+8. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
 
 ## `DECISIONS.md`
 

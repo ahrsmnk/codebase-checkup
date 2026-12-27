@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Health diary</title>
+  </head>
+  <body>
+    <main>
+      <h1>Health diary</h1>
+      <form id="search">
+        <label>Search in your diary <input name="q" /></label>
+        <button>Search</button>
+      </form>
+      <ul id="entries"></ul>
+    </main>
+    <section id="visits" aria-label="Your choice about counting visits">
+      <p>May we count your visit with an outside service? The diary works the same without it.</p>
+      <button data-choice="yes">Yes</button>
+      <button data-choice="no">No</button>
+    </section>
+    <script type="module" src="/page.js"></script>
+  </body>
+</html>

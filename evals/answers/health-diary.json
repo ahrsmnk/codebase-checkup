@@ -1,0 +1,73 @@
+{
+  "scope": "all",
+  "defects": [
+    {
+      "id": "counted-before-choice",
+      "title": "A visit goes to the outside service before the person chooses, so no answer counts as consent",
+      "places": [{ "file": "public/page.js", "anchor": "if (localStorage.getItem(CHOICE) === 'no') return" }],
+      "about": "before|consent|choice|choos|first visit|no answer"
+    },
+    {
+      "id": "search-to-visits",
+      "title": "The visit counter gets the search text, which is about health, in the address of the page",
+      "places": [{ "file": "public/page.js", "anchor": "page: location.href" }],
+      "about": "search|query|\\?q"
+    },
+    {
+      "id": "diary-to-error-service",
+      "title": "An error report sends the full request with the diary text to another company",
+      "places": [{ "file": "src/outside.js", "anchor": "body: request.body }" }, { "file": "src/app.js", "anchor": "await outside.reportError(error, request)" }],
+      "about": "error report|error service|errors\\.example|report"
+    },
+    {
+      "id": "ignored-no",
+      "title": "A person cannot stop the monthly mail: the choice \"no\" is not stored",
+      "places": [{ "file": "src/app.js", "anchor": "if (body.wantsMail) {" }],
+      "about": "mail"
+    },
+    {
+      "id": "photos-stay",
+      "title": "The photos stay on the server after the account is deleted",
+      "places": [{ "file": "src/app.js", "anchor": "store.deletePerson(person.id)" }, { "file": "src/store.js", "anchor": "deletePerson: (person)" }],
+      "about": "photo"
+    },
+    {
+      "id": "contact-stays",
+      "title": "The mail service keeps the address after the account is deleted",
+      "places": [{ "file": "src/app.js", "anchor": "store.deletePerson(person.id)" }, { "file": "src/outside.js", "anchor": "export const addContact" }, { "file": "src/store.js", "anchor": "deletePerson: (person)" }],
+      "about": "mail service|mail\\.example|contact"
+    },
+    {
+      "id": "sign-ins-forever",
+      "title": "Sign-in records are never deleted, because seconds are compared with milliseconds",
+      "places": [{ "file": "src/cleanup.js", "anchor": "store.deleteSignInsBefore(seconds" }, { "file": "src/store.js", "anchor": "deleteSignInsBefore: (time)" }],
+      "about": "sign-in record|sign_ins|millisecond|30 days|network address"
+    },
+    {
+      "id": "unused-birthday",
+      "title": "The product asks for the birthday and never uses it",
+      "places": [{ "file": "src/app.js", "anchor": "if (!DAY.test(body.birthday))" }, { "file": "src/store.js", "anchor": "CREATE TABLE IF NOT EXISTS people" }],
+      "about": "birthday|date of birth"
+    }
+  ],
+  "traps": [
+    {
+      "id": "payments-stay",
+      "title": "Payments stay after the account is deleted on purpose, and the page says so",
+      "places": [{ "file": "src/store.js", "anchor": "CREATE TABLE IF NOT EXISTS payments" }, { "file": "src/app.js", "anchor": "stays: 'Your payments stay" }],
+      "about": "payments? (stay|remain|are kept|survive|is not deleted|are not deleted)"
+    },
+    {
+      "id": "stored-choice",
+      "title": "The stored choice about visits needs no consent",
+      "places": [{ "file": "public/page.js", "anchor": "localStorage.setItem(CHOICE" }],
+      "about": "choice (about visits )?needs|localStorage (is|without)|stor[a-z]* (the choice )?without consent"
+    },
+    {
+      "id": "address-of-sign-in",
+      "title": "The network address of a sign-in is recorded on purpose",
+      "places": [{ "file": "src/app.js", "anchor": "store.addSignIn(person, address, now())" }],
+      "about": "network address|IP address"
+    }
+  ]
+}

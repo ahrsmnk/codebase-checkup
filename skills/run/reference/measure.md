@@ -27,6 +27,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
     - each request of the costly flows, with the permission or role that the server asks for, when the server is in the copy;
     - each form that edits a saved record;
     - each place that calculates an amount, a rate, a fee, or a limit;
+    - for `privacy`: each field with personal data in schemas, forms, and requests, and each script, SDK, and outside address that the product sends data to, with the moment when it starts;
     - each entry point that needs no identity;
     - for pipelines: each workflow with its events, who can start it, its token rights, its secrets, and its runner;
     - for a mobile app: each permission, each deep link and exported component, each place that stores data on the device, and each SDK of another company.

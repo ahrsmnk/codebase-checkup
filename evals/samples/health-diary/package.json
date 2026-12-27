@@ -1,0 +1,14 @@
+{
+  "name": "health-diary",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "cleanup": "node src/cleanup.js",
+    "monthly-mail": "node src/monthly-mail.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
