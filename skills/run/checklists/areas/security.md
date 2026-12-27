@@ -27,7 +27,7 @@ Name the attacker, the input, and what the attacker gets. Without these 3, it is
 
 ## Secrets and data
 - Are there secrets in the repository, its history, images, build output, logs, or client code?
-- Which personal data goes to logs, error reports, URLs, or other companies?
+- Which secrets, tokens, and passwords go to logs, error reports, URLs, or other companies? The area `privacy` asks the same for personal data.
 - Is old or weak cryptography used for passwords, signatures, or tokens?
 
 ## Browser and third parties

@@ -31,6 +31,5 @@ An installed app is different from a website: the system stops it at any time, t
 
 ## Stores
 - Compare the target version, the build tools, the privacy declarations, and the native libraries with the **current** official pages of the App Store and Google Play. Give the page, the date, and the deadline. A deadline that blocks updates is a fixed date.
-- Do the declared data types agree with what the app and its SDKs really collect?
 - If the app has accounts, can the user delete the account? Do digital goods use the payment that the store requires?
 - Do the platforms differ in rules, features, or default values? Is it on purpose?

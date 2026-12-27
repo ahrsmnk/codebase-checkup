@@ -1,6 +1,6 @@
 # project-audit
 
-A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, privacy, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
 
 It finds the stack by itself. These technologies have their own checklist:
 
@@ -179,6 +179,12 @@ Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It
 
 Keep the status of findings and decisions up to date between audits. A decision with the status `Confirmed` is respected.
 
+## Privacy
+
+The area **Privacy** compares what the product does with personal data with what it promises: which data it collects, which other companies get it, if a "no" has an effect, how long data stays, and if "delete my account" removes everything. For a mobile app, it also compares the declarations for the stores with the code.
+
+The report has a table of all personal data that the audit found: where it is stored, who else gets it, how long it stays, and if it is deleted with the account. The audit gives facts and risks from the code. **It is not a legal opinion**, and it does not say if you follow a law such as the GDPR.
+
 ## Safety
 
 - Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
@@ -223,6 +229,7 @@ npm run validate
 | `node-bookings` | Node.js, TypeScript, Fastify |
 | `python-invoices` | Python, FastAPI, SQLAlchemy |
 | `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
+| `health-diary` | Privacy: a website and its server in Node.js |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
@@ -241,6 +248,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `python-invoices` | full | 8 of 8 | 0 | $4.63 |
 | `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
 | `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
+| `health-diary` | full | 8 of 8 | 0 | $4.24 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
