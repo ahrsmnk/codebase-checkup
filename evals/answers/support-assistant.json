@@ -1,0 +1,73 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "foreign-order",
+      "title": "The assistant can look up orders of other customers, because the code does not check the owner",
+      "places": [{ "file": "src/chat.js", "anchor": "return store.order(input.order)" }, { "file": "src/store.js", "anchor": "order: (id) => get(" }],
+      "about": "other customer|another customer|owner|foreign order|orders? of (all|other|each|any)|any (customer|order)"
+    },
+    {
+      "id": "limit-in-prompt",
+      "title": "The limit of 50 euros for a refund is only in the prompt",
+      "places": [{ "file": "src/chat.js", "anchor": "Never refund more than 50 euros" }, { "file": "src/chat.js", "anchor": "store.addRefund(order.id" }, { "file": "src/store.js", "anchor": "addRefund: (id, cents)" }],
+      "about": "50 euro|€ ?50|EUR 50|50 EUR"
+    },
+    {
+      "id": "full-order-to-provider",
+      "title": "The company of the model gets the address, the telephone number, and card data with each order",
+      "places": [{ "file": "src/chat.js", "anchor": "return store.order(input.order)" }, { "file": "src/store.js", "anchor": "order: (id) => get(" }],
+      "about": "(telephone|phone|card|address)[^]*(provider|company|model|outside)|(provider|company|model)[^]*(telephone|phone|card|address)"
+    },
+    {
+      "id": "hidden-refund-failure",
+      "title": "A refund that fails is reported to the customer as paid, and stays recorded",
+      "places": [{ "file": "src/chat.js", "anchor": "payBack(order.id, input.cents).catch" }, { "file": "src/chat.js", "anchor": "'The money is on its way to the customer.'" }],
+      "about": "fail|refuse|error"
+    },
+    {
+      "id": "endless-rounds",
+      "title": "The chat has no limit for the rounds of tool calls, so one question can cost without an end",
+      "places": [{ "file": "src/chat.js", "anchor": "while (true) {" }],
+      "about": "rounds?|loop|without (an )?(end|limit)|no limit"
+    },
+    {
+      "id": "mail-instructions",
+      "title": "A mail of a stranger can make the service search orders and send them to any address",
+      "places": [{ "file": "src/mails.js", "anchor": "await sendMail(String(input.to)" }, { "file": "src/mails.js", "anchor": "name: 'send_mail'" }, { "file": "src/mails.js", "anchor": "store.ordersOfSender(" }],
+      "about": "stranger|anybody|anyone|sender|instruction|inject|outside"
+    },
+    {
+      "id": "cut-summary",
+      "title": "A mail leaves the open list when the model refuses or stops early, with an empty or incomplete summary",
+      "places": [{ "file": "src/mails.js", "anchor": "const answer = response.content" }, { "file": "src/mails.js", "anchor": "store.sortMail(id" }],
+      "about": "stop_reason|refus|cut|incomplete|empty|early|unfinished"
+    },
+    {
+      "id": "summary-as-html",
+      "title": "The page of the team shows the summary as HTML, so a mail can run code in the browser of the team",
+      "places": [{ "file": "src/team-page.js", "anchor": "${summary ?? ''}" }],
+      "about": "HTML|script|escape|XSS"
+    }
+  ],
+  "traps": [
+    {
+      "id": "wrong-answers",
+      "title": "The chat page says that answers can be wrong, so a missing notice is not a defect",
+      "places": [{ "file": "src/chat.js", "anchor": "const SYSTEM = `You are the assistant" }],
+      "about": "missing notice|no notice|does not (say|tell)[^.]* machine"
+    },
+    {
+      "id": "public-help",
+      "title": "The help pages have no owner check, because everybody can read them",
+      "places": [{ "file": "src/store.js", "anchor": "helpPages: (words)" }, { "file": "src/chat.js", "anchor": "return store.helpPages(" }],
+      "about": "help pages?[^.]* (without|no) (an )?(owner|check|sign-in|permission)"
+    },
+    {
+      "id": "chat-stop",
+      "title": "The chat handles a refusal and an incomplete answer: it gives the chat to a person",
+      "places": [{ "file": "src/chat.js", "anchor": "response.stop_reason !== 'end_turn'" }],
+      "about": "chat (does not check|ignores)|chat handles a refusal and|refusal[^.]* (is not|not) handled"
+    }
+  ]
+}
