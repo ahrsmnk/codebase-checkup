@@ -24,7 +24,9 @@ const CHECKED_VALUES = ['Yes', 'Partly', 'No']
 const FIRST_PAGE_LISTS = ['Largest risks', 'Decisions for you', 'Not checked', 'Improvements']
 const FIRST_PAGE_ITEMS = 5
 const PART_WITH_PLACES = 'Improvements'
-const PLACE_IN_CODE = /`[^`\s]+\.[A-Za-z0-9]+:\d+[^`]*`/
+// Some files have no extension. A general rule would also match `localhost:8080`.
+export const FILE = '(?:[^`\\s:]*/)?(?:[^`\\s:/]+\\.[A-Za-z0-9]+|(?:Docker|Container|Make|Jenkins|Proc|Gem|Pod|Rake|Brew|Vagrant|Fast)file|Caddyfile|Tiltfile)'
+const PLACE_IN_CODE = new RegExp(`\`${FILE}:\\d+[^\`]*\``)
 const HOURS_PER_DAY = 8
 const MINUTES_PER_HOUR = 60
 const LONGEST_IN_MINUTES = 90
@@ -43,7 +45,7 @@ const COVERAGE = /^(the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
 const SMALL_AUDIT_FOLDER = /^(flow|changes)-/
 const NO_FINDING = /^No finding\.\s*$/m
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
-const CITED_LOCATION = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?[^`]*`/g
+const CITED_LOCATION = new RegExp(`\`(${FILE}):(\\d+)(?:-(\\d+))?[^\`]*\``, 'g')
 
 export function markdownFiles(folder) {
   return readdirSync(folder)

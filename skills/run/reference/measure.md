@@ -19,7 +19,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
    The names are the product names of endoflife.date. It also has, for example, `django`, `nestjs`, `express`, `nextjs`, `react-native`, `ionic`, `kotlin`, `gradle`, `android`, and `ios`. For a product that it does not know (such as Flutter, Swift, Xcode, Expo, FastAPI, or Flask), use the official release page and give its address, or write "not checked". Compare the versions in CI, in container files, in version files, and in the infrastructure code. A difference between them is a finding.
 8. **Secrets**: if `gitleaks` is installed, run it on the original repository with `--redact`, so that it also reads the history. Report the rule, the file, and the commit. Never report the value.
 9. **Static analysis**: only tools that are installed, with telemetry turned off (for `semgrep`: `--metrics=off`). A tool result is a candidate, not a finding.
-10. **Infrastructure**: format and lint checks, and a configuration scan on the files. No plan, no refresh, no state, no cloud credentials.
+10. **Infrastructure**: format and lint checks, and a configuration scan on the files. No plan, no refresh, no state, no cloud credentials. No request to a cluster, no push of an image, and no start of a pipeline. For Helm and Kustomize, save the rendered manifests of each environment in `<work folder>/measurements/`, and give them to the reviewers.
 11. **Time and change**: from the git log of the original project: the age of the last release tag, commits after it, and the files that change most often.
 
 12. **Complete lists** for the reviewers, in `<work folder>/measurements/lists.md`, with the file and the line of each row. Make them with a search, not from memory:
@@ -28,6 +28,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
     - each form that edits a saved record;
     - each place that calculates an amount, a rate, a fee, or a limit;
     - each entry point that needs no identity;
+    - for pipelines: each workflow with its events, who can start it, its token rights, its secrets, and its runner;
     - for a mobile app: each permission, each deep link and exported component, each place that stores data on the device, and each SDK of another company.
 
     Give each list to the reviewer of its area. A reviewer answers each row: a finding, correct, or not checked.

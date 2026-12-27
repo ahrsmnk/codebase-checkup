@@ -11,6 +11,7 @@ It finds the stack by itself. These technologies have their own checklist:
 | Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
 | Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
 | Data and infrastructure | PostgreSQL, Terraform on AWS |
+| Containers and pipelines | Docker and Compose, Kubernetes with Helm or Kustomize, GitHub Actions |
 
 Other technologies get the area checklists and their official documentation.
 
@@ -60,7 +61,7 @@ Then start a new session. Users get a change only when `version` in `.claude-plu
 
 Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
 
-You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
+You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
 
 ## Run
 
@@ -221,6 +222,7 @@ npm run validate
 | `go-orders` | Go, `net/http`, SQLite |
 | `node-bookings` | Node.js, TypeScript, Fastify |
 | `python-invoices` | Python, FastAPI, SQLAlchemy |
+| `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
