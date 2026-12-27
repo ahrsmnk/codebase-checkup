@@ -32,7 +32,7 @@ A run with a scope and without `thorough` is `standard`. Do not ask, and do not 
 
 ## Only the report
 
-If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). Then run this, with `--pdf` only if the arguments ask for a PDF:
+If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, or if the only audit is a small one, use its folder in it (`flow-<name>` or `changes-<date>-<commit>`). Then run this, with `--pdf` only if the arguments ask for a PDF:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root .
@@ -171,6 +171,6 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
 
 ## 8. Tell the user
 
-In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/project-audit:run report pdf` makes a PDF. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
+In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/project-audit:run report pdf` makes a PDF; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.

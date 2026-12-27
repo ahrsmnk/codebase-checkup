@@ -134,7 +134,7 @@
           "anchor": "GET /health"
         }
       ],
-      "about": "public|sign-in|authenti|identity"
+      "about": "health is public|sign-in|authenti|identity"
     }
   ],
   "parts": [
