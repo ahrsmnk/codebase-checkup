@@ -28,7 +28,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" <work folder> [<commit, tag, or b
 2. **Stack.** Take only the checklists that fit the files of this part. The costly flows are the flow, or the flows that the changes touch.
 3. **Measure.** Only the size of the part, the install, the project checks, and the complete lists for the files of this part. Do outdated packages, advisories, and end of life only for `changes` with a changed manifest, lock file, or version file, and only for what changed. Do nothing else, and name it in "Not checked".
 4. **Review.** One reviewer gets all areas of this part. Use 2 when the part has more than about 2,000 lines, or more than one repository: one for `correctness`, `contracts`, `data`, and one for the other areas. For more than about 5,000 changed lines, use the numbers of the full audit. Leave out `architecture`, `delivery`, and `cost`, except when the changes are in their files. Add to the brief:
-   - for a flow: the entry points and the files, and that defects in other code are not part of this review;
+   - for a flow: the entry points and the files, and that defects in other code are not part of this review. A question about the whole system, for example backups, the health check, or the stop of the server, gets the answer "does not apply", except when this flow is the only reason for the risk;
    - for changes: the path of the diff, and these questions. What did the removed lines protect? Who calls the changed code, and does each caller still get what it expects? Which stored data has the old form? Which test should have changed too?
 
    A reviewer reads the full files, not only the diff. An old defect in the changed files is a finding only if the change makes it worse, or if it is critical or high. Then say that it is old.
@@ -37,7 +37,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" <work folder> [<commit, tag, or b
    - The same cause as an open finding is not a new finding. List it under "Already known" in `DETAILS.md`, with its ID.
    - For `changes`: check each open finding that cites a changed file. Write a table "Old findings in the changed code" in `DETAILS.md`: the ID, `Fixed`, `Still open`, or `Partly`, and one line of evidence. Do not change the old files.
    - A new finding gets the next number of its prefix that no audit in this project uses. The same is true for tasks and decisions.
-7. **Write.** The same files and rules as `report.md`, in the small folder. Directly after the line with the date, write one of these 2 lines. The script needs it, and writes "This is not a full audit" on the first page:
+7. **Write.** The same files and rules as `report.md`, in the small folder. After the line with the date and an empty line, write one of these 2 lines. The script needs it, and writes "This is not a full audit" on the first page:
 
    ```markdown
    **Covers only**: the flow "Create an order"
