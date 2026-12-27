@@ -226,7 +226,7 @@ npm run validate
 
 ### Measure the checklists
 
-`evals/samples/` has small projects with 8 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
+`evals/samples/` has small projects with 8 or 9 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
 
 | Sample | Stack |
 | :--- | :--- |
