@@ -111,6 +111,7 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One reviewer for each group of 1 or 2 costly flows, at most 3 reviewers. Areas: `correctness`, and `contracts` when a related repository is in the copy.
 - One for `security`.
 - One for `privacy`, when the product handles sensitive personal data (health, exact location, children, messages, payment data) or sends data to trackers. Else give `privacy` to the reviewer of `security`. If the product handles no personal data, write that in the table "Areas", with the check that shows it.
+- One for `ai`, when the product calls a language model or another generative model. Its flows are the calls of the model. If the product calls none, write that in the table "Areas", with the search that shows it.
 - One for `reliability`, `performance`, and `usability`.
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.

@@ -1,6 +1,6 @@
 # project-audit
 
-A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, privacy, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
 
 It finds the stack by itself. These technologies have their own checklist:
 
@@ -186,6 +186,10 @@ The area **Privacy** compares what the product does with personal data with what
 
 The report has a table of all personal data that the audit found: where it is stored, who else gets it, how long it stays, and if it is deleted with the account. The audit gives facts and risks from the code. **It is not a legal opinion**, and it does not say if you follow a law such as the GDPR.
 
+## AI features
+
+If the product calls a language model, the area **AI features** checks what the code permits when the model does the wrong thing: instructions in foreign text, tools with too many rights, rules that are only in the prompt, answers that are used without a check, private data for the provider, and cost without a limit. It does not judge the quality of the answers, and it never calls the provider.
+
 ## Safety
 
 - Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
@@ -232,6 +236,7 @@ npm run validate
 | `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
 | `health-diary` | Privacy: a website and its server in Node.js |
 | `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
+| `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
