@@ -3,10 +3,15 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 import { readFindings } from '../skills/run/scripts/check-report.mjs'
 
 const EVALS = import.meta.dirname
 const PLUGIN = join(EVALS, '..')
+const USAGE = `Usage: evaluate.mjs prepare <sample>
+       evaluate.mjs score <sample> <audit folder>
+       evaluate.mjs run <sample> [<largest cost in USD>] [--runs <number>] [--thorough]
+The largest cost is for each audit, not for all runs together. The real cost can be a little higher.`
 const NEAR_LINES = 6
 const FILES_THAT_ARE_NOT_COPIED = /(^|\/)(node_modules|\.venv|__pycache__|\.expo)(\/|$)/
 const CITED_LINES = /`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?/g
@@ -85,33 +90,126 @@ function readReport(folder) {
   )
 }
 
-function run(sample, budget) {
-  const project = prepare(sample)
-  console.log(`Audit of ${project}, ${budget ? `at most $${budget}` : 'no cost limit'}`)
-  const { stdout, status } = spawnSync(
-    'claude',
-    ['-p', `/project-audit:run ${readAnswers(sample).scope}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
-    { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1024 ** 3, env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' } }
-  )
-  const cost = stdout ? JSON.parse(stdout).total_cost_usd : undefined
-  console.log(`Cost: ${cost === undefined ? 'not known' : `$${cost.toFixed(2)}`}`)
-  if (status !== 0) throw new Error('the audit did not finish, so there is no score')
-  return join(project, 'audit')
+export function parseRunOptions(args) {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { runs: { type: 'string', default: '1' }, thorough: { type: 'boolean', default: false } } })
+  const [budget, ...rest] = positionals
+  if (rest.length > 0) throw new Error(`unknown argument: ${rest.join(' ')}`)
+  if (budget !== undefined && !(/^\d+(\.\d+)?$/.test(budget) && Number(budget) > 0)) throw new Error(`the largest cost must be a number above 0, not "${budget}"`)
+  if (!/^[1-9]\d*$/.test(values.runs)) throw new Error(`--runs must be a whole number from 1, not "${values.runs}"`)
+  return { budget, runs: Number(values.runs), thorough: values.thorough }
 }
 
-function main([command, sample, value]) {
-  if (!sampleNames().includes(sample) || !['prepare', 'score', 'run'].includes(command) || (command === 'score' && !value)) {
-    console.error(`Usage: evaluate.mjs prepare <sample> | score <sample> <audit folder> | run <sample> [<largest cost in USD>]\nSamples: ${sampleNames().join(', ')}`)
-    return 2
+export function describePlan({ budget, runs, thorough }) {
+  const audits = `${runs} ${runs === 1 ? 'audit' : 'audits'} in ${thorough ? 'thorough' : 'standard'} mode`
+  return budget ? `${audits}, with a limit of $${budget} for each audit. Largest total: about ${dollars(runs * Number(budget))}` : `${audits}, no cost limit`
+}
+
+export function readUsage(stdout) {
+  try {
+    const { total_cost_usd: cost, modelUsage } = JSON.parse(stdout)
+    return { cost, models: Object.keys(modelUsage ?? {}) }
+  } catch {
+    return { cost: undefined, models: [] }
   }
+}
+
+function dollars(value) {
+  return value === undefined ? 'not known' : `$${value.toFixed(2)}`
+}
+
+function totalCost(costs) {
+  const known = costs.filter((cost) => cost !== undefined)
+  if (known.length === 0) return dollars(undefined)
+  const total = dollars(known.reduce((sum, cost) => sum + cost, 0))
+  return known.length === costs.length ? total : `${total}, without ${costs.length - known.length} of ${costs.length} runs with a cost that is not known`
+}
+
+export function summarize(sample, results) {
+  const { defects, traps } = readAnswers(sample)
+  const scores = results.flatMap((result) => (result.score ? [result.score] : []))
+  const counts = scores.map(({ found }) => found.length)
+  const times = (items, key) => items.map((item) => ({ ...item, count: scores.filter((one) => one[key].some(({ id }) => id === item.id)).length }))
+  const rows = (items) => items.map(({ count, title }) => `- ${count} of ${scores.length}: ${title}`)
+  const falseFindings = times(traps, 'falseFindings').filter(({ count }) => count > 0)
+  return [
+    `Summary of ${results.length} runs of ${sample}`,
+    `Found in each run, of ${defects.length}: ${results.map((result) => result.score?.found.length ?? 'failed').join(', ')}`,
+    ...(scores.length === 0
+      ? ['No run has a score.']
+      : [
+          `Lowest ${Math.min(...counts)}, highest ${Math.max(...counts)}`,
+          '',
+          'Runs that found each defect:',
+          ...rows(times(defects, 'found')),
+          '',
+          'Runs with each false finding:',
+          ...(falseFindings.length > 0 ? rows(falseFindings) : ['None.'])
+        ]),
+    '',
+    `Total cost: ${totalCost(results.map(({ cost }) => cost))}`
+  ].join('\n')
+}
+
+function audit(sample, { budget, thorough }) {
+  const project = prepare(sample)
+  console.log(`Audit of ${project}`)
+  const { stdout, status, error } = spawnSync(
+    'claude',
+    ['-p', `/project-audit:run ${readAnswers(sample).scope}${thorough ? ' thorough' : ''}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
+    { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1024 ** 3, env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' } }
+  )
+  const { cost, models } = readUsage(stdout)
+  console.log(`Cost: ${dollars(cost)}\nModels: ${models.join(', ') || 'not known'}`)
+  try {
+    if (error) throw error
+    if (status !== 0) throw new Error('the audit did not finish, so there is no score')
+    const result = scoreFolder(sample, join(project, 'audit'))
+    console.log(describe(sample, result))
+    return { cost, score: result }
+  } catch (problem) {
+    console.error(`error: ${problem.message}`)
+    return { cost }
+  }
+}
+
+function run(sample, options) {
+  console.log(describePlan(options))
+  const results = []
+  for (let number = 1; number <= options.runs; number += 1) {
+    if (options.runs > 1) console.log(`\nRun ${number} of ${options.runs}`)
+    results.push(audit(sample, options))
+  }
+  if (options.runs > 1) console.log(`\n${summarize(sample, results)}`)
+  return results.every((result) => result.score) ? 0 : 1
+}
+
+function scoreFolder(sample, folder) {
+  if (!existsSync(folder)) throw new Error(`no report in ${folder}`)
+  return score(sample, readReport(folder))
+}
+
+function usageError(problem) {
+  console.error(`${problem ? `error: ${problem}\n` : ''}${USAGE}\nSamples: ${sampleNames().join(', ')}`)
+  return 2
+}
+
+function main([command, sample, ...rest]) {
+  if (!sampleNames().includes(sample) || !['prepare', 'score', 'run'].includes(command) || (command === 'score' && !rest[0])) return usageError()
   if (command === 'prepare') {
     console.log(prepare(sample))
     return 0
   }
-  const folder = command === 'run' ? run(sample, value) : resolve(value)
-  if (!existsSync(folder)) throw new Error(`no report in ${folder}`)
-  console.log(describe(sample, score(sample, readReport(folder))))
-  return 0
+  if (command === 'score') {
+    console.log(describe(sample, scoreFolder(sample, resolve(rest[0]))))
+    return 0
+  }
+  let options
+  try {
+    options = parseRunOptions(rest)
+  } catch (error) {
+    return usageError(error.message)
+  }
+  return run(sample, options)
 }
 
 if (import.meta.filename === resolve(process.argv[1])) {

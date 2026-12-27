@@ -68,13 +68,14 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 
 | Command | What it does |
 | :--- | :--- |
-| `/project-audit:run` | Looks at the project, suggests which audits to run, and waits for your choice. **Start here if you are not sure** |
+| `/project-audit:run` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
 | `/project-audit:run frontend` | Only this frontend |
 | `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
 | `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
 | `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
 | `/project-audit:run backend` | Only this backend |
 | `/project-audit:run infrastructure` | Only the infrastructure code |
+| `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
 | `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
@@ -94,7 +95,33 @@ Without a window, for example in a script, name the scope. Without one, the run 
 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
 ```
 
+This is a `standard` run. For the other mode, write `thorough` in the command: `"/project-audit:run backend thorough"`.
+
 The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
+
+### One review or three
+
+| Mode | What it does | Reviewers |
+| :--- | :--- | :--- |
+| `standard` (default) | One review of the code | 2 to 8 |
+| `thorough` | 3 independent reviews of the code, then the findings are merged. No set of reviewers knows about the others | 6 to 24 |
+
+Two reviews of the same code do not always find the same defects. `thorough` is made to miss fewer of them. Only the review is repeated: the copy, the measurements, and the report are made once. Other agents then try to refute the critical, high, and medium findings, as in `standard`. A finding from only one set stays if they cannot refute it. The report says how many sets found each one.
+
+**`thorough` starts about 3 times as many reviewers, so expect much higher token use.** Use it when a missed defect is expensive: money, health data, or safety. For other projects, start with `standard`.
+
+**`thorough` found more in a larger project, and nothing more in a very small one.** One audit of a Go API with about 12,800 lines gave these numbers:
+
+| | 3 reviews together | One review, on average |
+| :--- | ---: | ---: |
+| Medium findings | 11 | 9.3 |
+| All findings of the reviewers | 38 | 25.7 |
+
+No review found a critical or high defect there. The estimated cost was $47.86. One review of the same code would cost about $22: this is an estimate, not a measurement. In a sample with about 300 lines, both modes found all 8 planted defects, for $4.54 and $8.92.
+
+This is one real project and one run, so your numbers can differ.
+
+Write `thorough` directly after the scope, before your goal. Without a scope, the audit asks for the mode together with the other questions. With a scope and without `thorough`, the run is `standard` and does not ask.
 
 ## Result
 
@@ -128,7 +155,7 @@ The copy of the code, the measurements, and the proof tests are in `~/.cache/pro
 
 ## Re-audit
 
-Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new.
+Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new. If the two audits had different modes, it says so, because a difference can come from the mode.
 
 Keep the status of findings and decisions up to date between audits. A decision with the status `Confirmed` is respected.
 
@@ -181,7 +208,20 @@ npm run validate
 npm run evaluate -- run go-orders
 ```
 
-This starts a **real audit that costs money**. A number at the end, for example `10`, is an optional limit in dollars. An audit that reaches its limit stops without a score. Then it prints the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+This starts a **real audit that costs money**. A number after the sample, for example `10`, is an optional limit in dollars for each audit. An audit that reaches its limit stops without a score, and its real cost can be a little higher than the limit. After the audit, the command prints the cost, the models that were used, the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
+
+Two audits of the same sample can have different scores. These options show how much:
+
+| Option | What it does |
+| :--- | :--- |
+| `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
+| `--thorough` | Runs each audit in the mode `thorough`: 3 independent reviews of the code |
+
+```bash
+npm run evaluate -- run go-orders 10 --runs 3 --thorough
+```
+
+The limit is **for each audit**: here the largest total is about $30, and the command prints it before it starts. With 2 or more runs, a summary shows the lowest and the highest score, how many runs found each defect, the false findings, and the total cost. If one run fails, the others still count, and the command ends with an error.
 
 To score a report that exists, use `npm run evaluate -- score go-orders <audit folder>`.
 
@@ -198,10 +238,13 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 
 ## Time and cost
 
-Measured on 2026-12-26 with Claude Opus 5.6, at list prices:
+Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The mode is `standard` if the table names no other:
 
 | Run | Time | Cost |
 | :--- | ---: | ---: |
 | Sample service with 30 lines, first audit | 11 minutes | $2.28 |
 | The same service, re-audit | 14 minutes | $3.89 |
+| Sample `node-bookings` with about 300 lines: 2 reviewers, 2 skeptics | 15 minutes | $4.54 |
+| The same sample, `thorough`: 6 reviewers, 2 skeptics | 16 minutes | $8.92 |
+| Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |

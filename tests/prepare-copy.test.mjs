@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { canHoldSecrets, create, verify } from '../skills/run/scripts/prepare-copy.mjs'
+import { canHoldSecrets, create, createSets, verify } from '../skills/run/scripts/prepare-copy.mjs'
 
 function repositoryWith(files) {
   const folder = mkdtempSync(join(tmpdir(), 'audited project '))
@@ -49,5 +49,28 @@ test('verify permits audit documents and finds other changes', () => {
   writeInside(project, 'audit/README.md', 'new')
   assert.deepEqual(verify(workFolder), [])
   writeInside(project, 'src/a.ts', 'changed')
+  assert.equal(verify(workFolder).length, 1)
+})
+
+test('each set has its own copy, and no set can change another', () => {
+  const project = repositoryWith({ 'packages/b/index.js': 'original', '.env': 'KEY=1' })
+  const { workFolder, repositories: [{ name, copy }] } = create([project])
+  mkdirSync(join(copy, 'node_modules'))
+  symlinkSync('../packages/b', join(copy, 'node_modules/b'))
+  writeInside(workFolder, 'measurements/lists.md', 'rows')
+  const sets = createSets(workFolder)
+  assert.equal(new Set(sets.map(({ folder }) => folder)).size, 3)
+  assert.deepEqual(JSON.parse(readFileSync(join(workFolder, 'sets.json'), 'utf8')), sets)
+  for (const { folder, copies } of sets) {
+    assert.deepEqual(copies, [join(folder, 'copies', name)])
+    assert.equal(realpathSync(join(copies[0], 'node_modules/b')), realpathSync(join(copies[0], 'packages/b')))
+    assert.equal(existsSync(join(copies[0], '.env')), false)
+    for (const path of ['candidates', 'proofs', 'measurements/lists.md']) assert.ok(existsSync(join(folder, path)), path)
+  }
+  writeInside(sets[0].copies[0], 'node_modules/b/index.js', 'changed')
+  for (const other of [copy, sets[1].copies[0], sets[2].copies[0]]) assert.equal(readFileSync(join(other, 'packages/b/index.js'), 'utf8'), 'original')
+  assert.throws(() => createSets(workFolder), /exist already/)
+  assert.deepEqual(verify(workFolder), [])
+  writeInside(project, 'packages/b/index.js', 'changed')
   assert.equal(verify(workFolder).length, 1)
 })
