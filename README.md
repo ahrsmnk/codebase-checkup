@@ -6,7 +6,7 @@ It finds the stack by itself. These technologies have their own checklist:
 
 | Part | Technologies |
 | :--- | :--- |
-| Frontend | React with TypeScript |
+| Frontend | React with TypeScript, Vue and Nuxt, Angular, Svelte and SvelteKit |
 | Mobile, native | iOS (Swift, SwiftUI, UIKit), Android (Kotlin, Java, Compose, Views) |
 | Mobile, cross-platform | React Native and Expo, Flutter, Kotlin Multiplatform, Ionic with Capacitor or Cordova |
 | Backend | .NET, Go, Node.js with TypeScript (Express, Koa, Fastify, NestJS, Hono, tRPC, GraphQL, Next.js, Nuxt), Python (Django, FastAPI, Flask) |
@@ -226,7 +226,7 @@ npm run validate
 
 ### Measure the checklists
 
-`evals/samples/` has small projects with 8 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
+`evals/samples/` has small projects with 8 or 9 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
 
 | Sample | Stack |
 | :--- | :--- |
@@ -237,6 +237,7 @@ npm run validate
 | `health-diary` | Privacy: a website and its server in Node.js |
 | `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
 | `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
+| `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
@@ -258,6 +259,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `health-diary` | full | 8 of 8 | 0 | $4.24 |
 | `event-tickets` | full | 8 of 8 | 0 | $6.43 |
 | `support-assistant` | full | 8 of 8 | 0 | $4.94 |
+| `library-fronts` | full | 9 of 9 | 0 | $5.75 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
