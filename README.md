@@ -240,6 +240,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `node-bookings` | full, `thorough` | 8 of 8 | 0 | $8.92 |
 | `python-invoices` | full | 8 of 8 | 0 | $4.63 |
 | `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
+| `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
 | `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
@@ -286,5 +287,6 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 | Sample `go-orders` with about 400 lines | 13 minutes | $4.24 |
 | The same sample, `flow "create an order"`: 1 reviewer, 1 skeptic | 11 minutes | $2.65 |
 | The same sample, `changes` with 2 changed files | 7 minutes | $2.27 |
+| Sample `deploy-tickets`: a container file, manifests, and 5 pipelines | 15 minutes | $4.46 |
 | Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
