@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlink
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { canHoldSecrets, create, createSets, verify } from '../skills/run/scripts/prepare-copy.mjs'
+import { canHoldSecrets, create, createSets, verify } from '../skills/codebase-checkup/scripts/prepare-copy.mjs'
 
 function repositoryWith(files) {
   const folder = mkdtempSync(join(tmpdir(), 'audited project '))

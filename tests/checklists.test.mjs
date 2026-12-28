@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-const SKILL = join(import.meta.dirname, '../skills/run')
+const SKILL = join(import.meta.dirname, '../skills/codebase-checkup')
 const SCOPES = ['frontend', 'mobile', 'backend', 'infrastructure', 'all', 'ai-setup', 'related']
 const LINES_THAT_THE_SKILL_PRINTS = 6
 

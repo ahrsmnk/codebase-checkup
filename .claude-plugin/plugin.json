@@ -1,10 +1,10 @@
 {
-  "name": "project-audit",
-  "version": "1.14.1",
+  "name": "codebase-checkup",
+  "version": "2.0.0",
   "description": "Audits a frontend, a mobile app, a backend, infrastructure, or all of them together, or only one flow or the latest changes: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
   "author": { "name": "Tony", "url": "https://github.com/ahrsmnk" },
-  "homepage": "https://github.com/ahrsmnk/project-audit",
-  "repository": "https://github.com/ahrsmnk/project-audit",
+  "homepage": "https://github.com/ahrsmnk/codebase-checkup",
+  "repository": "https://github.com/ahrsmnk/codebase-checkup",
   "license": "MIT",
   "keywords": ["audit", "architecture", "security", "mobile", "dependencies"]
 }

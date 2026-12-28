@@ -1,17 +1,17 @@
 # Contributing
 
-Report a problem or an idea in the [issues](https://github.com/ahrsmnk/project-audit/issues). A pull request is welcome. For a large change, open an issue first. Contributions have the same [MIT license](LICENSE) as the project.
+Report a problem or an idea in the [issues](https://github.com/ahrsmnk/codebase-checkup/issues). A pull request is welcome. For a large change, open an issue first. Contributions have the same [MIT license](LICENSE) as the project.
 
 ## Use a local copy
 
 Clone the repository, and install the plugin from its folder:
 
 ```bash
-claude plugin marketplace add ./project-audit
+claude plugin marketplace add ./codebase-checkup
 ```
 
 ```bash
-claude plugin install project-audit@project-audit
+claude plugin install codebase-checkup@codebase-checkup
 ```
 
 A local copy is read in place, so a new session or `/reload-plugins` is enough after a change. Users of the GitHub version get a change only when `version` in `.claude-plugin/plugin.json` is higher than before.
@@ -30,7 +30,7 @@ npm run validate
 
 You do not have to register a stack. A project with an unknown stack gets the area checklists and the official documentation. A stack file adds the known traps of one technology.
 
-- **New stack**: add one file, `skills/run/checklists/stacks/<name>.md`. The first lines say when it applies:
+- **New stack**: add one file, `skills/codebase-checkup/checklists/stacks/<name>.md`. The first lines say when it applies:
 
   ```markdown
   ---
@@ -38,7 +38,7 @@ You do not have to register a stack. A project with an unknown stack gets the ar
   ---
   ```
 
-- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
+- **New area**: add one file, `skills/codebase-checkup/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/codebase-checkup/SKILL.md`, so that a reviewer gets it.
 
 Write questions that can be answered from the code. Write no version numbers: they become old.
 
@@ -111,8 +111,8 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | Path | Content |
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
-| `skills/run/SKILL.md` | The steps of the audit |
-| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
-| `skills/run/checklists/` | Questions for each area and stack |
-| `skills/run/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
+| `skills/codebase-checkup/SKILL.md` | The steps of the audit |
+| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
+| `skills/codebase-checkup/checklists/` | Questions for each area and stack |
+| `skills/codebase-checkup/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |

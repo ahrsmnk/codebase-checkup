@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { FILE, readFindings } from '../skills/run/scripts/check-report.mjs'
+import { FILE, readFindings } from '../skills/codebase-checkup/scripts/check-report.mjs'
 
 const EVALS = import.meta.dirname
 const PLUGIN = join(EVALS, '..')
@@ -182,7 +182,7 @@ function audit(sample, { budget, thorough }, part) {
   console.log(`Audit of ${project}`)
   const { stdout, status, error } = spawnSync(
     'claude',
-    ['-p', `/project-audit:run ${part?.arguments ?? readAnswers(sample).scope}${thorough ? ' thorough' : ''}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
+    ['-p', `/codebase-checkup ${part?.arguments ?? readAnswers(sample).scope}${thorough ? ' thorough' : ''}`, '--plugin-dir', PLUGIN, '--permission-mode', 'auto', '--output-format', 'json', ...(budget ? ['--max-budget-usd', budget] : [])],
     { cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1024 ** 3, env: { ...process.env, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0' } }
   )
   const { cost, models } = readUsage(stdout)

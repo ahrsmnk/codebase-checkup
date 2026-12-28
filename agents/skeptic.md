@@ -1,6 +1,6 @@
 ---
 name: skeptic
-description: Tries to refute candidate findings of a project audit from the code and with tests. Use only from the project-audit skill.
+description: Tries to refute candidate findings of a project audit from the code and with tests. Use only from the codebase-checkup skill.
 tools: Read, Grep, Glob, Bash, WebFetch
 ---
 

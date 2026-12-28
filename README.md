@@ -1,4 +1,4 @@
-# project-audit
+# codebase-checkup
 
 A plugin for [Claude Code](https://code.claude.com/docs/en/overview) that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. You get one report with the defects, the evidence for each one, and a plan to fix them.
 
@@ -19,11 +19,11 @@ You need:
 **1. Install the plugin.** Run these 2 commands in a terminal. You do not have to clone this repository.
 
 ```bash
-claude plugin marketplace add ahrsmnk/project-audit
+claude plugin marketplace add ahrsmnk/codebase-checkup
 ```
 
 ```bash
-claude plugin install project-audit@project-audit
+claude plugin install codebase-checkup@codebase-checkup
 ```
 
 A marketplace is a list of plugins in a Git repository. The first command adds the list of this repository to your Claude Code. The second one installs the plugin from it.
@@ -37,10 +37,12 @@ claude
 **3. Type this command:**
 
 ```text
-/project-audit:run
+/codebase-checkup
 ```
 
 It looks at your project, suggests which audits to run, and waits for your choice. Then read `audit/REPORT.md`.
+
+An audit starts only when you type this command. Claude never starts one by itself, also not when you write "audit my project" in a chat. If another skill has the same name, use the long form: `/codebase-checkup:codebase-checkup`.
 
 > **An audit uses many tokens.** The full audits that were measured took about 10 to 45 minutes and cost from $2 to $48 at list prices. The size of the project makes the difference. With a Claude plan, an audit counts toward your usage limits. See [Time and cost](#time-and-cost), or start with [a smaller audit](#a-smaller-audit).
 
@@ -88,25 +90,25 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 
 | Command | What it does |
 | :--- | :--- |
-| `/project-audit:run` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
-| `/project-audit:run frontend` | Only this frontend |
-| `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
-| `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
-| `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
-| `/project-audit:run backend` | Only this backend |
-| `/project-audit:run infrastructure` | Only the infrastructure code |
-| `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
-| `/project-audit:run flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
-| `/project-audit:run changes` | Only the code that changed since the last audit, and what depends on it |
-| `/project-audit:run changes since main` | Only the changes of this branch. You can also name a tag or a commit |
-| `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
-| `/project-audit:run ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
-| `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
+| `/codebase-checkup` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
+| `/codebase-checkup frontend` | Only this frontend |
+| `/codebase-checkup frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
+| `/codebase-checkup mobile` | Only this mobile app, native or cross-platform |
+| `/codebase-checkup mobile ../api` | The mobile app, and its connection with the API |
+| `/codebase-checkup backend` | Only this backend |
+| `/codebase-checkup infrastructure` | Only the infrastructure code |
+| `/codebase-checkup backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
+| `/codebase-checkup flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
+| `/codebase-checkup changes` | Only the code that changed since the last audit, and what depends on it |
+| `/codebase-checkup changes since main` | Only the changes of this branch. You can also name a tag or a commit |
+| `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
+| `/codebase-checkup ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
+| `/codebase-checkup all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
 
 ```text
-/project-audit:run backend we launch in March, I worry about refunds
+/codebase-checkup backend we launch in March, I worry about refunds
 ```
 
 The audit turns the goal into questions, looks harder there, and answers them at the top of the report. It still reports the other defects that it finds.
@@ -116,10 +118,10 @@ Commit your work first. The audit reads the last commit, not your open changes.
 Without a window, for example in a script, name the scope. Without one, the run only prints its suggestion and ends:
 
 ```bash
-CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/codebase-checkup backend" --permission-mode auto --output-format json < /dev/null
 ```
 
-This is a `standard` run. For the other mode, write `thorough` in the command: `"/project-audit:run backend thorough"`.
+This is a `standard` run. For the other mode, write `thorough` in the command: `"/codebase-checkup backend thorough"`.
 
 The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
 
@@ -191,7 +193,7 @@ A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the oth
 
 The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.
 
-The copy of the code, the measurements, and the proof tests are in `~/.cache/project-audit/`. The audit deletes nothing there. Delete old folders by hand.
+The copy of the code, the measurements, and the proof tests are in `~/.cache/codebase-checkup/`. The audit deletes nothing there. Delete old folders by hand.
 
 ## Time and cost
 
@@ -241,7 +243,7 @@ It does not judge the quality of the answers, and it never calls the provider.
 ## AI tool setup
 
 ```text
-/project-audit:run ai-setup
+/codebase-checkup ai-setup
 ```
 
 This small audit does not check your product. It checks the files that tell a coding assistant how to work in your repository: rules (`CLAUDE.md`, `AGENTS.md`), skills, hooks, permissions, servers for tools, and pipelines that start an assistant. It looks for guards that do not block, rights that are too wide, commands that a stranger can start, secrets, rules that are wrong or disagree, and long texts that cost tokens in each session. The report is in `audit/ai-setup/`.
@@ -255,11 +257,11 @@ It is not part of `all`. Claude Code has its own checklist. For other tools, the
 Run this in the folder of the project:
 
 ```bash
-claude plugin marketplace add ahrsmnk/project-audit --scope project
+claude plugin marketplace add ahrsmnk/codebase-checkup --scope project
 ```
 
 ```bash
-claude plugin install project-audit@project-audit --scope project
+claude plugin install codebase-checkup@codebase-checkup --scope project
 ```
 
 This writes to `.claude/settings.json` of the project. Commit that file, so that your team gets the plugin too.
@@ -270,14 +272,14 @@ The audit uses these tools when they are installed: `osv-scanner`, `gitleaks`, `
 
 ### Update
 
-Updates are not automatic. To turn them on, type `/plugin` in Claude Code, open the tab "Marketplaces", select `project-audit`, and turn on auto-update. To update by hand:
+Updates are not automatic. To turn them on, type `/plugin` in Claude Code, open the tab "Marketplaces", select `codebase-checkup`, and turn on auto-update. To update by hand:
 
 ```bash
-claude plugin marketplace update project-audit
+claude plugin marketplace update codebase-checkup
 ```
 
 ```bash
-claude plugin update project-audit@project-audit
+claude plugin update codebase-checkup@codebase-checkup
 ```
 
 Then start a new session.
@@ -285,18 +287,18 @@ Then start a new session.
 ### Uninstall
 
 ```bash
-claude plugin uninstall project-audit@project-audit
+claude plugin uninstall codebase-checkup@codebase-checkup
 ```
 
 ```bash
-claude plugin marketplace remove project-audit
+claude plugin marketplace remove codebase-checkup
 ```
 
-The working files of old audits stay in `~/.cache/project-audit/`. Delete them by hand.
+The working files of old audits stay in `~/.cache/codebase-checkup/`. Delete them by hand.
 
 ## Questions and contributions
 
-Report a problem or an idea in the [issues](https://github.com/ahrsmnk/project-audit/issues). Issues are public: do not paste a report about your own project there.
+Report a problem or an idea in the [issues](https://github.com/ahrsmnk/codebase-checkup/issues). Issues are public: do not paste a report about your own project there.
 
 To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 sample projects.
 

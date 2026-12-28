@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews the areas or flows that the project-audit skill gives it, and writes candidate findings with evidence. Use only from the project-audit skill.
+description: Reviews the areas or flows that the codebase-checkup skill gives it, and writes candidate findings with evidence. Use only from the codebase-checkup skill.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 ---
 
