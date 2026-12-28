@@ -54,7 +54,7 @@ claude
 /codebase-checkup
 ```
 
-It looks at your project, suggests which audits to run, and waits for your choice. Then read `audit/REPORT.md`.
+It looks at your project, suggests which audits to run, and waits for your choice. Then read `audit/REPORT.pdf`, or `audit/REPORT.md` with the same content.
 
 An audit starts only when you type this command. Claude never starts one by itself, also not when you write "audit my project" in a chat. If another skill has the same name, use the long form: `/codebase-checkup:codebase-checkup`.
 
@@ -115,7 +115,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/codebase-checkup flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
 | `/codebase-checkup changes` | Only the code that changed since the last audit, and what depends on it |
 | `/codebase-checkup changes since main` | Only the changes of this branch. You can also name a tag or a commit |
-| `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
+| `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status, or when the PDF is missing. Add `without pdf` for Markdown only. For a smaller audit, add the name of its folder |
 | `/codebase-checkup ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
 | `/codebase-checkup secrets` | Passwords, keys, and tokens in the full git history, see [Secrets in git](#secrets-in-git) |
 | `/codebase-checkup all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
@@ -205,6 +205,7 @@ For a product with a repository for each service, start Claude Code in the folde
 | :--- | :--- |
 | **`REPORT.md`** | **The file to share with your team or the person who is responsible.** It stands alone, with a list of contents |
 | `SUMMARY.md` | A short version without places in the code, for people outside of the team |
+| `REPORT.pdf`, `SUMMARY.pdf` | The same two files as PDF |
 | `README.md` | The first page: the overall risk, the answer to your goal, the result of each area, the largest risks, what to do first and what happens without it, the total effort, your decisions, numbers, and improvements |
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
@@ -223,7 +224,9 @@ For a product with a repository for each service, start Claude Code in the folde
 
 Each finding is critical, high, medium, or low. Security findings also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number.
 
-A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the other files, not these two. Both describe open problems, so read them before you share them. The PDF needs Chrome, Chromium, or Edge.
+A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the other files, not these two or their PDF files. Both describe open problems, so read them before you share them.
+
+The PDF needs a browser that is built on Chromium. The script tries Chrome, Edge, Chromium, Brave, Vivaldi, and Opera (Opera not on Windows), one after the other, until one works. If none works, the audit says so and why, and the Markdown files are still complete. Then install one of them, or set `CHROME_PATH` to the program file of another one, and run `/codebase-checkup report`. This does not repeat the audit.
 
 The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.
 

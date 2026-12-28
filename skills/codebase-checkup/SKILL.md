@@ -49,14 +49,14 @@ An agent uses little memory, but the builds and tests that it starts can use man
 
 ## Only the report
 
-If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, `ai-setup`, or `secrets`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, `ai-setup`, or `secrets`). Then run this, with `--pdf` only if the arguments ask for a PDF:
+If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, `ai-setup`, or `secrets`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, `ai-setup`, or `secrets`). Then run this. It also makes the PDF files. Add `--no-pdf` only if the user wants none:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root . [--root <name>=<path>]...
-node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder> [--pdf]
+node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder> [--no-pdf]
 ```
 
-In a folder with several repositories, give one `--root <name>=<path>` for each repository that the report names. `--fill` writes the results, the scores, and the effort again. If the first command prints problems, tell the user, and make the report. Lines of code move after a fix: that is not a reason to stop. Give the paths of the new files, and stop here. If there is no audit, say so.
+In a folder with several repositories, give one `--root <name>=<path>` for each repository that the report names. `--fill` writes the results, the scores, and the effort again. If the first command prints problems, tell the user, and make the report. Lines of code move after a fix: that is not a reason to stop. Give the paths of the new files. If the second command says that a PDF was not made, say so with its reasons and its advice. Then stop here. If there is no audit, say so.
 
 ## A small audit
 
@@ -212,7 +212,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --roo
 node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" verify <work folder>
 ```
 
-When the first command passes, make the files to share. Add `--pdf` only if the user asked for a PDF:
+When the first command passes, make the files to share. This also makes a PDF of each. Add `--no-pdf` only if the user wants none:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
@@ -220,8 +220,10 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
 
 `--fill` writes the overall result, the result of each area, the effort, and the CVSS scores into the files. Correct each problem that `check-report.mjs` prints, and run it again until it passes. To shorten a text, remove words, not facts that change the meaning. `prepare-copy.mjs verify` proves that the audit changed only its own documents. If it fails, tell the user exactly what is different. Do not restore anything yourself.
 
+`build-report.mjs` tries each browser that it finds. If it still makes no PDF, the audit is complete without it: do not install a browser, and do not make the PDF in another way. Tell the user in step 8.
+
 ## 8. Tell the user
 
-In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/codebase-checkup report pdf` makes a PDF; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
+In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the paths of `REPORT.pdf` and `REPORT.md`, the files to share. If a PDF was not made, say so in its own line, with the reason, and say that `/codebase-checkup report` makes it later without a new audit; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.
