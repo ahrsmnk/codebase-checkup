@@ -42,8 +42,8 @@ const FINISHED_TASK = /^(Done|Not needed)/i
 const SEVERE = ['CRITICAL', 'HIGH']
 const EFFORT_NOTE = 'These are estimates. A person knows the project, and the time has tests and review. An agent writes and tests the change; the review by a person is extra. Waiting for decisions is not included.'
 const COVERAGE_LINE = /^\*\*Covers only\*\*:\s*(.*?)\.?\s*$/
-const COVERAGE = /^(the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
-const SMALL_AUDIT_FOLDER = /^(flow|changes)-/
+const COVERAGE = /^(the secrets in git|the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
+const SMALL_AUDIT_FOLDER = /^((flow|changes)-|secrets$)/
 const NO_FINDING = /^No finding\.\s*$/m
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = new RegExp(`\`(${FILE}):(\\d+)(?:-(\\d+))?[^\`]*\``, 'g')
@@ -223,8 +223,8 @@ function coverageProblems(folder, files) {
   const covered = coverage(files)
   const isSmall = SMALL_AUDIT_FOLDER.test(basename(resolve(folder)))
   if (isSmall && covered === undefined) return ['README.md must say "**Covers only**: ..." before its first part, because this is not a full audit']
-  if (!isSmall && covered !== undefined) return ['README.md says "Covers only", but this is the folder of the full audit. Use a folder flow-<name> or changes-<date>-<commit> in it']
-  return covered === undefined || COVERAGE.test(covered) ? [] : ['README.md: "Covers only" must be: the flow "<name>", or: the changes since <commit>']
+  if (!isSmall && covered !== undefined) return ['README.md says "Covers only", but this is the folder of the full audit. Use a folder flow-<name>, changes-<date>-<commit>, or secrets in it']
+  return covered === undefined || COVERAGE.test(covered) ? [] : ['README.md: "Covers only" must be: the flow "<name>", or: the changes since <commit>, or: the secrets in git']
 }
 
 export function overallText(findings, files) {

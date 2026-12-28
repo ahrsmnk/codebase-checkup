@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
@@ -17,8 +17,9 @@ const SECRET_FILE_PATTERNS = [
 const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?$/i]
 const WORK_FOLDERS = process.env.CODEBASE_CHECKUP_WORK_FOLDERS ?? join(homedir(), '.cache', 'codebase-checkup')
 const NUMBER_OF_SETS = 3
+const FOLDER_LEVELS = 2
 export const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
-const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup)\/PLAN\.md$/
+const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup|secrets)\/PLAN\.md$/
 
 export function canHoldSecrets(path) {
   const name = basename(path)
@@ -82,6 +83,43 @@ function uniqueName(name, usedNames) {
   return candidate
 }
 
+function tryGit(folder, ...args) {
+  try {
+    return execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return undefined
+  }
+}
+
+function repositoriesBelow(folder, levels) {
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules')
+    .map(({ name }) => join(folder, name))
+    .flatMap((path) => {
+      if (existsSync(join(path, '.git'))) return [path]
+      return levels > 1 ? repositoriesBelow(path, levels - 1) : []
+    })
+}
+
+export function list(path) {
+  const folder = realpathSync(resolve(path))
+  const root = tryGit(folder, 'rev-parse', '--show-toplevel')
+  if (root) return { isRepository: true, repositories: [{ name: basename(root), path: root }], left: [] }
+  // Worktrees of one repository have the same history, so only the first one counts.
+  const histories = new Set()
+  const repositories = []
+  const left = []
+  for (const repository of repositoriesBelow(folder, FOLDER_LEVELS)) {
+    const history = tryGit(repository, 'rev-parse', '--path-format=absolute', '--git-common-dir')
+    const name = relative(folder, repository)
+    if (!history || !tryGit(repository, 'rev-parse', '--verify', 'HEAD')) left.push({ name, reason: 'no commit' })
+    else if (histories.has(history)) left.push({ name, reason: 'another worktree of a repository in this list' })
+    else repositories.push({ name, path: repository })
+    histories.add(history)
+  }
+  return { isRepository: false, repositories, left }
+}
+
 export function create(paths) {
   const roots = paths.map((path) => git(resolve(path), 'rev-parse', '--show-toplevel').trim())
   mkdirSync(WORK_FOLDERS, { recursive: true })
@@ -131,6 +169,10 @@ export function verify(workFolder) {
 }
 
 function main([command, ...args]) {
+  if (command === 'list' && args.length === 1) {
+    console.log(JSON.stringify(list(args[0]), null, 2))
+    return 0
+  }
   if (command === 'create' && args.length > 0) {
     console.log(JSON.stringify(create(args), null, 2))
     return 0
@@ -148,7 +190,7 @@ function main([command, ...args]) {
     console.error(JSON.stringify(differences, null, 2))
     return 1
   }
-  console.error(`Usage: ${relative(process.cwd(), process.argv[1])} create <repository>... | sets <work folder> | verify <work folder>`)
+  console.error(`Usage: ${relative(process.cwd(), process.argv[1])} list <folder> | create <repository>... | sets <work folder> | verify <work folder>`)
   return 2
 }
 
