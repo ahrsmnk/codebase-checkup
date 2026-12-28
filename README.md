@@ -188,7 +188,11 @@ The report has a table of all personal data that the audit found: where it is st
 
 ## AI features
 
-If the product calls a language model, the area **AI features** checks what the code permits when the model does the wrong thing: instructions in foreign text, tools with too many rights, rules that are only in the prompt, answers that are used without a check, private data for the provider, and cost without a limit. It does not judge the quality of the answers, and it never calls the provider.
+If the product calls a language model, the area **AI features** checks what the code permits when the model does the wrong thing: instructions in foreign text, tools with too many rights, rules that are only in the prompt, answers that are used without a check, private data for the provider, and cost without a limit.
+
+It also looks for a waste of tokens: the same work done again, a cache that never helps, inputs that are too large, and jobs that could use a cheaper way. The report has a table with each call of a model and its way to save. Without your real numbers of use, an amount is an estimate. For the examples that test a prompt (evals), it checks if they test the real prompt and if they can fail.
+
+It does not judge the quality of the answers, and it never calls the provider.
 
 ## Safety
 
@@ -237,6 +241,7 @@ npm run validate
 | `health-diary` | Privacy: a website and its server in Node.js |
 | `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
 | `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
+| `meeting-notes` | AI features: cost, and the examples that test a prompt |
 | `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
 | `react-native-wallet` | React Native, Expo |
 

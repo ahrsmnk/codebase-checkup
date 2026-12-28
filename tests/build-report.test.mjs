@@ -43,6 +43,8 @@ test('the table of personal data is in the report, only when the audit has one',
   const reports = buildReports(auditWith({ ...FILES, 'DETAILS.md': details }))
   assert.match(reports['REPORT.md'], /### Personal data\n\n\| Data \| Stored in \|[^#]*\| Email \| people \|\n\n### What the scores mean/)
   assert.doesNotMatch(reports['SUMMARY.md'], /Personal data/)
+  const withCalls = buildReports(auditWith({ ...FILES, 'DETAILS.md': `${details}\n## Model calls\n\n| Call | Input |\n| --- | --- |\n| Answer | Question |\n` }))['REPORT.md']
+  assert.match(withCalls, /### Personal data\n[^#]*### Model calls\n\n\| Call \| Input \|[^#]*### What the scores mean/)
 })
 
 test('the summary has no places in the code and no findings', () => {

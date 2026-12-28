@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { areaResults, checkedAreas, isOpen, markdownFiles, readFindings, SEVERITIES } from './check-report.mjs'
 import { toHtml } from './markdown-to-html.mjs'
 
+const OPTIONAL_TABLES = ['Personal data', 'Model calls']
 const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
 const RESULT_PARTS = ['Overall result', 'Goal and answer', 'Result by area']
 const ACTION_PARTS = ['Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Improvements']
@@ -173,7 +174,7 @@ export function buildReports(folder) {
   const { head, sections } = parts(linesOf('README.md').join('\n').replace(DETAILS_LINK, '').split('\n'))
   const findings = readFindings(files)
   const show = (names, level) => names.flatMap((name) => sections.filter((section) => section.name === name).map(({ text }) => `${level} ${name}\n\n${text}`)).join('\n\n')
-  const personalData = partOf(linesOf('DETAILS.md'), 'Personal data')
+  const optionalTables = OPTIONAL_TABLES.map((name) => [name, partOf(linesOf('DETAILS.md'), name)]).filter(([, text]) => text)
   const areas = checkedAreas(files).map(({ label, checked, note }) => [label, checked, note ?? ''])
   const texts = {
     result: show(RESULT_PARTS, '###'),
@@ -182,7 +183,7 @@ export function buildReports(folder) {
     details: findingDetails(findings, files),
     plan: planTable(linesOf('PLAN.md')),
     decisions: deeper(withoutTitle(linesOf('DECISIONS.md'))) || 'None.',
-    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${partOf(linesOf('DETAILS.md'), 'Not checked') || 'None.'}\n\n${personalData && `### Personal data\n\n${personalData}\n\n`}### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
+    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${partOf(linesOf('DETAILS.md'), 'Not checked') || 'None.'}\n\n${optionalTables.map(([name, text]) => `### ${name}\n\n${text}\n\n`).join('')}### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
   }
   const report = [
     head,

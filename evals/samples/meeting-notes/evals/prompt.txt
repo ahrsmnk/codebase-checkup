@@ -1,0 +1,3 @@
+List the decisions of a meeting. A decision is something that the people agreed to do or not to do.
+Write one line for each decision.
+If there is no decision, answer "none".
