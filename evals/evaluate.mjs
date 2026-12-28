@@ -190,7 +190,7 @@ function audit(sample, { budget, thorough }, part) {
   try {
     if (error) throw error
     if (status !== 0) throw new Error('the audit did not finish, so there is no score')
-    const result = scoreFolder(sample, part ? smallAuditIn(join(project, 'audit')) : join(project, 'audit'), part)
+    const result = scoreFolder(sample, part ? smallAuditIn(join(project, 'audit')) : join(project, 'audit', readAnswers(sample).scope === 'ai-setup' ? 'ai-setup' : ''), part)
     console.log(describe(sample, result))
     return { cost, score: result }
   } catch (problem) {

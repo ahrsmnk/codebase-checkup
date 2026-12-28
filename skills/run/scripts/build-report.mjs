@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { areaResults, checkedAreas, isOpen, markdownFiles, readFindings, SEVERITIES } from './check-report.mjs'
 import { toHtml } from './markdown-to-html.mjs'
 
-const OPTIONAL_TABLES = ['Personal data', 'Model calls']
+const OPTIONAL_TABLES = ['Personal data', 'Model calls', 'AI setup files']
 const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
 const RESULT_PARTS = ['Overall result', 'Goal and answer', 'Result by area']
 const ACTION_PARTS = ['Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Improvements']

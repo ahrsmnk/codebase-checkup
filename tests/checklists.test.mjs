@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 const SKILL = join(import.meta.dirname, '../skills/run')
-const SCOPES = ['frontend', 'mobile', 'backend', 'infrastructure', 'all', 'related']
+const SCOPES = ['frontend', 'mobile', 'backend', 'infrastructure', 'all', 'ai-setup', 'related']
 const LINES_THAT_THE_SKILL_PRINTS = 6
 
 function checklists(kind) {

@@ -18,7 +18,7 @@ const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?
 const WORK_FOLDERS = process.env.PROJECT_AUDIT_WORK_FOLDERS ?? join(homedir(), '.cache', 'project-audit')
 const NUMBER_OF_SETS = 3
 export const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
-const SMALL_AUDIT = /^(flow|changes)-[^/]+\/PLAN\.md$/
+const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup)\/PLAN\.md$/
 
 export function canHoldSecrets(path) {
   const name = basename(path)
