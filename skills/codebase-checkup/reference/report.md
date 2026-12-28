@@ -9,7 +9,7 @@
 | `DECISIONS.md` | Decisions of the owner, `D-01` and up. Status: `Confirmed`, `Proposed`, or `Open` |
 | `PLAN.md` | The only plan: phases and tasks, `T-100` and up |
 | `DETAILS.md` | Priorities, measurements, all that was not checked, refuted candidates, method |
-| `REPORT.md`, `SUMMARY.md` | Made by `build-report.mjs` from the other files, to share. Never edit them |
+| `REPORT.md`, `SUMMARY.md`, and a PDF of each | Made by `build-report.mjs` from the other files, to share. Never edit them |
 | `COMPARISON.md`, `history/` | Only after a re-audit |
 | `flow-<name>/`, `changes-<date>-<commit>/` | A small audit, with its own files of this list. See `small.md` |
 
@@ -134,7 +134,7 @@ Only questions that the owner must answer: business rules, accepted risks, money
 
 ## `REPORT.md` and `SUMMARY.md`
 
-`build-report.mjs <output folder>` makes both. `--pdf` also makes a PDF of each.
+`build-report.mjs <output folder>` makes both, and a PDF of each. `--no-pdf` leaves the PDF files out. Without a browser that can print them, the script says so, and the Markdown files are still complete.
 
 - `REPORT.md` stands alone: contents, result, risks and next steps, the list of findings, the findings of each area in detail, the plan, the decisions, and the scope with the meaning of the scores. It is for the team and for the person who is responsible.
 - `SUMMARY.md` is the first page without links and improvements. It is for people who do not see the code.

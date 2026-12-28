@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { areaResults, checkedAreas, isOpen, markdownFiles, readFindings, SEVERITIES } from './check-report.mjs'
-import { toHtml } from './markdown-to-html.mjs'
+import { makePdfs, removeOldPdfs } from './make-pdf.mjs'
 
 const OPTIONAL_TABLES = ['Personal data', 'Model calls', 'AI setup files']
 const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
@@ -38,17 +36,6 @@ const CODE_AT_START = /^[A-Z]{1,5}-\d+(?=:|$)/
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
 const DETAILS_LINK = /\s*\[Details\]\(DETAILS\.md\)/g
 const PATHS_OF_THIS_COMPUTER = [homedir(), tmpdir(), '/private/tmp/', '/var/folders/', '.cache/codebase-checkup', '.cache/project-audit']
-const CHROME_PLACES = [
-  process.env.CHROME_PATH,
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/Applications/Chromium.app/Contents/MacOS/Chromium',
-  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-]
-const PDF_TIME_LIMIT = 60_000
 
 function anchorOf(heading) {
   return heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-')
@@ -211,35 +198,17 @@ export function privatePaths(reports) {
   )
 }
 
-function writePdf(chrome, name, text, folder) {
-  const workFolder = mkdtempSync(join(tmpdir(), 'audit-pdf-'))
-  const target = join(folder, name.replace(/\.md$/, '.pdf'))
-  try {
-    const page = join(workFolder, 'report.html')
-    writeFileSync(page, toHtml(text))
-    execFileSync(
-      chrome,
-      ['--headless', '--disable-gpu', '--no-first-run', `--user-data-dir=${join(workFolder, 'profile')}`, '--no-pdf-header-footer', `--print-to-pdf=${target}`, pathToFileURL(page).href],
-      { stdio: 'ignore', timeout: PDF_TIME_LIMIT }
-    )
-  } finally {
-    rmSync(workFolder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-  }
-  if (!existsSync(target)) throw new Error(`Chrome did not write ${target}`)
-  return target
-}
-
 function main(args) {
-  const pdf = args.includes('--pdf')
-  const [folder] = args.filter((argument) => argument !== '--pdf')
+  const withPdf = !args.includes('--no-pdf')
+  const [folder] = args.filter((argument) => !['--pdf', '--no-pdf'].includes(argument))
   if (!folder || !existsSync(folder)) {
-    console.error('Usage: build-report.mjs <output folder> [--pdf]')
+    console.error('Usage: build-report.mjs <output folder> [--no-pdf]')
     return 2
   }
   const reports = buildReports(resolve(folder))
-  const problems = privatePaths(reports)
-  if (problems.length > 0) {
-    for (const problem of problems) console.error(problem)
+  const pathProblems = privatePaths(reports)
+  if (pathProblems.length > 0) {
+    for (const problem of pathProblems) console.error(problem)
     console.error('Nothing was written. Remove these paths from the audit files, and run this again.')
     return 1
   }
@@ -247,13 +216,17 @@ function main(args) {
     writeFileSync(join(folder, name), text)
     console.log(join(folder, name))
   }
-  if (!pdf) return 0
-  const chrome = CHROME_PLACES.find((place) => place && existsSync(place))
-  if (!chrome) {
-    console.error('No PDF: Chrome, Chromium, or Edge was not found. Set CHROME_PATH, or print the .md file from your editor.')
-    return 1
+  const oldFiles = removeOldPdfs(Object.keys(reports), resolve(folder))
+  if (!withPdf) {
+    for (const problem of oldFiles) console.log(`- ${problem}`)
+    return 0
   }
-  for (const [name, text] of Object.entries(reports)) console.log(writePdf(chrome, name, text, resolve(folder)))
+  const { made, problems } = makePdfs(reports, resolve(folder))
+  for (const file of made) console.log(file)
+  if (made.length === Object.keys(reports).length) return 0
+  console.log(`${made.length === 0 ? 'NO PDF WAS MADE' : 'NOT ALL PDF FILES WERE MADE'}. The Markdown files are complete. Reasons:`)
+  for (const problem of new Set([...problems, ...oldFiles])) console.log(`- ${problem}`)
+  console.log('To get the PDF: install Chrome or Edge, or set CHROME_PATH to the program file of a browser that is built on Chromium. Then run this again.')
   return 0
 }
 
