@@ -2,7 +2,7 @@
   "name": "project-audit",
   "version": "1.14.1",
   "description": "Audits a frontend, a mobile app, a backend, infrastructure, or all of them together, or only one flow or the latest changes: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
-  "author": { "name": "Anton", "url": "https://github.com/ahrsmnk" },
+  "author": { "name": "Tony", "url": "https://github.com/ahrsmnk" },
   "homepage": "https://github.com/ahrsmnk/project-audit",
   "repository": "https://github.com/ahrsmnk/project-audit",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "project-audit",
-  "owner": { "name": "Anton" },
+  "owner": { "name": "Tony" },
   "description": "The project-audit plugin",
   "plugins": [
     {

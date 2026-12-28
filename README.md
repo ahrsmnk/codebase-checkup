@@ -302,4 +302,4 @@ To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License and author
 
-[MIT](LICENSE). Made by [Anton](https://github.com/ahrsmnk).
+[MIT](LICENSE). Made by [Tony](https://github.com/ahrsmnk).
