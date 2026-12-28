@@ -1,6 +1,7 @@
 {
   "name": "project-audit",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "PROJECT_AUDIT_WORK_FOLDERS=${TMPDIR:-/tmp}/project-audit-tests node --test 'tests/*.test.mjs'",
