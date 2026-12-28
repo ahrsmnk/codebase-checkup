@@ -112,7 +112,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
 | `skills/codebase-checkup/SKILL.md` | The steps of the audit |
-| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
+| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit, secrets in git |
 | `skills/codebase-checkup/checklists/` | Questions for each area and stack |
-| `skills/codebase-checkup/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
+| `skills/codebase-checkup/scripts/` | The safe copy, the secrets in git, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |

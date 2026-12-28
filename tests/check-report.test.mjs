@@ -84,6 +84,7 @@ test('a small audit says what it covers, in its own folder', () => {
   const small = { folder: 'audit/flow-pay', covers: 'the flow "Pay"' }
   assert.deepEqual(problemsOf(finding(), small), [])
   assert.deepEqual(problemsOf(finding(), { folder: 'audit/changes-2030-01-01-1a2b3c4', covers: 'the changes since 1a2b3c4d.' }), [])
+  assert.deepEqual(problemsOf(finding(), { folder: 'audit/secrets', covers: 'the secrets in git' }), [])
   assert.deepEqual(problemsOf('No finding.\n', { ...small, plan: '', page: { actions: 'None.' } }), [])
   assert.match(problemsOf('No finding.\n').join('\n'), /No finding has a heading/)
   assert.match(problemsOf(finding(), { folder: 'audit/flow-pay' }).join('\n'), /must say "\*\*Covers only/)
