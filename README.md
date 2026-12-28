@@ -1,4 +1,18 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo-light.svg" alt="A stethoscope with code brackets" width="130">
+</picture>
+
 # codebase-checkup
+
+A full audit of your codebase, with evidence
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Plugin for Claude Code](https://img.shields.io/badge/Plugin_for-Claude_Code-D97757)](https://code.claude.com/docs/en/discover-plugins)
+
+</div>
 
 A plugin for [Claude Code](https://code.claude.com/docs/en/overview) that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. You get one report with the defects, the evidence for each one, and a plan to fix them.
 
