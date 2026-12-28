@@ -17,7 +17,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
    ```
 
    The names are the product names of endoflife.date. It also has, for example, `django`, `nestjs`, `express`, `nextjs`, `react-native`, `ionic`, `kotlin`, `gradle`, `android`, and `ios`. For a product that it does not know (such as Flutter, Swift, Xcode, Expo, FastAPI, or Flask), use the official release page and give its address, or write "not checked". Compare the versions in CI, in container files, in version files, and in the infrastructure code. A difference between them is a finding.
-8. **Secrets**: if `gitleaks` is installed, run it on the original repository with `--redact`, so that it also reads the history. Report the rule, the file, and the commit. Never report the value.
+8. **Secrets**: in each full audit, also search the git history of each repository that the audit covers. Read "Search" and "Judge" in `secrets.md`. If `gitleaks` is not installed, do not stop: write on the first page, under "Not checked", that the history was not searched, with the command that installs it.
 9. **Static analysis**: only tools that are installed, with telemetry turned off (for `semgrep`: `--metrics=off`). A tool result is a candidate, not a finding.
 10. **Infrastructure**: format and lint checks, and a configuration scan on the files. No plan, no refresh, no state, no cloud credentials. No request to a cluster, no push of an image, and no start of a pipeline. For Helm and Kustomize, save the rendered manifests of each environment in `<work folder>/measurements/`, and give them to the reviewers.
 11. **Time and change**: from the git log of the original project: the age of the last release tag, commits after it, and the files that change most often.
@@ -40,6 +40,6 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
 - Run one build, type check, lint, or test suite at a time, with the limits of "Heavy commands" in `method.md`. Do not group them in parallel, also not for several apps or packages of one repository. For a tool that starts the tasks of many packages, set its limit to 1: for example `turbo run test --concurrency=1`, `nx run-many -t test --parallel=1`, `pnpm -r --workspace-concurrency=1 test`.
 - Finish these commands before the first reviewer starts. Small commands, such as a search or a request to a registry, can run in parallel.
 - Write the command, the date, and the result. Save the full output in the work folder.
-- A missing tool is not a problem of the project. Do not install tools on the computer. List what a missing tool would have checked under "Not checked".
+- A missing tool is not a problem of the project. Do not install tools on the computer. The only exception is `gitleaks`, after the user said yes. List what a missing tool would have checked under "Not checked".
 - A command that takes more than 10 minutes: stop it, and say so.
 - Say where a reported advisory is used: in the runtime, in the build, or not at all. An advisory in code that is never reached is not a high finding.

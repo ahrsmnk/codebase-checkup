@@ -117,7 +117,10 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/codebase-checkup changes since main` | Only the changes of this branch. You can also name a tag or a commit |
 | `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
 | `/codebase-checkup ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
+| `/codebase-checkup secrets` | Passwords, keys, and tokens in the full git history, see [Secrets in git](#secrets-in-git) |
 | `/codebase-checkup all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
+
+You can also start in a folder that holds several repositories, see [Several repositories](#several-repositories).
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
 
@@ -178,6 +181,23 @@ A full audit of a large project takes long. Use a smaller one between two full a
 The result goes to its own folder, `audit/flow-<name>/` or `audit/changes-<date>-<commit>/`, with the same files as a full audit. The files of the full audit do not change. For `changes`, `DETAILS.md` also says which old findings in the changed code are fixed. The next full audit takes over the findings that are still open.
 
 `changes` without a start needs a full audit. A smaller `changes` audit moves the start forward, so the next one checks only newer work.
+
+### Several repositories
+
+For a product with a repository for each service, start Claude Code in the folder that holds them:
+
+```text
+~/work/shop
+├── orders      (repository)
+├── payments    (repository)
+└── website     (repository)
+```
+
+`/codebase-checkup` finds the repositories up to 2 levels below, and suggests which ones to audit together. `/codebase-checkup all` audits them as one product, with the calls and messages between them. To take only some, name them: `/codebase-checkup backend ./orders ./payments`.
+
+- One audit starts at most 8 reviewers in `standard`, also for many repositories. For repositories that do not belong together, run one audit for each. With more than 8, the audit asks which ones to take.
+- The report is in `audit/` in the folder that holds them. This folder is usually not in git, so keep the report yourself.
+- `changes` and `ai-setup` work for one repository at a time.
 
 ## Result
 
@@ -275,6 +295,20 @@ This small audit does not check your product. It checks the files that tell a co
 
 It is not part of `all`. Claude Code has its own checklist. For other tools, the audit uses their documentation. It cannot see the settings of each person or of your company.
 
+## Secrets in git
+
+```text
+/codebase-checkup secrets
+```
+
+This small audit looks for passwords, keys, and tokens in **all commits**, branches, and tags, not only in the files of today. A deleted file stays in the history. In a folder with several repositories, it searches all of them. It starts no reviewers. The report is in `audit/secrets/`.
+
+It needs [`gitleaks`](https://github.com/gitleaks/gitleaks). If it is not installed, the audit asks before it installs it. A full audit makes the same search when `gitleaks` is there. If not, the report says that the history was not searched.
+
+- The report never has the value of a secret, and the audit never tests if a secret works.
+- Old pull requests stay on GitHub, but a clone does not have them. Write `/codebase-checkup secrets with pull requests` to search them too. This downloads them from your git host into the work folder.
+- If it finds a real secret, replace it first at the service that made it. To delete it from the history does not help against copies that exist.
+
 ## More about the install
 
 ### For one project and its team
@@ -293,7 +327,7 @@ This writes to `.claude/settings.json` of the project. Commit that file, so that
 
 ### Optional tools
 
-The audit uses these tools when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
+The audit uses these tools when they are installed: `gitleaks` (the audit `secrets` needs it), `osv-scanner`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
 
 ### Update
 

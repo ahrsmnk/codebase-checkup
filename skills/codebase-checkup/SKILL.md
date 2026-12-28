@@ -1,9 +1,9 @@
 ---
 name: codebase-checkup
-description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), or a smaller audit of one flow or of the changes since the last audit, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
+description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), of secrets in the git history, or a smaller audit of one flow or of the changes since the last audit, for one repository or several, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
+argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|secrets|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
-allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs") Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
+allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs") Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/secrets.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
 
 # Codebase checkup
@@ -49,14 +49,14 @@ An agent uses little memory, but the builds and tests that it starts can use man
 
 ## Only the report
 
-If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit or `ai-setup`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, or `ai-setup`). Then run this, with `--pdf` only if the arguments ask for a PDF:
+If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, `ai-setup`, or `secrets`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, `ai-setup`, or `secrets`). Then run this, with `--pdf` only if the arguments ask for a PDF:
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root .
+node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root . [--root <name>=<path>]...
 node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder> [--pdf]
 ```
 
-`--fill` writes the results, the scores, and the effort again. If the first command prints problems, tell the user, and make the report. Lines of code move after a fix: that is not a reason to stop. Give the paths of the new files, and stop here. If there is no audit, say so.
+In a folder with several repositories, give one `--root <name>=<path>` for each repository that the report names. `--fill` writes the results, the scores, and the effort again. If the first command prints problems, tell the user, and make the report. Lines of code move after a fix: that is not a reason to stop. Give the paths of the new files, and stop here. If there is no audit, say so.
 
 ## A small audit
 
@@ -64,11 +64,33 @@ If the first argument, apart from the mode, is `flow` or `changes`, audit only t
 
 These words count only as the first argument. In `backend look at the refund flow`, they are part of the goal of a full audit.
 
+## Only the secrets
+
+If the first argument is `secrets`, look only for passwords, keys, and tokens in git. Read `reference/secrets.md` now, and follow it in place of steps 0 to 6. It needs `gitleaks`.
+
+## A folder with several repositories
+
+The current folder can be a repository, or a folder that holds several, for example the services of one product. Before step 0 or 1, find out:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" list .
+```
+
+If `isRepository` is `true`, the current project is that repository. If not, `repositories` has the repositories up to 2 levels below, and `left` has the ones that cannot be audited, with the reason. An empty list means that there is nothing to audit: say so and stop. Else the current project is the folder, and these are the differences:
+
+- **Which ones.** With no scope, step 0 suggests groups. With `all`, take all repositories in the list. With another scope, take those that fit it. Tell the user which ones you took. If it is not clear that they form one product, or if there are more than 8, show the list and ask first. If nobody can answer, stop after the list, with commands that name the paths.
+- **Paths in the arguments** choose the repositories. Then do not add others.
+- **Copy.** Give each chosen repository to `create`, not the folder.
+- **One product, one audit.** The calls, messages, and data between the services are part of the audit, with the area `contracts`. Give a flow to one reviewer through all its services, not one reviewer for each repository.
+- **The limit of 8 reviewers stays.** Give the services with the costly flows the most attention. For each area, name in `DETAILS.md` the repositories that were read only in part, and write `Partly`.
+- **Output.** `audit/` in the current folder, not in one of the repositories. This folder is usually not in git: tell the user to keep it. The date line names each repository with its commit. A place in the code starts with the name of the repository. Give `check-report.mjs` one `--root <name>=<path>` for each, with the `name` that `create` printed.
+- **`flow`** works in the same way. **`changes`** and **`ai-setup`** are for one repository: ask which one, and give the command to start it there.
+
 ## 0. No scope in the arguments: suggest, then wait
 
-Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`, `ai-setup`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
+Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`, `ai-setup`, `secrets`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
 
-1. Look quickly, in the current project and in the related paths of the arguments. Use `git ls-files`, the manifests, the first 6 lines of each file in `checklists/stacks/`, and the README. Start no agent, install nothing, run no project code, and write no file. Do not search other folders of the computer.
+1. Look quickly, in the current project and in the related paths of the arguments. In a folder with several repositories, look in each one, and find out which ones work together: calls to each other, shared queues, or a common deployment. Use `git ls-files`, the manifests, the first 6 lines of each file in `checklists/stacks/`, and the README. Start no agent, install nothing, run no project code, and write no file. Do not search other folders of the computer.
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
 3. Look for `PLAN.md` in `audit/` and `docs/project-audit/`. If there is one, say that the run will be a re-audit, and give the date of the last one. Do not read the findings.
 4. Look for a connection to a part that is not here, for example a client of an API whose code is in another repository. Say that its path makes the audit better. Do not guess the path.
@@ -78,12 +100,16 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
    - parts that have nothing to do with each other: one audit for each, one after the other;
    - a full audit exists, and the code changed after it: `changes`. Recommend it when less than about a third of the source files changed;
    - the repository has rules, skills, hooks, or permissions for a coding assistant (for example `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.cursor/`, `.github/copilot-instructions.md`, `.mcp.json`): `ai-setup` as an additional, small audit. It is never part of `all`, and it is not the recommended one when the product has no audit yet;
+   - several repositories: `all` with the paths of the ones that form one product, and a separate audit for each of the others;
+   - `secrets` as an additional, small audit, when no full audit is recommended or when the user plans to make the code public. It starts no reviewer. A full audit has the same search, so do not recommend both;
    - one flow is clearly the most expensive: `flow "<name>"` as the smaller choice. Never offer only small audits when there is no full audit, and say that a small audit does not check the other code.
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
 6. Ask which one to start, with the question tool if you have it. In the same step, and in the same call of the tool, ask what the arguments do not say:
    - **The mode**: `standard` (one review of the code) or `thorough` (3 independent reviews of the code, then the findings are merged). Explain them with these words, and give the number of reviewers for each. Warn that `thorough` starts about 3 times as many reviewers, so it uses many more tokens. There are only 2 measurements, and the size of the project changes the number: give no number of tokens. Recommend `standard`, unless the project or the goal gives a reason for `thorough`: money, health data, or safety. Name that reason.
    - **The goal**: what the user wants from this audit: a worry, an area, a date, or a decision that depends on it. The goal is optional.
+
+   - **The search for secrets**: run `node "${CLAUDE_SKILL_DIR}/scripts/secrets.mjs" check` before you ask. Only if it says that `gitleaks` is not installed, ask if you can install it with the command that it prints, or if the audit goes on without the search in the git history. Install it only after a yes.
 
    The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `thorough`.
 7. After the answer, continue with step 1, the chosen scope, and the chosen mode. Without a choice of the mode, use `standard`. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
@@ -95,14 +121,14 @@ If there is nothing to audit (no code, or no commit), say so and stop.
 1. Take the scope from the arguments or from the answer in step 0. `mobile` is an app for iOS or Android, native or cross-platform. If one code base makes a website and an app, use both `frontend` and `mobile`. Paths in the arguments are related repositories. The mode is not part of the goal (see "Mode"). Other text is the **goal** of the owner: what they want to know, where to look harder, dates, and priorities.
 
    Turn the goal into 1 to 5 questions that the audit can answer, for example "Can a refund be paid 2 times?". Keep the meaning of the owner, and add no worry of your own. If a part of the goal is outside the scope, say so now. If the arguments name a scope but no goal, do not ask: it is a general audit.
-2. Make the copy. Give the current project first, then each related repository:
+2. Make the copy. Give the current project first, then each related repository. In a folder with several repositories, give the chosen ones:
 
    ```bash
    node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" create . <related path>...
    ```
 
    It prints JSON: the work folder (in `~/.cache/codebase-checkup/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
-3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, or `ai-setup` with one), use `docs/project-audit/` instead.
+3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, `ai-setup`, or `secrets` with one), use `docs/project-audit/` instead.
 4. If the output folder itself has a `PLAN.md`, this run is a **re-audit**. Do not read the previous findings now, also not those of small audits (`flow-*`, `changes-*`). Step 6 uses them.
 
 `ai-setup` is an audit of the files that tell a coding assistant how to work here, not of the product. Read `reference/ai-setup.md` now, and follow the other steps with its differences.
@@ -143,7 +169,7 @@ Leave out areas that were not selected. For a project under about 5,000 lines, u
 
 Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the paths of `reference/method.md`, `reference/writing.md`, and `reference/report.md` (only for "Standard scores"), the priorities, the questions from the goal that fit its areas, its flows or areas, the paths of the measurements and the lists that it needs, the path of `limits.sh`, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
 
-You write the `dependencies` findings yourself, from the measurements.
+You write the `dependencies` findings yourself, from the measurements. Write the findings about secrets in git too, as `reference/secrets.md` says. Tell the reviewer of `security` that this part is yours.
 
 Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each one. If questions have no answer, or a defect is only under "Not checked", send the reviewer back one time with these rows. If one fails, start it again once. After a second failure, write its areas under "Not checked".
 
@@ -182,7 +208,7 @@ For a re-audit, or when there are small audits: read `reference/reaudit.md` and 
 Read `reference/report.md` and `reference/writing.md`. Write the output files. Then run:
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root . --root <name>=<related path>
+node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root . --root <name>=<path of another repository>
 node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" verify <work folder>
 ```
 

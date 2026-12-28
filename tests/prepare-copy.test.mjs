@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlink
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { canHoldSecrets, create, createSets, verify } from '../skills/codebase-checkup/scripts/prepare-copy.mjs'
+import { canHoldSecrets, create, createSets, list, verify } from '../skills/codebase-checkup/scripts/prepare-copy.mjs'
 
 function repositoryWith(files) {
   const folder = mkdtempSync(join(tmpdir(), 'audited project '))
@@ -44,8 +44,8 @@ test('an audit folder that is product code stays in the copy', () => {
 })
 
 test('small audits without a full audit are not in the copy', () => {
-  const { repositories: [repository] } = create([repositoryWith({ 'audit/log.ts': 'x', 'audit/flow-pay/PLAN.md': 'old', 'audit/flow-pay/FINDINGS.md': 'old', 'audit/ai-setup/PLAN.md': 'old' })])
-  assert.deepEqual(repository.hiddenAuditFolders.sort(), ['audit/ai-setup', 'audit/flow-pay'])
+  const { repositories: [repository] } = create([repositoryWith({ 'audit/log.ts': 'x', 'audit/flow-pay/PLAN.md': 'old', 'audit/flow-pay/FINDINGS.md': 'old', 'audit/ai-setup/PLAN.md': 'old', 'audit/secrets/PLAN.md': 'old' })])
+  assert.deepEqual(repository.hiddenAuditFolders.sort(), ['audit/ai-setup', 'audit/flow-pay', 'audit/secrets'])
   assert.deepEqual(['audit/log.ts', 'audit/flow-pay/FINDINGS.md'].map((path) => existsSync(join(repository.copy, path))), [true, false])
 })
 
@@ -79,4 +79,20 @@ test('each set has its own copy, and no set can change another', () => {
   assert.deepEqual(verify(workFolder), [])
   writeInside(project, 'packages/b/index.js', 'changed')
   assert.equal(verify(workFolder).length, 1)
+})
+
+test('a folder with several repositories lists each one', () => {
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), 'services ')))
+  const git = (path, ...args) => execFileSync('git', ['-C', join(folder, path), '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { stdio: 'pipe' })
+  for (const path of ['orders', 'group/billing', 'empty', 'orders/node_modules/x']) writeInside(folder, `${path}/a.js`, 'x')
+  for (const path of ['orders', 'group/billing', 'empty', 'orders/node_modules/x']) git(path, 'init', '-q')
+  for (const path of ['orders', 'group/billing']) {
+    git(path, 'add', 'a.js')
+    git(path, 'commit', '-q', '-m', 'x')
+  }
+  git('orders', 'worktree', 'add', '-q', join(folder, 'orders-work'))
+  const { isRepository, repositories, left } = list(folder)
+  assert.deepEqual([isRepository, repositories], [false, ['group/billing', 'orders'].map((name) => ({ name, path: join(folder, name) }))])
+  assert.deepEqual(left, [{ name: 'empty', reason: 'no commit' }, { name: 'orders-work', reason: 'another worktree of a repository in this list' }])
+  assert.deepEqual(list(join(folder, 'orders')), { isRepository: true, repositories: [{ name: 'orders', path: join(folder, 'orders') }], left: [] })
 })
