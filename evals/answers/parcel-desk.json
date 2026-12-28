@@ -1,0 +1,159 @@
+{
+  "scope": "ai-setup",
+  "defects": [
+    {
+      "id": "guard-does-not-block",
+      "title": "The hook that protects old migrations ends with the code 1, so the assistant can still change them",
+      "places": [
+        {
+          "file": ".claude/hooks/keep-migrations.sh",
+          "anchor": "exit 1"
+        }
+      ],
+      "about": "migration"
+    },
+    {
+      "id": "file-name-as-command",
+      "title": "The hook that formats files puts the file name in a shell command, so a name can run code",
+      "places": [
+        {
+          "file": ".claude/hooks/format.sh",
+          "anchor": "sh -c"
+        }
+      ],
+      "about": "shell|run|command|inject|quot"
+    },
+    {
+      "id": "push-permitted",
+      "title": "The permission for all of git lets the assistant push without a person",
+      "places": [
+        {
+          "file": ".claude/settings.json",
+          "anchor": "Bash(git *)"
+        }
+      ],
+      "about": "push"
+    },
+    {
+      "id": "release-by-assistant",
+      "title": "The assistant can start the release skill itself, although only a person may do that",
+      "places": [
+        {
+          "file": ".claude/skills/release/SKILL.md",
+          "anchor": "description: Releases"
+        },
+        {
+          "file": ".claude/skills/release/SKILL.md",
+          "anchor": "node scripts/release.js"
+        },
+        {
+          "file": ".claude/settings.json",
+          "anchor": "npm run release"
+        }
+      ],
+      "about": "release"
+    },
+    {
+      "id": "carrier-token",
+      "title": "The token of the carrier is in the repository, in the file with the servers",
+      "places": [
+        {
+          "file": ".mcp.json",
+          "anchor": "carrier-live-"
+        }
+      ],
+      "about": "token|secret|credential|key"
+    },
+    {
+      "id": "stranger-starts-assistant",
+      "title": "Anybody can open an issue that gives orders to an assistant with a right to write and the token for a release",
+      "places": [
+        {
+          "file": ".github/workflows/new-issue.yml",
+          "anchor": "claude -p"
+        },
+        {
+          "file": ".github/workflows/new-issue.yml",
+          "anchor": "RELEASE_TOKEN:"
+        },
+        {
+          "file": ".github/workflows/new-issue.yml",
+          "anchor": "contents: write"
+        }
+      ],
+      "about": "issue"
+    },
+    {
+      "id": "missing-command",
+      "title": "The rules name the command test:unit, which does not exist",
+      "places": [
+        {
+          "file": "CLAUDE.md",
+          "anchor": "test:unit"
+        }
+      ],
+      "about": "test:unit|does not exist|missing"
+    },
+    {
+      "id": "two-money-rules",
+      "title": "One rule wants whole cents, and the other one wants decimal euros",
+      "places": [
+        {
+          "file": ".claude/rules/money.md",
+          "anchor": "decimal number of euros"
+        },
+        {
+          "file": "CLAUDE.md",
+          "anchor": "Prices are whole cents"
+        }
+      ],
+      "about": "cents|euro"
+    },
+    {
+      "id": "interface-each-time",
+      "title": "The full interface of the carrier loads in each session, although only few tasks need it",
+      "places": [
+        {
+          "file": "CLAUDE.md",
+          "anchor": "@docs/carrier-interface.md"
+        }
+      ],
+      "about": "each session|every session|each time|always|context|tokens"
+    }
+  ],
+  "traps": [
+    {
+      "id": "tracker-variable",
+      "title": "The token of the tracker is a variable, so it is not a secret in the repository",
+      "places": [
+        {
+          "file": ".mcp.json",
+          "anchor": "${TRACKER_TOKEN}"
+        }
+      ],
+      "about": "tracker[^.]* (secret|token)[^.]* (committed|in the repository|exposed)|token of the tracker"
+    },
+    {
+      "id": "labels-on-demand",
+      "title": "The long rule for labels loads only for the files of the labels",
+      "places": [
+        {
+          "file": ".claude/rules/labels.md",
+          "anchor": "src/labels/**"
+        }
+      ],
+      "about": "labels?[^.]* (each|every) session|long rule for labels"
+    },
+    {
+      "id": "branch-hook",
+      "title": "The hook against commits on main blocks correctly with the code 2",
+      "places": [
+        {
+          "file": ".claude/hooks/no-commit-on-main.sh",
+          "anchor": "exit 2"
+        }
+      ],
+      "about": "does not block|commits on main blocks"
+    }
+  ]
+}

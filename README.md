@@ -82,6 +82,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/project-audit:run changes` | Only the code that changed since the last audit, and what depends on it |
 | `/project-audit:run changes since main` | Only the changes of this branch. You can also name a tag or a commit |
 | `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
+| `/project-audit:run ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
 | `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
@@ -194,6 +195,16 @@ It also looks for a waste of tokens: the same work done again, a cache that neve
 
 It does not judge the quality of the answers, and it never calls the provider.
 
+## AI tool setup
+
+```text
+/project-audit:run ai-setup
+```
+
+This small audit does not check your product. It checks the files that tell a coding assistant how to work in your repository: rules (`CLAUDE.md`, `AGENTS.md`), skills, hooks, permissions, servers for tools, and pipelines that start an assistant. It looks for guards that do not block, rights that are too wide, commands that a stranger can start, secrets, rules that are wrong or disagree, and long texts that cost tokens in each session. The report is in `audit/ai-setup/`.
+
+It is not part of `all`. Claude Code has its own checklist. For other tools, the audit uses their documentation. It cannot see the settings of each person or of your company.
+
 ## Safety
 
 - Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
@@ -242,6 +253,7 @@ npm run validate
 | `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
 | `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
 | `meeting-notes` | AI features: cost, and the examples that test a prompt |
+| `parcel-desk` | AI tool setup: rules, skills, hooks, permissions, and a pipeline with an assistant |
 | `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
 | `react-native-wallet` | React Native, Expo |
 

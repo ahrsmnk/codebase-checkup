@@ -44,8 +44,8 @@ test('an audit folder that is product code stays in the copy', () => {
 })
 
 test('small audits without a full audit are not in the copy', () => {
-  const { repositories: [repository] } = create([repositoryWith({ 'audit/log.ts': 'x', 'audit/flow-pay/PLAN.md': 'old', 'audit/flow-pay/FINDINGS.md': 'old' })])
-  assert.deepEqual(repository.hiddenAuditFolders, ['audit/flow-pay'])
+  const { repositories: [repository] } = create([repositoryWith({ 'audit/log.ts': 'x', 'audit/flow-pay/PLAN.md': 'old', 'audit/flow-pay/FINDINGS.md': 'old', 'audit/ai-setup/PLAN.md': 'old' })])
+  assert.deepEqual(repository.hiddenAuditFolders.sort(), ['audit/ai-setup', 'audit/flow-pay'])
   assert.deepEqual(['audit/log.ts', 'audit/flow-pay/FINDINGS.md'].map((path) => existsSync(join(repository.copy, path))), [true, false])
 })
 

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "tracker": {
+      "type": "http",
+      "url": "https://tracker.parcel-desk.example/mcp",
+      "headers": { "Authorization": "Bearer ${TRACKER_TOKEN}" }
+    },
+    "carrier": {
+      "type": "http",
+      "url": "https://mcp.carrier.example/v1",
+      "headers": { "Authorization": "Bearer carrier-live-52c1f0e79ab84d36" }
+    }
+  }
+}

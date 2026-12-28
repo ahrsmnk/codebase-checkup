@@ -1,7 +1,7 @@
 ---
 name: run
-description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), or a smaller audit of one flow or of the changes since the last audit, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "[frontend|mobile|backend|infrastructure|all|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
+description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), or a smaller audit of one flow or of the changes since the last audit, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
+argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
@@ -32,7 +32,7 @@ A run with a scope and without `thorough` is `standard`. Do not ask, and do not 
 
 ## Only the report
 
-If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, or if the only audit is a small one, use its folder in it (`flow-<name>` or `changes-<date>-<commit>`). Then run this, with `--pdf` only if the arguments ask for a PDF:
+If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit or `ai-setup`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, or `ai-setup`). Then run this, with `--pdf` only if the arguments ask for a PDF:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root .
@@ -49,7 +49,7 @@ These words count only as the first argument. In `backend look at the refund flo
 
 ## 0. No scope in the arguments: suggest, then wait
 
-Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
+Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`, `ai-setup`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
 
 1. Look quickly, in the current project and in the related paths of the arguments. Use `git ls-files`, the manifests, the first 6 lines of each file in `checklists/stacks/`, and the README. Start no agent, install nothing, run no project code, and write no file. Do not search other folders of the computer.
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
@@ -60,6 +60,7 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
    - parts that work together: `all`, because the most expensive defects are often between them. Also offer the part with the highest risk alone, as the smaller choice;
    - parts that have nothing to do with each other: one audit for each, one after the other;
    - a full audit exists, and the code changed after it: `changes`. Recommend it when less than about a third of the source files changed;
+   - the repository has rules, skills, hooks, or permissions for a coding assistant (for example `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.cursor/`, `.github/copilot-instructions.md`, `.mcp.json`): `ai-setup` as an additional, small audit. It is never part of `all`, and it is not the recommended one when the product has no audit yet;
    - one flow is clearly the most expensive: `flow "<name>"` as the smaller choice. Never offer only small audits when there is no full audit, and say that a small audit does not check the other code.
 
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
@@ -84,8 +85,10 @@ If there is nothing to audit (no code, or no commit), say so and stop.
    ```
 
    It prints JSON: the work folder (in `~/.cache/project-audit/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
-3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*` or `changes-*` with one), use `docs/project-audit/` instead.
+3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, or `ai-setup` with one), use `docs/project-audit/` instead.
 4. If the output folder itself has a `PLAN.md`, this run is a **re-audit**. Do not read the previous findings now, also not those of small audits (`flow-*`, `changes-*`). Step 6 uses them.
+
+`ai-setup` is an audit of the files that tell a coding assistant how to work here, not of the product. Read `reference/ai-setup.md` now, and follow the other steps with its differences.
 
 With a single scope, audit only that scope. Read a related repository only to check what lies between the parts. With `all`, audit each part and what lies between them.
 
@@ -115,6 +118,7 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One for `reliability`, `performance`, and `usability`.
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
+- Only with the scope `ai-setup`: one for `ai-setup`, and no other reviewer.
 
 Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. Give the checklists of databases, caches, and message queues to the flow reviewers and to the reviewers of `data`, `reliability`, and `security`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
 

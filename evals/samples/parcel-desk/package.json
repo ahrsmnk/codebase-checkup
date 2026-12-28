@@ -1,0 +1,13 @@
+{
+  "name": "parcel-desk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "format": "node scripts/format.js",
+    "release": "node scripts/release.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
