@@ -28,7 +28,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
     - each form that edits a saved record;
     - each place that calculates an amount, a rate, a fee, or a limit;
     - for `privacy`: each field with personal data in schemas, forms, and requests, and each script, SDK, and outside address that the product sends data to, with the moment when it starts;
-    - for `ai`: each call of a model, with the sources of text in its prompt, its tools, and the place where the answer goes. Search for the packages and the addresses of the providers;
+    - for `ai`: each call of a model, with the sources of text in its prompt, its tools, the place where the answer goes, and what starts it. Search for the packages and the addresses of the providers. Also the examples that test a prompt, and the numbers of use in the project;
     - each entry point that needs no identity;
     - for pipelines: each workflow with its events, who can start it, its token rights, its secrets, and its runner;
     - for a mobile app: each permission, each deep link and exported component, each place that stores data on the device, and each SDK of another company.

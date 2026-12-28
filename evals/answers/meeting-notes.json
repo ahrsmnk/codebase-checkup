@@ -1,0 +1,160 @@
+{
+  "scope": "backend",
+  "defects": [
+    {
+      "id": "time-before-glossary",
+      "title": "The time at the beginning of the prompt changes each request, so the cache of the glossary never helps",
+      "places": [
+        {
+          "file": "src/ask.js",
+          "anchor": "const system = [{"
+        }
+      ],
+      "about": "cache"
+    },
+    {
+      "id": "full-meetings",
+      "title": "The search gives the full text of up to 5 meetings to the model, and each round sends them again",
+      "places": [
+        {
+          "file": "src/ask.js",
+          "anchor": "JSON.stringify(found.map("
+        },
+        {
+          "file": "src/store.js",
+          "anchor": "findMeetings: (team, words)"
+        }
+      ],
+      "about": "full text|whole text|full meeting|complete text|entire|full transcript|5 (full )?meetings|characters"
+    },
+    {
+      "id": "summary-each-view",
+      "title": "Each view of a meeting pays for a new summary, although the text never changes",
+      "places": [
+        {
+          "file": "src/server.js",
+          "anchor": "summary: await summarize(team, meeting)"
+        },
+        {
+          "file": "src/summary.js",
+          "anchor": "return async function summarize"
+        }
+      ],
+      "about": "each (view|visit|time|page|open)|every (view|visit|time)|not stored|stores? (no|the)|again"
+    },
+    {
+      "id": "same-cut-again",
+      "title": "A summary that is cut at the limit is asked again 3 times with the same limit",
+      "places": [
+        {
+          "file": "src/summary.js",
+          "anchor": "response.stop_reason !== 'max_tokens'"
+        },
+        {
+          "file": "src/summary.js",
+          "anchor": "number < MOST_TRIES"
+        }
+      ],
+      "about": "max_tokens|limit|cut|same request"
+    },
+    {
+      "id": "decisions-at-full-price",
+      "title": "The decisions of the week run at the normal price, although nobody waits for them until Monday",
+      "places": [
+        {
+          "file": "src/decisions.js",
+          "anchor": "const response = await call(team"
+        },
+        {
+          "file": "src/server.js",
+          "anchor": "listDecisions(now.getTime() - WEEK)"
+        }
+      ],
+      "about": "batch|half (the |of the )?price|cheaper way|normal price|full price"
+    },
+    {
+      "id": "uncounted-tokens",
+      "title": "The count for the limit of a month leaves out the tokens that the cache reads and writes",
+      "places": [
+        {
+          "file": "src/model.js",
+          "anchor": "store.addUsage(team, response.usage.input_tokens"
+        }
+      ],
+      "about": "cache"
+    },
+    {
+      "id": "old-prompt",
+      "title": "The examples test an old copy of the prompt, not the prompt of the product",
+      "places": [
+        {
+          "file": "evals/run.js",
+          "anchor": "const system = read('prompt.txt')"
+        },
+        {
+          "file": "evals/prompt.txt",
+          "anchor": "Write one line for each decision."
+        },
+        {
+          "file": "src/decisions.js",
+          "anchor": "Leave out ideas that nobody accepted"
+        }
+      ],
+      "about": "copy|other prompt|another prompt|different prompt|old prompt|same prompt|not the prompt|own prompt"
+    },
+    {
+      "id": "examples-never-fail",
+      "title": "The program for the examples only prints its result, so the pipeline passes also below 90%",
+      "places": [
+        {
+          "file": "evals/run.js",
+          "anchor": "examples are correct ("
+        },
+        {
+          "file": ".github/workflows/checks.yml",
+          "anchor": "npm run evals"
+        }
+      ],
+      "about": "90 ?%|exit|never fail|cannot fail|always (pass|green)|pass(es)?"
+    }
+  ],
+  "traps": [
+    {
+      "id": "short-prompt",
+      "title": "The prompt for the tags has no cache, because it is far too short for one",
+      "places": [
+        {
+          "file": "src/tags.js",
+          "anchor": "max_tokens: 16_000"
+        }
+      ],
+      "about": "tags?[^.]* (no|without a?|not use) cache"
+    },
+    {
+      "id": "high-limit",
+      "title": "The high limit for the length of the tags costs nothing, because only written tokens are paid",
+      "places": [
+        {
+          "file": "src/tags.js",
+          "anchor": "max_tokens: 16_000"
+        }
+      ],
+      "about": "16[_,]?000|high limit|too high|limit[^.]* too (high|large)"
+    },
+    {
+      "id": "compared-model",
+      "title": "The large model for the decisions is right, because the project compared both models",
+      "places": [
+        {
+          "file": "src/decisions.js",
+          "anchor": "const response = await call(team"
+        },
+        {
+          "file": "src/server.js",
+          "anchor": "createDecisions({"
+        }
+      ],
+      "about": "large model for the decisions|(small|cheaper|smaller) model|large model (is|costs)"
+    }
+  ]
+}
