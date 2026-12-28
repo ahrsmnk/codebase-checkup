@@ -37,6 +37,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
 
 ## Rules
 
+- Run one command at a time, with the limits of "Heavy commands" in `method.md`.
 - Write the command, the date, and the result. Save the full output in the work folder.
 - A missing tool is not a problem of the project. Do not install tools on the computer. List what a missing tool would have checked under "Not checked".
 - A command that takes more than 10 minutes: stop it, and say so.

@@ -41,6 +41,19 @@ At the end of the output file, you can list at most 3 improvements: changes that
 - The test must show the wrong result with realistic input. Say what the input was and what came out.
 - Contact no network service. Use fake answers that have the same form as the real contract. A fake that is nicer than the real answer hides defects. When the fake has no answer for a case (another currency, a refused role, an error), add it. A case that the fake could not answer is not checked.
 
+## Heavy commands
+
+Other agents and the programs of the user need the same memory. A build, a test run, a type check, a browser, a dev server, and a container are heavy commands.
+
+- Run one heavy command at a time. Do not start a second one in the background.
+- Load the limits in the same command, because the next command does not keep them: `. <path of limits.sh> && npx vitest run audit-proof-x.test.ts`.
+- `limits.sh` does not reach each tool. `$VITEST_MAX_WORKERS` has the number of workers. Give it as an option too: `jest --maxWorkers`, `playwright test --workers`, `node --test --test-concurrency`, `pytest -n` (only when the project uses it), `dotnet build -m:<number>`, `make -j`.
+- Run only the test file that you need, not the full suite: the measurements have its result. Never use a watch mode.
+- Do not install packages again, and do not build again what is in the copy. If you need your own copy of the code, copy the files that you change and link to the rest.
+- If you start a server, a browser, or a container, stop it in the same command, also after an error. For example: `(npm start & pid=$!; trap 'kill $pid' EXIT; node audit-proof-x.mjs)`. A command such as `npm` can leave its child process running, so check the port too. Give a container a memory limit and `--rm`.
+- Before your last message, check that nothing that you started still runs. Stop it by its process ID, never by its name: a process with the same name can belong to the user.
+- If a command stops because the memory is full, do not repeat it in the same form. Make it smaller, or write "not checked" with the reason.
+
 ## Severity
 
 | Severity | Meaning |
