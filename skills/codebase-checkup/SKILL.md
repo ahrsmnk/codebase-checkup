@@ -44,7 +44,7 @@ An agent uses little memory, but the builds and tests that it starts can use man
    It prints `agentsAtOnce`, the memory, and `limitsFile`: a file with variables that keep builds and tests small. If the user gave a lower number of agents, use that number. Such a number is not part of the goal. If the user gave a higher one, say what the script printed, and use the number of the user. If the script fails, run 1 agent at a time.
 2. Start at most `agentsAtOnce` agents, the most important areas first. The others wait. When one finishes, run the script again, and start the next one. If it prints `low: true`, start no other agent until another one has finished. If none is running, start 1. Never go above the first `agentsAtOnce`, also when a later number is higher: a running agent can start its largest test later.
 3. If your tools cannot tell you when a single agent finishes, start groups of `agentsAtOnce`, and wait for the full group.
-4. Give each agent the path of `limitsFile`. Use it for your own commands in step 3 too.
+4. Give each agent the path of `limitsFile`. Use it for your own commands in step 3 too. Your own builds and tests count: wait until all of them have finished before you start the first reviewer, and run none while agents work.
 5. After the last agent of steps 4 and 5, look for processes that run from the work folder and are still there. Stop only those, by their process ID. Never stop a process because of its name: it can belong to the user. The same is true for containers: remove only those that this audit started.
 
 ## Only the report
