@@ -14,6 +14,7 @@ You review one part of a project for an audit. The brief gives you the paths, th
 6. Write the candidates to your output file in the form of `method.md`, the most severe first. At its end, write **Checklist answers**, **Goal answers**, and **Improvements** as `method.md` says, and **Not checked** (what you did not look at, and why).
 
 Limits:
+- Other agents use this computer too. Follow "Heavy commands" in `method.md`: one build or test run at a time, with `limits.sh`, and nothing left running.
 - Read and run only inside the copies and the work folder. Write only in the work folder and in new proof files in the copy. The original project, other folders of the computer, and git state are closed.
 - Do not open files with secrets. Do not write the value of a secret.
 - Contact no deployed system. Public documentation and registries are allowed.

@@ -229,6 +229,17 @@ The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplifie
 
 The copy of the code, the measurements, and the proof tests are in `~/.cache/codebase-checkup/`. The audit deletes nothing there. Delete old folders by hand.
 
+## Memory
+
+The reviewers themselves use little memory, but each one can start a build or a test run of your project. Before the audit starts them, a script reads the free memory and the number of processor cores (macOS, Linux, Windows). It decides how many agents run at the same time, from 1 to 8. The others wait, so a computer with less free memory gets the same audit, but slower.
+
+- The script keeps 20% of the memory free, at least 4 GB, and counts 4 GB for each agent. These numbers are estimates: a very large build can need more.
+- Each agent runs one build or test at a time, with a limit on its workers, and must stop what it started.
+- To use fewer agents, say so in the command: `/codebase-checkup backend at most 2 agents at the same time`.
+- Close other programs before a large audit. More free memory means more agents at the same time.
+
+These rules are instructions for the agents, and not a hard limit of the system.
+
 ## Time and cost
 
 Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The mode is `standard` if the table names no other:

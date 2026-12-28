@@ -37,6 +37,8 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
 
 ## Rules
 
+- Run one build, type check, lint, or test suite at a time, with the limits of "Heavy commands" in `method.md`. Do not group them in parallel, also not for several apps or packages of one repository. For a tool that starts the tasks of many packages, set its limit to 1: for example `turbo run test --concurrency=1`, `nx run-many -t test --parallel=1`, `pnpm -r --workspace-concurrency=1 test`.
+- Finish these commands before the first reviewer starts. Small commands, such as a search or a request to a registry, can run in parallel.
 - Write the command, the date, and the result. Save the full output in the work folder.
 - A missing tool is not a problem of the project. Do not install tools on the computer. The only exception is `gitleaks`, after the user said yes. List what a missing tool would have checked under "Not checked".
 - A command that takes more than 10 minutes: stop it, and say so.
