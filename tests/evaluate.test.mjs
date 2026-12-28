@@ -119,7 +119,7 @@ appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) +
 const number = readFileSync(${JSON.stringify(calls)}, 'utf8').trim().split('\\n').length
 console.log(JSON.stringify({ total_cost_usd: 1, modelUsage: { 'fake-model': {} } }))
 if (number === ${failing}) process.exit(1)
-const folder = process.argv.some((text) => text.includes(':run flow')) ? 'audit/flow-x' : 'audit'
+const folder = process.argv.some((text) => text.includes('/codebase-checkup flow')) ? 'audit/flow-x' : 'audit'
 mkdirSync(folder, { recursive: true })
 writeFileSync(folder + '/FINDINGS.md', '')
 `)
@@ -132,7 +132,7 @@ test('one run starts one standard audit, with the limit', () => {
   const [sample] = sampleNames()
   const { status, stdout, calls } = evaluateWithFake(['run', sample, '10'])
   assert.equal(status, 0)
-  assert.deepEqual(calls.map(([, prompt]) => prompt), [`/project-audit:run ${readAnswers(sample).scope}`])
+  assert.deepEqual(calls.map(([, prompt]) => prompt), [`/codebase-checkup ${readAnswers(sample).scope}`])
   assert.deepEqual(calls[0].slice(-2), ['--max-budget-usd', '10'])
   assert.match(stdout, /Cost: \$1\.00\nModels: fake-model\n/)
   assert.doesNotMatch(stdout, /Summary/)
@@ -141,7 +141,7 @@ test('one run starts one standard audit, with the limit', () => {
 test('a run of a part starts the small audit and reads its folder', () => {
   const { status, stdout, calls } = evaluateWithFake(['run', 'go-orders', '--part', 'flow', '--thorough'])
   assert.equal(status, 0)
-  assert.equal(calls[0][1], '/project-audit:run flow "create an order" thorough')
+  assert.equal(calls[0][1], '/codebase-checkup flow "create an order" thorough')
   assert.match(stdout, /found 0 of 3/)
   assert.equal(evaluateWithFake(['run', 'go-orders', '--part', 'nope']).calls.length, 0)
 })
@@ -150,7 +150,7 @@ test('a failed run does not stop the others, but the command ends with an error'
   const [sample] = sampleNames()
   const { status, stdout, stderr, calls } = evaluateWithFake(['run', sample, '--runs', '3', '--thorough'], { failing: 2 })
   assert.equal(status, 1)
-  assert.deepEqual(calls.map(([, prompt]) => prompt), Array(3).fill(`/project-audit:run ${readAnswers(sample).scope} thorough`))
+  assert.deepEqual(calls.map(([, prompt]) => prompt), Array(3).fill(`/codebase-checkup ${readAnswers(sample).scope} thorough`))
   assert.match(stderr, /did not finish/)
   assert.match(stdout, /: 0, failed, 0\nLowest 0, highest 0\n[^]*Total cost: \$3\.00/)
 })

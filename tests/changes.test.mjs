@@ -4,8 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } fro
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { lastAuditedCommit, writeChanges } from '../skills/run/scripts/changes.mjs'
-import { create } from '../skills/run/scripts/prepare-copy.mjs'
+import { lastAuditedCommit, writeChanges } from '../skills/codebase-checkup/scripts/changes.mjs'
+import { create } from '../skills/codebase-checkup/scripts/prepare-copy.mjs'
 
 function repository() {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), 'changed project ')))

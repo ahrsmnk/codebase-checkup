@@ -15,7 +15,7 @@ const SECRET_FILE_PATTERNS = [
   /\.(auto\.)?tfvars(\.json)?$/i
 ]
 const SAFE_FILE_PATTERNS = [/\.(example|sample|template|dist)$/i, /\.pub(\.pem)?$/i]
-const WORK_FOLDERS = process.env.PROJECT_AUDIT_WORK_FOLDERS ?? join(homedir(), '.cache', 'project-audit')
+const WORK_FOLDERS = process.env.CODEBASE_CHECKUP_WORK_FOLDERS ?? join(homedir(), '.cache', 'codebase-checkup')
 const NUMBER_OF_SETS = 3
 export const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
 const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup)\/PLAN\.md$/

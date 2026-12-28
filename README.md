@@ -1,6 +1,74 @@
-# project-audit
+# codebase-checkup
 
-A Claude Code plugin that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. It covers architecture, correctness, security, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+A plugin for [Claude Code](https://code.claude.com/docs/en/overview) that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. You get one report with the defects, the evidence for each one, and a plan to fix them.
+
+- **It covers** architecture, correctness, security, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+- **It proves what it reports.** Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding.
+- **It changes no product code.** It writes only its own documents, in the folder `audit/` of your project.
+
+**[See an example report](examples/report.md)** of a small booking service with planted defects.
+
+## Quick start
+
+You need:
+
+- [Claude Code](https://code.claude.com/docs/en/setup), with a paid Claude plan or a Claude Console account. The free Claude plan does not include Claude Code.
+- Git, and Node.js 20.11 or later.
+- A project with at least one commit. The audit reads the last commit, not your open changes.
+
+**1. Install the plugin.** Run these 2 commands in a terminal. You do not have to clone this repository.
+
+```bash
+claude plugin marketplace add ahrsmnk/codebase-checkup
+```
+
+```bash
+claude plugin install codebase-checkup@codebase-checkup
+```
+
+A marketplace is a list of plugins in a Git repository. The first command adds the list of this repository to your Claude Code. The second one installs the plugin from it.
+
+**2. Open Claude Code** in the folder of your project:
+
+```bash
+claude
+```
+
+**3. Type this command:**
+
+```text
+/codebase-checkup
+```
+
+It looks at your project, suggests which audits to run, and waits for your choice. Then read `audit/REPORT.md`.
+
+An audit starts only when you type this command. Claude never starts one by itself, also not when you write "audit my project" in a chat. If another skill has the same name, use the long form: `/codebase-checkup:codebase-checkup`.
+
+> **An audit uses many tokens.** The full audits that were measured took about 10 to 45 minutes and cost from $2 to $48 at list prices. The size of the project makes the difference. With a Claude plan, an audit counts toward your usage limits. See [Time and cost](#time-and-cost), or start with [a smaller audit](#a-smaller-audit).
+
+> **Use it only on code that you trust.** The audit runs the tests and the build of the project on your computer. See [Safety](#safety).
+
+## Example
+
+This is a part of the [example report](examples/report.md):
+
+| ID | Finding | Area | Severity | CVSS |
+| :--- | :--- | :--- | :--- | :--- |
+| SEC-02 | Anybody can cancel each booking with a false refund message | Security | Critical | 8.2 |
+| SEC-03 | A guest can change the dates, room, price, and status of a booking | Security | High | 7.1 |
+| COR-02 | A stay over the change to summer time costs 1 night less | Correctness | High | n/a |
+
+And this is one finding, without its table:
+
+> #### SEC-03: A guest can change the dates, room, price, and status of a booking
+>
+> **What happens**: In the test, a guest paid 180.00 for 2 nights and changed the booking to 29 nights in another room, worth 8700.00. A guest can also set a refunded booking back to `confirmed`. The guest needs an own booking.
+>
+> **Where and why**: `src/app.ts:22` uses `z.looseObject`, which keeps unknown fields. `src/app.ts:65` merges them into the record. `src/store.ts:77-79` writes all 8 columns. `README.md:8` permits only the note and the number of people. No check for free nights runs.
+>
+> **How to fix it**: Use `z.strictObject` for the change. Write only `people` and `note` in the SQL statement.
+
+## Supported technologies
 
 It finds the stack by itself. These technologies have their own checklist:
 
@@ -16,79 +84,31 @@ It finds the stack by itself. These technologies have their own checklist:
 
 Other technologies get the area checklists and their official documentation.
 
-Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding. The run changes no product code: it writes only its own documents in `audit/`.
-
-## Install
-
-### For you, in all projects
-
-```bash
-claude plugin marketplace add tony-science/project-audit
-```
-
-```bash
-claude plugin install project-audit@project-audit
-```
-
-This is enough for most people. The command is then available in each project.
-
-### For one project and its team
-
-Run this in the folder of the project:
-
-```bash
-claude plugin marketplace add tony-science/project-audit --scope project
-```
-
-```bash
-claude plugin install project-audit@project-audit --scope project
-```
-
-This writes to `.claude/settings.json` of the project. Commit that file, and your team gets the plugin too. If the repository is private, each person needs access to it with their own Git sign-in.
-
-### Update
-
-```bash
-claude plugin marketplace update project-audit
-```
-
-```bash
-claude plugin update project-audit@project-audit
-```
-
-Then start a new session. Users get a change only when `version` in `.claude-plugin/plugin.json` is higher than before.
-
-### From a local copy, to change the plugin
-
-Use the path of the folder in place of `tony-science/project-audit`. A local copy is read in place, so a new session or `/reload-plugins` is enough after a change.
-
-You need Git and Node.js 20.11 or later. These tools are optional, and the audit uses them when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
-
 ## Run
 
 Open Claude Code in the project and type one of these. Only you can start the skill, because a run is long and costs tokens.
 
 | Command | What it does |
 | :--- | :--- |
-| `/project-audit:run` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
-| `/project-audit:run frontend` | Only this frontend |
-| `/project-audit:run frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
-| `/project-audit:run mobile` | Only this mobile app, native or cross-platform |
-| `/project-audit:run mobile ../api` | The mobile app, and its connection with the API |
-| `/project-audit:run backend` | Only this backend |
-| `/project-audit:run infrastructure` | Only the infrastructure code |
-| `/project-audit:run backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
-| `/project-audit:run flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
-| `/project-audit:run changes` | Only the code that changed since the last audit, and what depends on it |
-| `/project-audit:run changes since main` | Only the changes of this branch. You can also name a tag or a commit |
-| `/project-audit:run report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
-| `/project-audit:run ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
-| `/project-audit:run all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
+| `/codebase-checkup` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
+| `/codebase-checkup frontend` | Only this frontend |
+| `/codebase-checkup frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
+| `/codebase-checkup mobile` | Only this mobile app, native or cross-platform |
+| `/codebase-checkup mobile ../api` | The mobile app, and its connection with the API |
+| `/codebase-checkup backend` | Only this backend |
+| `/codebase-checkup infrastructure` | Only the infrastructure code |
+| `/codebase-checkup backend thorough` | The same audit with 3 independent reviews of the code, then the findings are merged. It uses many more tokens. See [One review or three](#one-review-or-three) |
+| `/codebase-checkup flow "create an order"` | Only this flow, from the first input to the stored result. See [A smaller audit](#a-smaller-audit) |
+| `/codebase-checkup changes` | Only the code that changed since the last audit, and what depends on it |
+| `/codebase-checkup changes since main` | Only the changes of this branch. You can also name a tag or a commit |
+| `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status. Add `pdf` for a PDF. For a smaller audit, add the name of its folder |
+| `/codebase-checkup ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
+| `/codebase-checkup all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can add a goal in your own words, with or without a type. Say what worries you, where to look harder, or what you must decide:
 
 ```text
-/project-audit:run backend we launch in March, I worry about refunds
+/codebase-checkup backend we launch in March, I worry about refunds
 ```
 
 The audit turns the goal into questions, looks harder there, and answers them at the top of the report. It still reports the other defects that it finds.
@@ -98,10 +118,10 @@ Commit your work first. The audit reads the last commit, not your open changes.
 Without a window, for example in a script, name the scope. Without one, the run only prints its suggestion and ends:
 
 ```bash
-CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/project-audit:run backend" --permission-mode auto --output-format json < /dev/null
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/codebase-checkup backend" --permission-mode auto --output-format json < /dev/null
 ```
 
-This is a `standard` run. For the other mode, write `thorough` in the command: `"/project-audit:run backend thorough"`.
+This is a `standard` run. For the other mode, write `thorough` in the command: `"/codebase-checkup backend thorough"`.
 
 The variable is necessary. Without it, `claude -p` stops the agents 10 minutes after the last answer, and the audit is not complete.
 
@@ -173,7 +193,32 @@ A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the oth
 
 The text is short on purpose. It follows the main ideas of ASD-STE100 (Simplified Technical English), and a script checks the length of the first page, of each finding, and of the sentences in them.
 
-The copy of the code, the measurements, and the proof tests are in `~/.cache/project-audit/`. The audit deletes nothing there. Delete old folders by hand.
+The copy of the code, the measurements, and the proof tests are in `~/.cache/codebase-checkup/`. The audit deletes nothing there. Delete old folders by hand.
+
+## Time and cost
+
+Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The mode is `standard` if the table names no other:
+
+| Run | Time | Cost |
+| :--- | ---: | ---: |
+| Sample service with 30 lines, first audit | 11 minutes | $2.28 |
+| The same service, re-audit | 14 minutes | $3.89 |
+| Sample `node-bookings` with about 300 lines: 2 reviewers, 2 skeptics | 15 minutes | $4.54 |
+| The same sample, `thorough`: 6 reviewers, 2 skeptics | 16 minutes | $8.92 |
+| Sample `go-orders` with about 400 lines | 13 minutes | $4.24 |
+| The same sample, `flow "create an order"`: 1 reviewer, 1 skeptic | 11 minutes | $2.65 |
+| The same sample, `changes` with 2 changed files | 7 minutes | $2.27 |
+| Sample `deploy-tickets`: a container file, manifests, and 5 pipelines | 15 minutes | $4.46 |
+| Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
+| Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
+
+## Safety
+
+- Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
+- No live system, cloud account, or real database is contacted. Public package names and versions go to registries, advisory sources, and endoflife.date.
+- Versions and support dates come from these sources, never from the memory of the model. No answer means "not checked".
+- At the end, a script proves that the repositories are unchanged outside of the audit documents.
+- These limits are instructions and a copy, not a sandbox. The audit runs the tests and the build of the project on your computer. Use it only on code that you trust.
 
 ## Re-audit
 
@@ -198,133 +243,65 @@ It does not judge the quality of the answers, and it never calls the provider.
 ## AI tool setup
 
 ```text
-/project-audit:run ai-setup
+/codebase-checkup ai-setup
 ```
 
 This small audit does not check your product. It checks the files that tell a coding assistant how to work in your repository: rules (`CLAUDE.md`, `AGENTS.md`), skills, hooks, permissions, servers for tools, and pipelines that start an assistant. It looks for guards that do not block, rights that are too wide, commands that a stranger can start, secrets, rules that are wrong or disagree, and long texts that cost tokens in each session. The report is in `audit/ai-setup/`.
 
 It is not part of `all`. Claude Code has its own checklist. For other tools, the audit uses their documentation. It cannot see the settings of each person or of your company.
 
-## Safety
+## More about the install
 
-- Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
-- No live system, cloud account, or real database is contacted. Public package names and versions go to registries, advisory sources, and endoflife.date.
-- Versions and support dates come from these sources, never from the memory of the model. No answer means "not checked".
-- At the end, a script proves that the repositories are unchanged outside of the audit documents.
-- These limits are instructions and a copy, not a sandbox. The audit runs the tests and the build of the project on your computer. Use it only on code that you trust.
+### For one project and its team
 
-## Add a checklist
-
-You do not have to register a stack. A project with an unknown stack gets the area checklists and the official documentation. A stack file adds the known traps of one technology.
-
-- **New stack**: add one file, `skills/run/checklists/stacks/<name>.md`. The first lines say when it applies:
-
-  ```markdown
-  ---
-  detect: Cargo.toml
-  ---
-  ```
-
-- **New area**: add one file, `skills/run/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/run/SKILL.md`, so that a reviewer gets it.
-
-Write questions that can be answered from the code. Write no version numbers: they become old.
-
-## Work on the plugin
+Run this in the folder of the project:
 
 ```bash
-npm test
+claude plugin marketplace add ahrsmnk/codebase-checkup --scope project
 ```
 
 ```bash
-npm run validate
+claude plugin install codebase-checkup@codebase-checkup --scope project
 ```
 
-### Measure the checklists
+This writes to `.claude/settings.json` of the project. Commit that file, so that your team gets the plugin too.
 
-`evals/samples/` has small projects with 8 or 9 planted defects each, and correct code that looks wrong. Do not use their code. The answers are in `evals/answers/`, and they are not in the copy that the audit gets.
+### Optional tools
 
-| Sample | Stack |
-| :--- | :--- |
-| `go-orders` | Go, `net/http`, SQLite |
-| `node-bookings` | Node.js, TypeScript, Fastify |
-| `python-invoices` | Python, FastAPI, SQLAlchemy |
-| `deploy-tickets` | Docker, Kubernetes, GitHub Actions |
-| `health-diary` | Privacy: a website and its server in Node.js |
-| `event-tickets` | MySQL, MongoDB, Redis, RabbitMQ, with Node.js |
-| `support-assistant` | AI features: a chat with tools, and a service that sorts mails |
-| `meeting-notes` | AI features: cost, and the examples that test a prompt |
-| `parcel-desk` | AI tool setup: rules, skills, hooks, permissions, and a pipeline with an assistant |
-| `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
-| `react-native-wallet` | React Native, Expo |
+The audit uses these tools when they are installed: `osv-scanner`, `gitleaks`, `semgrep`, `trivy`, `tflint`, `hadolint`, `actionlint`, `zizmor`, `kubeconform`, `govulncheck`, `pip-audit`. The build and tests of a mobile app need its own tools: Xcode on macOS, the Android SDK, or Flutter. Without them, the audit reads the code and lists the rest under "Not checked". Docker helps when the tests of a backend start their own database.
+
+### Update
+
+Updates are not automatic. To turn them on, type `/plugin` in Claude Code, open the tab "Marketplaces", select `codebase-checkup`, and turn on auto-update. To update by hand:
 
 ```bash
-npm run evaluate -- run go-orders
+claude plugin marketplace update codebase-checkup
 ```
-
-This starts a **real audit that costs money**. A number after the sample, for example `10`, is an optional limit in dollars for each audit. An audit that reaches its limit stops without a score, and its real cost can be a little higher than the limit. After the audit, the command prints the cost, the models that were used, the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
-
-First scores, from 2026-12-26 to 2026-12-28 with Claude Opus 5.6. Each row is one run, so another run can differ:
-
-| Sample | Audit | Found | False | Cost |
-| :--- | :--- | ---: | ---: | ---: |
-| `go-orders` | full | 8 of 8 | 0 | $4.24 |
-| `node-bookings` | full | 8 of 8 | 0 | $4.54 |
-| `node-bookings` | full, `thorough` | 8 of 8 | 0 | $8.92 |
-| `python-invoices` | full | 8 of 8 | 0 | $4.63 |
-| `react-native-wallet` | full | 8 of 8 | 0 | $5.82 |
-| `deploy-tickets` | full | 8 of 8 | 0 | $4.46 |
-| `health-diary` | full | 8 of 8 | 0 | $4.24 |
-| `event-tickets` | full | 8 of 8 | 0 | $6.43 |
-| `support-assistant` | full | 8 of 8 | 0 | $4.94 |
-| `meeting-notes` | full | 8 of 8 | 0 | $5.25 |
-| `parcel-desk` | `ai-setup` | 9 of 9 | 0 | $3.50 |
-| `library-fronts` | full | 9 of 9 | 0 | $5.75 |
-| `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
-| `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
-| `react-native-wallet` | `flow "send money"` | 3 of 3 | 0 | $3.43 |
-
-The samples are small, and their defects are clear. A full score here does not mean that an audit finds each defect of a large project.
-
-Two audits of the same sample can have different scores. These options show how much:
-
-| Option | What it does |
-| :--- | :--- |
-| `--runs 3` | Runs the audit 3 times, one after the other. The default is 1 |
-| `--thorough` | Runs each audit in the mode `thorough`: 3 independent reviews of the code |
-| `--part flow` | Runs a small audit, and scores only the defects in its part. The parts are in the file with the answers. For a part with `before`, the sample gets 2 commits, and the second one brings the defects |
 
 ```bash
-npm run evaluate -- run go-orders 10 --runs 3 --thorough
+claude plugin update codebase-checkup@codebase-checkup
 ```
 
-The limit is **for each audit**: here the largest total is about $30, and the command prints it before it starts. With 2 or more runs, a summary shows the lowest and the highest score, how many runs found each defect, the false findings, and the total cost. If one run fails, the others still count, and the command ends with an error.
+Then start a new session.
 
-To score a report that exists, use `npm run evaluate -- score go-orders <audit folder>`.
+### Uninstall
 
-A new sample needs a folder in `evals/samples/` and a file with the same name in `evals/answers/`. The README of the sample must say the rules that its defects break, and must not name a defect.
+```bash
+claude plugin uninstall codebase-checkup@codebase-checkup
+```
 
-| Path | Content |
-| :--- | :--- |
-| `evals/` | Sample projects, their answers, and the score |
-| `skills/run/SKILL.md` | The steps of the audit |
-| `skills/run/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit |
-| `skills/run/checklists/` | Questions for each area and stack |
-| `skills/run/scripts/` | The safe copy, the changes since an audit, the support dates, the check of the report, the files to share |
-| `agents/` | The reviewer and the skeptic |
+```bash
+claude plugin marketplace remove codebase-checkup
+```
 
-## Time and cost
+The working files of old audits stay in `~/.cache/codebase-checkup/`. Delete them by hand.
 
-Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The mode is `standard` if the table names no other:
+## Questions and contributions
 
-| Run | Time | Cost |
-| :--- | ---: | ---: |
-| Sample service with 30 lines, first audit | 11 minutes | $2.28 |
-| The same service, re-audit | 14 minutes | $3.89 |
-| Sample `node-bookings` with about 300 lines: 2 reviewers, 2 skeptics | 15 minutes | $4.54 |
-| The same sample, `thorough`: 6 reviewers, 2 skeptics | 16 minutes | $8.92 |
-| Sample `go-orders` with about 400 lines | 13 minutes | $4.24 |
-| The same sample, `flow "create an order"`: 1 reviewer, 1 skeptic | 11 minutes | $2.65 |
-| The same sample, `changes` with 2 changed files | 7 minutes | $2.27 |
-| Sample `deploy-tickets`: a container file, manifests, and 5 pipelines | 15 minutes | $4.46 |
-| Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
-| Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
+Report a problem or an idea in the [issues](https://github.com/ahrsmnk/codebase-checkup/issues). Issues are public: do not paste a report about your own project there.
+
+To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 sample projects.
+
+## License and author
+
+[MIT](LICENSE). Made by [Tony](https://github.com/ahrsmnk).

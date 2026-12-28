@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { baseScore, rating } from '../skills/run/scripts/cvss.mjs'
-import { areaTable, check, effortTable, fill, overallText, parseArguments, readFindings, sentences } from '../skills/run/scripts/check-report.mjs'
+import { baseScore, rating } from '../skills/codebase-checkup/scripts/cvss.mjs'
+import { areaTable, check, effortTable, fill, overallText, parseArguments, readFindings, sentences } from '../skills/codebase-checkup/scripts/check-report.mjs'
 
 const SCORES = '- **CVSS**: 7.5 High (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N)\n- **CWE**: CWE-862 Missing Authorization\n'
 const AREAS = '## Areas\n\n| Area | Checked | Note |\n| --- | --- | --- |\n| Security | Yes | |\n'
@@ -156,7 +156,7 @@ test('the effort has the needed tasks of severe findings, and no finished task',
 })
 
 test('the sizes in report.md are the sizes that the script accepts', () => {
-  const report = readFileSync(join(import.meta.dirname, '../skills/run/reference/report.md'), 'utf8')
+  const report = readFileSync(join(import.meta.dirname, '../skills/codebase-checkup/reference/report.md'), 'utf8')
   const sizes = [...report.matchAll(/^ {2}\| (S|M|L|XL) \| ([^|]+) \| ([^|]+) \|$/gm)]
   assert.equal(sizes.length, 4)
   for (const [, size, person, agent] of sizes) {

@@ -3,9 +3,9 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { buildReports, privatePaths } from '../skills/run/scripts/build-report.mjs'
-import { check } from '../skills/run/scripts/check-report.mjs'
-import { toHtml } from '../skills/run/scripts/markdown-to-html.mjs'
+import { buildReports, privatePaths } from '../skills/codebase-checkup/scripts/build-report.mjs'
+import { check } from '../skills/codebase-checkup/scripts/check-report.mjs'
+import { toHtml } from '../skills/codebase-checkup/scripts/markdown-to-html.mjs'
 
 const finding = (id, severity, status = 'Open') =>
   `## ${id}\n\n**Title of ${id}** — ${severity}\n\n- **Status**: ${status}\n- **Proof**: Code\n- **Evidence**: \`src/a.ts:1\`\n- **Effect**: e\n- **Fix**: f\n- **Task**: T-100\n`

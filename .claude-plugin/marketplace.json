@@ -1,10 +1,10 @@
 {
-  "name": "project-audit",
-  "owner": { "name": "Anton" },
-  "description": "The project-audit plugin",
+  "name": "codebase-checkup",
+  "owner": { "name": "Tony" },
+  "description": "The codebase-checkup plugin",
   "plugins": [
     {
-      "name": "project-audit",
+      "name": "codebase-checkup",
       "source": "./",
       "description": "Audit of a frontend, a mobile app, a backend, infrastructure, or all of them together"
     }

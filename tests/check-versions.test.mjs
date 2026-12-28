@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { check } from '../skills/run/scripts/check-versions.mjs'
+import { check } from '../skills/codebase-checkup/scripts/check-versions.mjs'
 
 const today = new Date('2030-01-01')
 const releases = [

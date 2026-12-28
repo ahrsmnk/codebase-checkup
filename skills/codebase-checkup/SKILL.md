@@ -1,12 +1,12 @@
 ---
-name: run
+name: codebase-checkup
 description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), or a smaller audit of one flow or of the changes since the last audit, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
 argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
 
-# Project audit
+# Codebase checkup
 
 Arguments: `$ARGUMENTS`
 
@@ -55,7 +55,7 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
 3. Look for `PLAN.md` in `audit/` and `docs/project-audit/`. If there is one, say that the run will be a re-audit, and give the date of the last one. Do not read the findings.
 4. Look for a connection to a part that is not here, for example a client of an API whose code is in another repository. Say that its path makes the audit better. Do not guess the path.
-5. Suggest 1 to 4 audits, the most useful first. For each: the exact command, what it covers, one line why, and about how many reviewers it starts (step 4), in `standard` and in `thorough`. Recommend one:
+5. Suggest 1 to 4 audits, the most useful first. For each: the exact command, in the short form `/codebase-checkup backend`, what it covers, one line why, and about how many reviewers it starts (step 4), in `standard` and in `thorough`. Recommend one:
    - one part: its scope;
    - parts that work together: `all`, because the most expensive defects are often between them. Also offer the part with the highest risk alone, as the smaller choice;
    - parts that have nothing to do with each other: one audit for each, one after the other;
@@ -84,7 +84,7 @@ If there is nothing to audit (no code, or no commit), say so and stop.
    node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" create . <related path>...
    ```
 
-   It prints JSON: the work folder (in `~/.cache/project-audit/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
+   It prints JSON: the work folder (in `~/.cache/codebase-checkup/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
 3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, or `ai-setup` with one), use `docs/project-audit/` instead.
 4. If the output folder itself has a `PLAN.md`, this run is a **re-audit**. Do not read the previous findings now, also not those of small audits (`flow-*`, `changes-*`). Step 6 uses them.
 
@@ -109,7 +109,7 @@ Read `reference/measure.md` and do it. Save the output of each command in `<work
 
 ## 4. Review
 
-Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below before you start a reviewer. Start the reviewers in parallel with the agent type `project-audit:reviewer`:
+Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below before you start a reviewer. Start the reviewers in parallel with the agent type `codebase-checkup:reviewer`:
 
 - One reviewer for each group of 1 or 2 costly flows, at most 3 reviewers. Areas: `correctness`, and `contracts` when a related repository is in the copy.
 - One for `security`.
@@ -152,7 +152,7 @@ Wait for all reviewers. Read the "Checklist answers" and "Goal answers" of each 
    - Count how many sets found each cause, but write the counts to no file yet. A skeptic can open each file in the work folder. Write `<work folder>/found-by.md` only after all skeptics are finished. Your own `dependencies` findings have no number.
    - Keep a candidate that only one set found, with its severity. If another set answered "correct" there, it is still a candidate. The skeptics decide.
    - Do not tell a skeptic that there were sets, their folders, or the counts. It would change the verdict.
-2. Give the critical, high, and medium candidates to skeptics (`project-audit:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics, or 8 in `thorough`. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
+2. Give the critical, high, and medium candidates to skeptics (`codebase-checkup:skeptic`), about 10 to 12 for each skeptic, at most 4 skeptics, or 8 in `thorough`. Give a skeptic the file with the candidates, the list of their titles, the paths of the copies, `reference/method.md`, and the confirmed decisions of the owner. The decisions are in the `DECISIONS.md` of a previous audit or in the documents of the project. Copy only the decisions, not the findings. Give no opinion.
 3. Open the cited lines of each low candidate yourself. Drop it if the lines do not show it.
 4. Use the verdicts. A decided candidate goes to a list "Already decided", with the ID of the decision, and is not a finding. A refuted candidate goes to the list "Refuted" in the report, with one line of reason. A candidate that nobody could prove or refute gets the proof `Verify`, and never the severity critical or high.
 
@@ -179,6 +179,6 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
 
 ## 8. Tell the user
 
-In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/project-audit:run report pdf` makes a PDF; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
+In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the path of `REPORT.md`, the file to share. Say that `/codebase-checkup report pdf` makes a PDF; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.

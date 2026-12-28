@@ -37,7 +37,7 @@ const TEXT_FIELDS = { Effect: 'What happens', Evidence: 'Where and why', Fix: 'H
 const CODE_AT_START = /^[A-Z]{1,5}-\d+(?=:|$)/
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
 const DETAILS_LINK = /\s*\[Details\]\(DETAILS\.md\)/g
-const PATHS_OF_THIS_COMPUTER = [homedir(), tmpdir(), '/private/tmp/', '/var/folders/', '.cache/project-audit']
+const PATHS_OF_THIS_COMPUTER = [homedir(), tmpdir(), '/private/tmp/', '/var/folders/', '.cache/codebase-checkup', '.cache/project-audit']
 const CHROME_PLACES = [
   process.env.CHROME_PATH,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

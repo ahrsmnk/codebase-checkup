@@ -1,9 +1,10 @@
 {
-  "name": "project-audit",
+  "name": "codebase-checkup",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "PROJECT_AUDIT_WORK_FOLDERS=${TMPDIR:-/tmp}/project-audit-tests node --test 'tests/*.test.mjs'",
+    "test": "CODEBASE_CHECKUP_WORK_FOLDERS=${TMPDIR:-/tmp}/codebase-checkup-tests node --test 'tests/*.test.mjs'",
     "evaluate": "node evals/evaluate.mjs",
     "validate": "claude plugin validate . --strict"
   }
