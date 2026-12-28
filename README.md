@@ -251,7 +251,7 @@ npm run evaluate -- run go-orders
 
 This starts a **real audit that costs money**. A number after the sample, for example `10`, is an optional limit in dollars for each audit. An audit that reaches its limit stops without a score, and its real cost can be a little higher than the limit. After the audit, the command prints the cost, the models that were used, the defects that were found and missed, the false findings, and all other findings. Read the other findings by hand: they can be real. The score compares places and words, so also check a surprising result by hand.
 
-First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is one run, so another run can differ:
+First scores, from 2026-12-26 to 2026-12-28 with Claude Opus 5.6. Each row is one run, so another run can differ:
 
 | Sample | Audit | Found | False | Cost |
 | :--- | :--- | ---: | ---: | ---: |
@@ -264,6 +264,7 @@ First scores, from 2026-12-26 and 2026-12-27 with Claude Opus 5.6. Each row is o
 | `health-diary` | full | 8 of 8 | 0 | $4.24 |
 | `event-tickets` | full | 8 of 8 | 0 | $6.43 |
 | `support-assistant` | full | 8 of 8 | 0 | $4.94 |
+| `meeting-notes` | full | 8 of 8 | 0 | $5.25 |
 | `library-fronts` | full | 9 of 9 | 0 | $5.75 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
