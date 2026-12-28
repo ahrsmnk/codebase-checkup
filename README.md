@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo-light.svg" alt="A stethoscope with code brackets" width="130">
+  <img src="assets/logo-light.svg" alt="A clipboard with a pulse line" width="130">
 </picture>
 
 # codebase-checkup
