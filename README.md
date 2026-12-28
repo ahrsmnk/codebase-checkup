@@ -277,6 +277,7 @@ First scores, from 2026-12-26 to 2026-12-28 with Claude Opus 5.6. Each row is on
 | `event-tickets` | full | 8 of 8 | 0 | $6.43 |
 | `support-assistant` | full | 8 of 8 | 0 | $4.94 |
 | `meeting-notes` | full | 8 of 8 | 0 | $5.25 |
+| `parcel-desk` | `ai-setup` | 9 of 9 | 0 | $3.50 |
 | `library-fronts` | full | 9 of 9 | 0 | $5.75 |
 | `go-orders` | `flow "create an order"` | 3 of 3 | 0 | $2.65 |
 | `go-orders` | `changes` | 3 of 3 | 0 | $2.27 |
