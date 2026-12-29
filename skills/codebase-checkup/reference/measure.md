@@ -30,6 +30,7 @@ Run what fits the stack. Run it in the copy, never in the original project. A nu
     - for `privacy`: each field with personal data in schemas, forms, and requests, and each script, SDK, and outside address that the product sends data to, with the moment when it starts;
     - for `ai`: each call of a model, with the sources of text in its prompt, its tools, the place where the answer goes, and what starts it. Search for the packages and the addresses of the providers. Also the examples that test a prompt, and the numbers of use in the project;
     - each entry point that needs no identity;
+    - for `security`: the risky patterns, in each language of the product code. These are the places that hash or compare a password, make a random value, escape or remove characters by hand, check a host, an origin, or a URL, use a regular expression on text from outside, write HTML without the escaping of the framework, or turn off a protection. The names are in the stack files. Leave out tests and generated code. Uses with the same harmless purpose, such as a random color, can be one row with all their places. For a pattern with no place, write the search and "none";
     - for pipelines: each workflow with its events, who can start it, its token rights, its secrets, and its runner;
     - for a mobile app: each permission, each deep link and exported component, each place that stores data on the device, and each SDK of another company.
 

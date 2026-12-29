@@ -16,6 +16,6 @@ Covers `net/http`, chi, Gin, Echo, Fiber, gRPC, `database/sql`, pgx, sqlc, and G
 - **Database**: text that is put together to SQL (also in GORM `Where`, `Order`, `Raw`), a transaction without `defer Rollback`, a query outside the transaction inside it, pool limits, GORM `Updates` with a struct that ignores zero values, errors of GORM that nobody reads, `AutoMigrate` in production.
 - **Numbers and time**: `float64` for money, integer conversion that cuts, `time.Now()` without a zone rule, `time.Time` that is compared with `==`.
 - **Nil and slices**: a write to a `nil` map, a type assertion without `ok`, `append` that changes a shared array.
-- **Security**: `math/rand` for tokens, `text/template` for HTML, `InsecureSkipVerify`, `exec.Command` with a shell, paths from outside, URLs from outside.
+- **Security**: `math/rand` for tokens, `text/template` for HTML, `InsecureSkipVerify`, `exec.Command` with a shell, paths from outside, URLs from outside. The standard `regexp` does not go back, so a text cannot make it slow in that way: check only other engines.
 - **Structure**: global state and `init`, interfaces with one use, circles that are solved with a common package.
 - **Commands**: `go build ./...`, `go vet ./...`, `go test -race -cover ./...`, `go mod verify`, `go mod tidy -diff`, `go list -m -u all`. `staticcheck`, `golangci-lint`, and `govulncheck ./...` if they are installed. `govulncheck` shows if the code reaches the defect. Set `GOFLAGS=-mod=readonly`. Do not run `go generate`.

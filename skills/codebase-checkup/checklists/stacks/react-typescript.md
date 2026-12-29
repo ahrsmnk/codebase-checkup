@@ -13,7 +13,7 @@ detect: package.json with "react"
 - **Lists**: an index as key where rows can move and hold state.
 - **Errors**: error boundaries around routes, rejected promises without a catch, one message for each cause.
 - **Routes**: guards, deep links after sign-in, a redirect target from the URL, chunks that fail to load after a release.
-- **Security**: `dangerouslySetInnerHTML`, links with a scheme from data, tokens in storage, values in the bundle that must be secret (each build variable is public).
+- **Security**: `dangerouslySetInnerHTML`, `innerHTML` and `insertAdjacentHTML` through a ref or outside of React, `Math.random` for a value that nobody may guess, links with a scheme from data, tokens in storage, values in the bundle that must be secret (each build variable is public).
 - **Build**: source maps in production, bundle size for each page, polyfills for browsers that are not supported.
 - **Tests**: mocks that are nicer than the API, tests of the markup instead of behavior, no test with a refused role or a slow answer.
 - **Commands**: the scripts in `package.json`, `npm audit --omit=dev`, `npm outdated`, or the same for the package manager of the lock file. Install with `--ignore-scripts`.

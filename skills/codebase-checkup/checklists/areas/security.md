@@ -25,6 +25,16 @@ Name the attacker, the input, and what the attacker gets. Without these 3, it is
 - Are uploads limited in type, size, and place? Who can read them, and with which link?
 - Are webhooks checked for the sender, for age, and for a repeat?
 
+## Risky patterns
+Ask these in each language. The stack file names the functions, and the list of risky patterns has the places. For a language with no stack file, find the names in its official documentation.
+- **Passwords**: is each password stored with a slow hash that is made for passwords (Argon2, scrypt, bcrypt, PBKDF2), with a cost that its current guidance accepts? A fast hash such as MD5 or SHA-256 is a defect also with a salt. A fast hash of a long random token is correct.
+- **Random values**: does a token, a code, a password, or an ID that nobody may guess come from the secure generator of the platform?
+- **Escaping**: does own code that escapes or removes characters handle each occurrence, the escape character itself, and the result after one pass? Is there a function of the platform or the library for it?
+- **Addresses**: does a check of a host, an origin, or a URL compare the full parsed host? Look for a dot without an escape, a pattern without a start and an end, and `contains`, `startsWith`, or `endsWith` on the text.
+- **Regular expressions**: can a long text from outside make one slow? Look for repeats that can match the same characters, and for the limit of the length. Does the engine of this language go back at all?
+- **Text that becomes HTML**: does text from the API, the address, a form field, or **the page itself** (`textContent`, an attribute) go into HTML without escaping?
+- **Protection that is turned off**: security headers, the content policy, the frame protection, the CSRF check, the escaping of templates, the check of certificates. Is there a reason, and does something else protect it?
+
 ## Secrets and data
 - Are there secrets in the repository, its history, images, build output, logs, or client code?
 - Which secrets, tokens, and passwords go to logs, error reports, URLs, or other companies? The area `privacy` asks the same for personal data.
