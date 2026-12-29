@@ -14,5 +14,6 @@ detect: *.csproj, *.sln, *.slnx, global.json
 - **Jobs and messages**: overlap of a repeating job, handlers that are not safe to repeat, no dead letter queue, a message sent before the transaction ends.
 - **Errors**: exceptions that go to the client, `catch` that hides, status 200 for a failure.
 - **Configuration**: options that are not validated at the start, secrets in `appsettings*.json`, development settings in production, open CORS, Swagger that is public.
+- **Security**: `Random` for tokens (`RandomNumberGenerator` is correct), `MD5` or `SHA256` for passwords, `Regex` on text from outside without a timeout or `NonBacktracking`, `Html.Raw` and `MarkupString` with data, `ServerCertificateCustomValidationCallback` that returns true.
 - **Projects**: direction of references, warnings that are turned off, nullable suppressed with `!`.
 - **Commands**: `dotnet build`, `dotnet test` for projects that need no live service, `dotnet list package --outdated`, `--vulnerable --include-transitive`, `--deprecated`. Use the `global.json` of the project. If its SDK is not installed, say so.

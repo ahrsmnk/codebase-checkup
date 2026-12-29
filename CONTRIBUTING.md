@@ -40,6 +40,8 @@ You do not have to register a stack. A project with an unknown stack gets the ar
 
 - **New area**: add one file, `skills/codebase-checkup/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/codebase-checkup/SKILL.md`, so that a reviewer gets it.
 
+A question that makes sense in most languages belongs in an **area** file, so that each project gets it. A **stack** file has only what is special for that technology: the names of the functions to search for, traps that other languages do not have, and shared risks that cannot happen there.
+
 Write questions that can be answered from the code. Write no version numbers: they become old.
 
 ## Measure the checklists

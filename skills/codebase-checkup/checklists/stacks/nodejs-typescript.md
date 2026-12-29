@@ -17,6 +17,7 @@ First the common part, then only the frameworks that the project uses. For Next.
 - **Database** (Prisma, TypeORM, Drizzle, Sequelize, Knex, Mongoose): a query for each row, calls inside a transaction that use the client outside it, raw queries with text from outside, `synchronize: true` or `db push` in production, a new client for each request, operators in a MongoDB filter from the body.
 - **Numbers and time**: `number` for money, `Decimal` or `bigint` that becomes a `number` or fails in JSON, `new Date(text)` and the zone of the server.
 - **Sign-in**: JWT that is decoded and not verified, algorithm, audience, and end not checked, cookies without `HttpOnly`, `Secure`, or `SameSite`, CORS that returns each origin with credentials.
+- **Security**: `createHash` for a password, `Math.random` for a token, a code, or a file name that nobody may guess, `replace` with a text or without the flag `g` (it changes only the first match), `new RegExp` with text from outside, `helmet` with `contentSecurityPolicy: false` or `frameguard: false`, `rejectUnauthorized: false`, `exec` with text from outside.
 - **Jobs** (BullMQ, cron, consumers): the same job in each instance, handlers that are not safe to repeat, failed jobs that nobody sees.
 - **Stop**: `SIGTERM` is handled, connections close, `npm start` as the first process of a container hides the signal.
 - **TypeScript**: `strict`, `noUncheckedIndexedAccess`, a build that ignores type errors, a runner that only removes types so that nobody checks them.

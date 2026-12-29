@@ -14,6 +14,7 @@ If the team wrote native code in `ios/` or `android/`, use those files for that 
 - **Numbers and time**: `double` for money, integers above 2^53 on the web, `DateTime.parse` without a zone, a mix of local time and UTC, `DateFormat` without a locale.
 - **Storage**: tokens in `shared_preferences`, a local database (`sqflite`, Drift, Hive, Isar) without encryption where it matters, without migrations, or without maintenance.
 - **Native side**: platform channels without error handling, plugins that support only one platform or have no release for a long time.
+- **Random values**: `Random()` for a token or a key. `Random.secure()` is correct.
 - **Network**: `badCertificateCallback` that returns true, `dio` interceptors that write tokens to the log or refresh a token in parallel, no timeouts.
 - **Configuration**: values from `--dart-define` and `.env` assets are in the app and public.
 - **Lists and images**: `ListView(children:)` with long data, images that are decoded larger than they are shown.
