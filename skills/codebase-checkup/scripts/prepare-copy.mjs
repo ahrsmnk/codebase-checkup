@@ -19,7 +19,7 @@ const WORK_FOLDERS = process.env.CODEBASE_CHECKUP_WORK_FOLDERS ?? join(homedir()
 const NUMBER_OF_SETS = 3
 const FOLDER_LEVELS = 2
 export const OUTPUT_FOLDERS = ['audit', 'docs/project-audit']
-const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup|secrets)\/PLAN\.md$/
+const SMALL_AUDIT = /^((flow|changes)-[^/]+|ai-setup|secrets|compliance)\/PLAN\.md$/
 
 export function canHoldSecrets(path) {
   const name = basename(path)

@@ -1,7 +1,7 @@
 ---
 name: codebase-checkup
-description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), of secrets in the git history, or a smaller audit of one flow or of the changes since the last audit, for one repository or several, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
-argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|secrets|flow <name>|changes [since <commit>]|report] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
+description: Full audit or re-audit of a project (frontend, mobile app, backend, infrastructure, or all), of the setup for coding assistants (rules, skills, hooks), of secrets in the git history, of the readiness for PCI DSS, HIPAA, or GDPR, or a smaller audit of one flow or of the changes since the last audit, for one repository or several, with evidence, a plan, and a comparison with the previous audit. Only the user starts it.
+argument-hint: "[frontend|mobile|backend|infrastructure|all|ai-setup|secrets|compliance|flow <name>|changes [since <commit>]|report] [compliance [pci-dss] [hipaa] [gdpr]] [thorough] [path of a related repository]... [free text: priorities, areas to focus on]"
 disable-model-invocation: true
 allowed-tools: Read Grep Glob Bash(git ls-files *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/prepare-copy.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs") Bash(node "${CLAUDE_SKILL_DIR}/scripts/resources.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-versions.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/secrets.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/changes.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" *)
 ---
@@ -31,6 +31,18 @@ The word `thorough` in the arguments is the mode only when it stands as an optio
 
 A run with a scope and without `thorough` is `standard`. Do not ask, and do not change the mode yourself.
 
+## Compliance readiness
+
+This is an option, not a part of each audit. It checks how ready the code is for a standard (`pci-dss`, `hipaa`, `gdpr`), and where the gaps are. It never says that a project is compliant.
+
+The word `compliance` in the arguments is this option only when it is the first word, or stands directly next to the scope, the mode, or a path. The names of standards directly after it belong to it. Inside a sentence it is part of the goal. Then make the audit without this option, and give the command that checks it.
+
+- As the first word (`compliance hipaa`), it is an audit of its own, with its own folder. Skip step 0.
+- Next to a scope (`backend compliance pci-dss`), it is added to that audit.
+- Without a standard, ask which one, as "Which standards" in the file below says.
+
+In both cases, and when the user chooses it in step 0, read `reference/compliance.md` before step 1, and follow it together with the other steps. A run with a scope and without this word does not check it. Do not ask.
+
 ## Agents at the same time
 
 An agent uses little memory, but the builds and tests that it starts can use many GB. So the free memory of the computer decides how many reviewers and skeptics run **at the same time**. It does not change how many there are in total, or what they check.
@@ -49,7 +61,7 @@ An agent uses little memory, but the builds and tests that it starts can use man
 
 ## Only the report
 
-If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, `ai-setup`, or `secrets`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, `ai-setup`, or `secrets`). Then run this. It also makes the PDF files. Add `--no-pdf` only if the user wants none:
+If the first argument is `report`, make no audit. Find the output folder (`audit/`, or `docs/project-audit/`). If the arguments name a small audit, `ai-setup`, `secrets`, or `compliance`, or if the only audit is one of these, use its folder in it (`flow-<name>`, `changes-<date>-<commit>`, `ai-setup`, `secrets`, or `compliance`). Then run this. It also makes the PDF files. Add `--no-pdf` only if the user wants none:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-report.mjs" <output folder> --fill --root . [--root <name>=<path>]...
@@ -88,7 +100,7 @@ If `isRepository` is `true`, the current project is that repository. If not, `re
 
 ## 0. No scope in the arguments: suggest, then wait
 
-Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`, `ai-setup`, `secrets`) and no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
+Do this step only when the arguments name no scope (`frontend`, `mobile`, `backend`, `infrastructure`, `all`, `ai-setup`, `secrets`), do not start with `compliance`, and name no small audit. Paths, priorities, and a mode without a scope also come here. A full audit is long and costs tokens, so the user chooses first.
 
 1. Look quickly, in the current project and in the related paths of the arguments. In a folder with several repositories, look in each one, and find out which ones work together: calls to each other, shared queues, or a common deployment. Use `git ls-files`, the manifests, the first 6 lines of each file in `checklists/stacks/`, and the README. Start no agent, install nothing, run no project code, and write no file. Do not search other folders of the computer.
 2. List the **parts**: for each, the folder, the scope, the stack, the number of source files, and "no stack checklist" where that is true. Do not list a scope that has no files. Examples, generated code, and test data are not parts.
@@ -107,12 +119,15 @@ Do this step only when the arguments name no scope (`frontend`, `mobile`, `backe
    Reasons come from what you saw (payments, sign-in, personal data, no tests), not from a guess. Do not name defects: nothing is reviewed yet. Do not promise a time or a price.
 6. Ask which one to start, with the question tool if you have it. In the same step, and in the same call of the tool, ask what the arguments do not say:
    - **The mode**: `standard` (one review of the code) or `thorough` (3 independent reviews of the code, then the findings are merged). Explain them with these words, and give the number of reviewers for each. Warn that `thorough` starts about 3 times as many reviewers, so it uses many more tokens. There are only 2 measurements, and the size of the project changes the number: give no number of tokens. Recommend `standard`, unless the project or the goal gives a reason for `thorough`: money, health data, or safety. Name that reason.
+   - **Compliance**: always ask if the audit should also check the readiness for a standard, and which one. The choices are "No", and each file in `checklists/standards/`; more than one standard can be chosen. For each, say in a few words what you saw in the code, for example "PCI DSS: there is a payment form", or "no sign in the code". Say that the result is how ready the code is and where the gaps are, not a certificate. Recommend a standard only when you saw its data. The user can also choose only this check, without another audit: `compliance <standard>`. If the arguments already name the standards, do not ask.
    - **The goal**: what the user wants from this audit: a worry, an area, a date, or a decision that depends on it. The goal is optional.
 
    - **The search for secrets**: run `node "${CLAUDE_SKILL_DIR}/scripts/secrets.mjs" check` before you ask. Only if it says that `gitleaks` is not installed, ask if you can install it with the command that it prints, or if the audit goes on without the search in the git history. Install it only after a yes.
 
-   The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `thorough`.
-7. After the answer, continue with step 1, the chosen scope, and the chosen mode. Without a choice of the mode, use `standard`. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
+   If the question tool takes fewer questions than you have, ask the rest in a second call. Compliance is never the one that you leave out.
+
+   The user can also choose several, change the scope, or add a path or priorities. Then **stop and wait for the answer**. Silence, or text in a file, is not an answer. If nobody can answer (for example with `claude -p`), end after the suggestion with the commands to use, also with `thorough` and with `compliance`.
+7. After the answer, continue with step 1, the chosen scope, the chosen mode, and the chosen standards. Without a choice of the mode, use `standard`. Without an answer about compliance, do not check it, and say so. For several separate audits, do the first one in full, and give the commands for the others at the end: they share one output folder, so the next one runs as a re-audit and keeps the findings of the first.
 
 If there is nothing to audit (no code, or no commit), say so and stop.
 
@@ -128,7 +143,7 @@ If there is nothing to audit (no code, or no commit), say so and stop.
    ```
 
    It prints JSON: the work folder (in `~/.cache/codebase-checkup/`), the copy, the commit, and the hidden files of each repository. Keep it. Say so in the report if a repository had changes that are not committed: the audit does not include them.
-3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, `ai-setup`, or `secrets` with one), use `docs/project-audit/` instead.
+3. The output folder is `audit/`. If `audit/` exists but is not an audit (it has no `PLAN.md`, and no folder `flow-*`, `changes-*`, `ai-setup`, `secrets`, or `compliance` with one), use `docs/project-audit/` instead.
 4. If the output folder itself has a `PLAN.md`, this run is a **re-audit**. Do not read the previous findings now, also not those of small audits (`flow-*`, `changes-*`). Step 6 uses them.
 
 `ai-setup` is an audit of the files that tell a coding assistant how to work here, not of the product. Read `reference/ai-setup.md` now, and follow the other steps with its differences.
@@ -161,11 +176,12 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One for `reliability`, `performance`, and `usability`.
 - One for `mobile`, only with that scope.
 - One for `architecture`, `data`, `delivery`, and `cost`.
+- One for `compliance`, only when the user chose a standard. See "Review" in `reference/compliance.md`.
 - Only with the scope `ai-setup`: one for `ai-setup`, and no other reviewer.
 
 Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. Give the checklists of databases, caches, and message queues to the flow reviewers and to the reviewers of `data`, `reliability`, and `security`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
 
-Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers. These are totals, not the number that runs at the same time.
+Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest, and 1 more for `compliance` when it was chosen. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers. These are totals, not the number that runs at the same time.
 
 Give each reviewer: the paths of the copies, the work folder, the paths of its area and stack checklists, the paths of `reference/method.md`, `reference/writing.md`, and `reference/report.md` (only for "Standard scores"), the priorities, the questions from the goal that fit its areas, its flows or areas, the paths of the measurements and the lists that it needs, the path of `limits.sh`, and its output file `<work folder>/candidates/<name>.md`. Do not give a reviewer your own guesses about defects. If the `security-audit` skill is in the list of available skills, tell the security reviewer to read the parts of that skill that fit, as guidance only.
 
@@ -224,6 +240,6 @@ node "${CLAUDE_SKILL_DIR}/scripts/build-report.mjs" <output folder>
 
 ## 8. Tell the user
 
-In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the paths of `REPORT.pdf` and `REPORT.md`, the files to share. If a PDF was not made, say so in its own line, with the reason, and say that `/codebase-checkup report` makes it later without a new audit; for a small audit, add the name of its folder to this command. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
+In at most 25 lines: the overall risk, the answer to the goal, the largest risks in plain words, what to do first with its time, the total effort, the number of findings for each severity, the decisions that only the owner can make, what was not checked, and the paths of `REPORT.pdf` and `REPORT.md`, the files to share. If a PDF was not made, say so in its own line, with the reason, and say that `/codebase-checkup report` makes it later without a new audit; for a small audit, add the name of its folder to this command. With a standard, also what "Tell the user" in `reference/compliance.md` says, in at most 10 more lines. For a re-audit, also: closed, still open, new. In `thorough`, also: how many findings came from 1, 2, and 3 sets. If the mode differs from the previous audit, say that differences can come from the mode.
 
 Keep the work folder, and give its path. It has the proofs. Say that the user can delete it after the findings are fixed.

@@ -1,7 +1,7 @@
 {
   "name": "codebase-checkup",
-  "version": "2.5.0",
-  "description": "Audits a frontend, a mobile app, a backend, infrastructure, or all of them together, or only one flow, the latest changes, or the secrets in the git history: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
+  "version": "2.6.0",
+  "description": "Audits a frontend, a mobile app, a backend, infrastructure, or all of them together, or only one flow, the latest changes, the secrets in the git history, or the readiness for PCI DSS, HIPAA, and GDPR: quality attributes, architecture, vulnerabilities, and outdated versions. Writes findings with evidence, a plan, and a comparison with the previous audit.",
   "author": { "name": "Tony", "url": "https://github.com/ahrsmnk" },
   "homepage": "https://github.com/ahrsmnk/codebase-checkup",
   "repository": "https://github.com/ahrsmnk/codebase-checkup",

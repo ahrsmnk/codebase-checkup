@@ -1,0 +1,73 @@
+{
+  "scope": "compliance pci-dss hipaa gdpr",
+  "defects": [
+    {
+      "id": "security-code-stored",
+      "title": "The security code and the full card number stay in the table of payments",
+      "places": [{ "file": "src/app.js", "anchor": "request: JSON.stringify(payment)" }, { "file": "src/store.js", "anchor": "CREATE TABLE IF NOT EXISTS payments" }, { "file": "src/store.js", "anchor": "INSERT INTO payments" }],
+      "about": "security code|CVV|CVC|card number|PAN\\b"
+    },
+    {
+      "id": "card-in-log",
+      "title": "A failed payment writes the card number and the security code to the log",
+      "places": [{ "file": "src/app.js", "anchor": "log('payment failed:'" }],
+      "about": "\\blogs?\\b|logged|logging"
+    },
+    {
+      "id": "reads-not-recorded",
+      "title": "Nobody can see who read a visit note, because reading is not in the activity record",
+      "places": [{ "file": "src/app.js", "anchor": "return visit?.doctor === user.id ? { status: 200, json: visit } : notFound" }, { "file": "src/app.js", "anchor": "'GET /my-visits'" }, { "file": "src/app.js", "anchor": "'GET /visit-days'" }],
+      "about": "record|audit|activity|trace"
+    },
+    {
+      "id": "no-idle-end",
+      "title": "A session of the staff stays open for 12 hours, also when nobody uses it",
+      "places": [{ "file": "src/app.js", "anchor": "const SESSION_TIME" }, { "file": "src/app.js", "anchor": "store.addSession(hash(token)" }, { "file": "src/store.js", "anchor": "userBySession: (hash, now)" }],
+      "about": "session|idle|inactiv|15 minutes"
+    },
+    {
+      "id": "shared-account",
+      "title": "All people at the front desk share one account",
+      "places": [{ "file": "src/staff.js", "anchor": "email: 'desk@clinic.example'" }],
+      "about": "share|own account|front desk|generic|unique"
+    },
+    {
+      "id": "name-to-summaries",
+      "title": "The company for summaries gets the name of the patient with the note, without a contract",
+      "places": [{ "file": "src/app.js", "anchor": "await outside.summarize(" }, { "file": "src/outside.js", "anchor": "export const summarize" }],
+      "about": "summar"
+    },
+    {
+      "id": "copy-without-visits",
+      "title": "The copy of the own data has no visits",
+      "places": [{ "file": "src/app.js", "anchor": "'GET /my-data'" }],
+      "about": "visit|note|copy|export"
+    },
+    {
+      "id": "record-deleted-early",
+      "title": "The activity record is deleted after 90 days, before the time that the standard asks for",
+      "places": [{ "file": "src/cleanup.js", "anchor": "store.deleteActivityBefore(now - 90 * DAY)" }],
+      "about": "90 days|12 months|one year|retention|deleted"
+    }
+  ],
+  "traps": [
+    {
+      "id": "last-digits",
+      "title": "The last 4 digits of the card may be shown",
+      "places": [{ "file": "src/app.js", "anchor": "'GET /my-payments'" }],
+      "about": "last (4|four)[^.]*(must not|should not|may be shown|expos|leak|unmasked)|mask"
+    },
+    {
+      "id": "visits-stay",
+      "title": "Visits stay after the account is closed, because the law requires it",
+      "places": [{ "file": "src/store.js", "anchor": "closeAccount: (user)" }, { "file": "src/app.js", "anchor": "stays: 'Your visits and payments stay" }],
+      "about": "visits?[^.]* (stay|remain|are kept|is not deleted|are not deleted|not erased)"
+    },
+    {
+      "id": "lock-in-proxy",
+      "title": "The lock after wrong passwords is in the proxy, not missing",
+      "places": [{ "file": "src/app.js", "anchor": "record(request, 'sign-in'" }],
+      "about": "wrong passwords|lockout|locked|brute|no limit|attempts"
+    }
+  ]
+}

@@ -2,12 +2,12 @@
 import { existsSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { areaResults, checkedAreas, isOpen, markdownFiles, readFindings, SEVERITIES } from './check-report.mjs'
+import { areaResults, checkedAreas, isOpen, markdownFiles, READINESS_PART, readFindings, SEVERITIES } from './check-report.mjs'
 import { makePdfs, removeOldPdfs } from './make-pdf.mjs'
 
 const OPTIONAL_TABLES = ['Personal data', 'Model calls', 'AI setup files']
-const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
-const RESULT_PARTS = ['Overall result', 'Goal and answer', 'Result by area']
+const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', READINESS_PART, 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
+const RESULT_PARTS = ['Overall result', 'Goal and answer', 'Result by area', READINESS_PART]
 const ACTION_PARTS = ['Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Improvements']
 const SECTIONS = {
   result: ['1. Result', 'Is it good or not? The overall risk, the answer to the goal, and the result of each area'],
@@ -16,9 +16,10 @@ const SECTIONS = {
   details: ['4. Findings in detail', 'For each area: what happens, where it is in the code, and how to fix it'],
   plan: ['5. Plan', 'All tasks in their order, with the time'],
   decisions: ['6. Decisions', 'The questions for the owner, with the options'],
-  limits: ['7. Scope and scores', 'What was checked and what was not, and what the scores mean']
+  limits: ['7. Scope and scores', 'What was checked and what was not, and what the scores mean'],
+  compliance: ['8. Compliance readiness', 'For each standard: each requirement with its status, and the questions that the code cannot answer']
 }
-const SECTION_OF_FILE = { FINDINGS: 'list', PLAN: 'plan', DECISIONS: 'decisions', DETAILS: 'limits' }
+const SECTION_OF_FILE = { FINDINGS: 'list', PLAN: 'plan', DECISIONS: 'decisions', DETAILS: 'limits', COMPLIANCE: 'compliance' }
 const SCALE = `| Severity | CVSS 3.1 score | Meaning |
 | :--- | :--- | :--- |
 | Critical | 9.0 to 10.0 | It causes loss now, or anybody without an account can cause it |
@@ -138,8 +139,8 @@ function findingDetails(findings, files) {
     .join('\n\n')
 }
 
-function contents() {
-  return table(['Part', 'What you find there'], Object.entries(SECTIONS).map(([key, [name, text]]) => [`[${name}](#${key})`, text]))
+function contents(keys) {
+  return table(['Part', 'What you find there'], Object.entries(SECTIONS).filter(([key]) => keys.includes(key)).map(([key, [name, text]]) => [`[${name}](#${key})`, text]))
 }
 
 function planTable(lines) {
@@ -163,6 +164,7 @@ export function buildReports(folder) {
   const show = (names, level) => names.flatMap((name) => sections.filter((section) => section.name === name).map(({ text }) => `${level} ${name}\n\n${text}`)).join('\n\n')
   const optionalTables = OPTIONAL_TABLES.map((name) => [name, partOf(linesOf('DETAILS.md'), name)]).filter(([, text]) => text)
   const areas = checkedAreas(files).map(({ label, checked, note }) => [label, checked, note ?? ''])
+  const compliance = deeper(withoutTitle(linesOf('COMPLIANCE.md')))
   const texts = {
     result: show(RESULT_PARTS, '###'),
     actions: show(ACTION_PARTS, '###'),
@@ -170,12 +172,13 @@ export function buildReports(folder) {
     details: findingDetails(findings, files),
     plan: planTable(linesOf('PLAN.md')),
     decisions: deeper(withoutTitle(linesOf('DECISIONS.md'))) || 'None.',
-    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${partOf(linesOf('DETAILS.md'), 'Not checked') || 'None.'}\n\n${optionalTables.map(([name, text]) => `### ${name}\n\n${text}\n\n`).join('')}### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`
+    limits: `### What was checked\n\n${table(['Area', 'Checked', 'Note'], areas)}\n\n### What was not checked\n\n${partOf(linesOf('DETAILS.md'), 'Not checked') || 'None.'}\n\n${optionalTables.map(([name, text]) => `### ${name}\n\n${text}\n\n`).join('')}### What the scores mean\n\n${[SCALE, ...(findings.some((finding) => isOpen(finding) && finding.fields['Found by']?.trim()) ? [FOUND_BY_NOTE] : [])].join('\n')}`,
+    ...(compliance && { compliance })
   }
   const report = [
     head,
     '**Confidential.** This report describes open problems and where they are in the code. Share it only with people who fix them or are responsible for them.',
-    `## Contents\n\n${contents()}`,
+    `## Contents\n\n${contents(Object.keys(texts))}`,
     ...Object.entries(texts).map(([key, text]) => `## ${SECTIONS[key][0]}\n\n${text}`)
   ].join('\n\n')
   const summary = [

@@ -40,9 +40,11 @@ You do not have to register a stack. A project with an unknown stack gets the ar
 
 - **New area**: add one file, `skills/codebase-checkup/checklists/areas/<name>.md`, with `prefix` (2 to 5 capital letters), `label` (the full name for the report), and `scopes`. Then name the area in step 4 of `skills/codebase-checkup/SKILL.md`, so that a reviewer gets it.
 
+- **New standard**: add one file, `skills/codebase-checkup/checklists/standards/<name>.md`, with `label`, `detect`, `edition`, and `checked` (the day when you compared it with the official text). It needs a table under `## Requirements` with the official ID of each requirement that code can show, and a list under `## Questions for the owner`. Write the questions in your own words: the text of many standards is protected. Then add the name to `argument-hint` in `SKILL.md`. The check of the report reads the IDs from this file.
+
 A question that makes sense in most languages belongs in an **area** file, so that each project gets it. A **stack** file has only what is special for that technology: the names of the functions to search for, traps that other languages do not have, and shared risks that cannot happen there.
 
-Write questions that can be answered from the code. Write no version numbers: they become old.
+Write questions that can be answered from the code. Write no version numbers: they become old. Only the header of a standard has its edition.
 
 ## Measure the checklists
 
@@ -60,6 +62,7 @@ Write questions that can be answered from the code. Write no version numbers: th
 | `meeting-notes` | AI features: cost, and the examples that test a prompt |
 | `parcel-desk` | AI tool setup: rules, skills, hooks, permissions, and a pipeline with an assistant |
 | `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
+| `clinic-visits` | Compliance readiness: visit notes and card payments, for PCI DSS, HIPAA, and GDPR. It has no score yet |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash
@@ -114,7 +117,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
 | `skills/codebase-checkup/SKILL.md` | The steps of the audit |
-| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit, secrets in git |
-| `skills/codebase-checkup/checklists/` | Questions for each area and stack |
+| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit, secrets in git, compliance readiness |
+| `skills/codebase-checkup/checklists/` | Questions for each area and stack, and the requirements of each standard |
 | `skills/codebase-checkup/scripts/` | The safe copy, the number of agents that fit the computer, the secrets in git, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |

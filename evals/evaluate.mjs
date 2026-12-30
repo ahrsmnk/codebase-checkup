@@ -13,6 +13,7 @@ const USAGE = `Usage: evaluate.mjs prepare <sample> [<part>]
        evaluate.mjs run <sample> [<largest cost in USD>] [--runs <number>] [--thorough] [--part <name>]
 The largest cost is for each audit, not for all runs together. The real cost can be a little higher.`
 const NEAR_LINES = 6
+const SCOPES_WITH_OWN_FOLDER = ['ai-setup', 'compliance']
 const FILES_THAT_ARE_NOT_COPIED = /(^|\/)(node_modules|\.venv|__pycache__|\.expo)(\/|$)/
 const CITED_LINES = new RegExp(`\`(${FILE}):(\\d+)(?:-(\\d+))?`, 'g')
 
@@ -190,13 +191,18 @@ function audit(sample, { budget, thorough }, part) {
   try {
     if (error) throw error
     if (status !== 0) throw new Error('the audit did not finish, so there is no score')
-    const result = scoreFolder(sample, part ? smallAuditIn(join(project, 'audit')) : join(project, 'audit', readAnswers(sample).scope === 'ai-setup' ? 'ai-setup' : ''), part)
+    const result = scoreFolder(sample, part ? smallAuditIn(join(project, 'audit')) : join(project, 'audit', ownFolderOf(readAnswers(sample).scope)), part)
     console.log(describe(sample, result))
     return { cost, score: result }
   } catch (problem) {
     console.error(`error: ${problem.message}`)
     return { cost }
   }
+}
+
+function ownFolderOf(scope) {
+  const [first] = scope.split(' ')
+  return SCOPES_WITH_OWN_FOLDER.includes(first) ? first : ''
 }
 
 function smallAuditIn(folder) {

@@ -9,6 +9,7 @@
 | `DECISIONS.md` | Decisions of the owner, `D-01` and up. Status: `Confirmed`, `Proposed`, or `Open` |
 | `PLAN.md` | The only plan: phases and tasks, `T-100` and up |
 | `DETAILS.md` | Priorities, measurements, all that was not checked, refuted candidates, method |
+| `COMPLIANCE.md` | Only when a standard was checked: each requirement with its status, and the questions for the owner. See `compliance.md` |
 | `REPORT.md`, `SUMMARY.md`, and a PDF of each | Made by `build-report.mjs` from the other files, to share. Never edit them |
 | `COMPARISON.md`, `history/` | Only after a re-audit |
 | `flow-<name>/`, `changes-<date>-<commit>/` | A small audit, with its own files of this list. See `small.md` |
@@ -53,7 +54,7 @@ Do not give a CVSS score to other areas, such as correctness or usability. The s
 
 ## `README.md`
 
-The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 650 words of your own; the parts that the script writes do not count. Use exactly these headings, in this order. If a part is empty, write "None." All parts except "Improvements" also go to `SUMMARY.md`, for people outside of the team. Do not name files or lines there, and say what can happen, not how to attack it.
+The first page. The owner reads only this page, so it must be enough to decide what to do next. At most 650 words of your own; the parts that the script writes do not count. Use exactly these headings, in this order. If a part is empty, write "None." When a standard was checked, there is one more part, `## Compliance readiness`, after "Result by area". All parts except "Improvements" also go to `SUMMARY.md`, for people outside of the team. Do not name files or lines there, and say what can happen, not how to attack it.
 
 ```markdown
 # Audit of <project>
@@ -90,7 +91,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 - **Goal and answer**: answer each question of the goal, also when the answer is good. Use one of these: a problem with its findings; "No problem found" with what was checked; "Not checked" with the reason. Never write "no problem" for a part that nobody checked. For a general audit, give the overall result in 1 or 2 sentences.
 - **Largest risks**: at most 5. Do not list a low finding here.
 - **What to do first**: at most 5 actions, in the order to do them. Each one is a task of the plan. Prefer an action that removes a large risk with a small change. The second column is the cost of not fixing it, in at most 25 words: the effect from the findings, in words for the owner. Use a number only if the audit measured it or the project states it.
-- **Overall result**, **Result by area**, **Effort**: write only the headings. `check-report.mjs <output folder> --fill` writes the content from the findings, the plan, and the table "Areas". Run it again after each change.
+- **Overall result**, **Result by area**, **Compliance readiness**, **Effort**: write only the headings. `check-report.mjs <output folder> --fill` writes the content from the findings, the plan, the table "Areas", and `COMPLIANCE.md`. Run it again after each change.
 - **Decisions for you**: at most 5, the ones that stop other work first.
 - **Not checked**: at most 5 lines with the most important gaps. Never leave it empty. The full list is in `DETAILS.md`.
 - **Improvements**: at most 5 changes that are useful but are not defects, for example a missing type of test or a simpler structure. Each one needs a place in this project and a benefit. They have no ID, no severity, and no task, and they are not in the counts. A defect without proof does not go here: it is a finding with the proof `Verify`.
@@ -136,7 +137,7 @@ Only questions that the owner must answer: business rules, accepted risks, money
 
 `build-report.mjs <output folder>` makes both, and a PDF of each. `--no-pdf` leaves the PDF files out. Without a browser that can print them, the script says so, and the Markdown files are still complete.
 
-- `REPORT.md` stands alone: contents, result, risks and next steps, the list of findings, the findings of each area in detail, the plan, the decisions, and the scope with the meaning of the scores. It is for the team and for the person who is responsible.
+- `REPORT.md` stands alone: contents, result, risks and next steps, the list of findings, the findings of each area in detail, the plan, the decisions, the scope with the meaning of the scores, and `COMPLIANCE.md` when there is one. It is for the team and for the person who is responsible.
 - `SUMMARY.md` is the first page without links and improvements. It is for people who do not see the code.
 
 The script stops when a text has a path of this computer, for example the work folder. Put such paths only in `DETAILS.md`, outside of "Not checked".
