@@ -76,7 +76,7 @@ Set the severity from the effect in this project, not from the label of a tool. 
 - **Evidence**: `src/orders/total.ts:41` adds the fee before the rate. `orders-api/src/Total.cs:12` adds it after.
 - **Effect**: Who is affected, when, and how much. One example with numbers.
 - **Limits**: What makes it less bad, or "none found".
-- **CVSS** and **CWE**: only for a security finding: the 3.1 vector, and the number and the name of the weakness. See "Standard scores" in `report.md`.
+- **CVSS** and **CWE**: only for a finding of security or cryptography: the 3.1 vector, and the number and the name of the weakness. See "Standard scores" in `report.md`.
 - **Fix**: The smallest change that removes the cause.
 ```
 

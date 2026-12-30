@@ -63,6 +63,7 @@ Write questions that can be answered from the code. Write no version numbers: th
 | `parcel-desk` | AI tool setup: rules, skills, hooks, permissions, and a pipeline with an assistant |
 | `library-fronts` | Vue, Angular, SvelteKit: 3 websites of a library |
 | `clinic-visits` | Compliance readiness: visit notes and card payments, for PCI DSS, HIPAA, and GDPR. It has no score yet |
+| `sealed-records` | Cryptography: records that must stay secret for 30 years. It has no score yet |
 | `react-native-wallet` | React Native, Expo |
 
 ```bash

@@ -16,7 +16,7 @@ A full audit of your codebase, with evidence
 
 A plugin for [Claude Code](https://code.claude.com/docs/en/overview) that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. You get one report with the defects, the evidence for each one, and a plan to fix them.
 
-- **It covers** architecture, correctness, security, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+- **It covers** architecture, correctness, security, cryptography, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
 - **It proves what it reports.** Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding.
 - **It changes no product code.** It writes only its own documents, in the folder `audit/` of your project.
 
@@ -226,7 +226,7 @@ For a product with a repository for each service, start Claude Code in the folde
 7. **Scope and scores**: what was checked, what was not, and what the scores mean
 8. **Compliance readiness**, only when you chose a standard
 
-Each finding is critical, high, medium, or low. Security findings also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number.
+Each finding is critical, high, medium, or low. Findings of security and cryptography also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number, and also not the ones about quantum computers.
 
 A script makes `REPORT.md` and `SUMMARY.md` from the other files. Change the other files, not these two or their PDF files. Both describe open problems, so read them before you share them.
 
@@ -283,6 +283,15 @@ Keep the status of findings and decisions up to date between audits. A decision 
 The area **Privacy** compares what the product does with personal data with what it promises: which data it collects, which other companies get it, if a "no" has an effect, how long data stays, and if "delete my account" removes everything. For a mobile app, it also compares the declarations for the stores with the code.
 
 The report has a table of all personal data that the audit found: where it is stored, who else gets it, how long it stays, and if it is deleted with the account. The audit gives facts and risks from the code. **It is not a legal opinion**, and it does not say if you follow a law such as the GDPR. To see the gaps for the GDPR, use [Compliance readiness](#compliance-readiness).
+
+## Cryptography
+
+The area **Cryptography** lists what your project uses to encrypt, sign, and connect: the algorithm, the key size, the place in the code, and how long the data must stay secret. It answers 2 questions:
+
+- **What is weak today?** For example a repeated nonce, encryption that does not notice a change, a short key, or a key that nobody can replace. These are normal findings with a score.
+- **What must change for quantum computers?** RSA and elliptic curves will break when a large quantum computer exists, and somebody can record data today to read it later. These findings are medium or low, because no computer can do it today. The plan starts with connections, then stored data with a long life, then signatures. AES and SHA-256 can stay.
+
+The report has a table with each use. The audit sends no request to your servers, so settings of a CDN, a load balancer, or a certificate that are not in the code are under "Not checked", with the way to look.
 
 ## AI features
 
@@ -393,7 +402,7 @@ The working files of old audits stay in `~/.cache/codebase-checkup/`. Delete the
 
 Report a problem or an idea in the [issues](https://github.com/ahrsmnk/codebase-checkup/issues). Issues are public: do not paste a report about your own project there.
 
-To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 of its 12 sample projects.
+To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 of its 13 sample projects.
 
 ## License and author
 

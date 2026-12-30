@@ -12,7 +12,7 @@ For each candidate in the brief:
 2. Look for the reason that it is wrong: a guard in a caller, a check on the other side, a framework default, a setting, a test that shows the behavior on purpose, a decision that the owner confirmed (the brief has the list), a state that cannot occur, or a feature that nobody can reach.
 3. If the proof is a test, read the test. Does it use the real code? Is its fake input possible in the real system? Run it again when you can.
 4. If the proof is `Code` and the effect is wrong logic, write a small test yourself when the project can run one. Follow `method.md`.
-5. Check the severity against the real effect. For a security finding, check each value of the CVSS vector against the evidence. Check that the fix removes the cause.
+5. Check the severity against the real effect. For a finding of security or cryptography, check each value of the CVSS vector against the evidence. Check that the fix removes the cause.
 
 Then decide:
 - `Confirmed`: you tried to refute it and could not. Name what you tried.

@@ -1,0 +1,14 @@
+{
+  "name": "sealed-records",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "backup": "node src/run-backup.js",
+    "make-receipt-key": "node src/make-receipt-key.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

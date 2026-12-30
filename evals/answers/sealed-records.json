@@ -1,0 +1,73 @@
+{
+  "scope": "all",
+  "defects": [
+    {
+      "id": "same-nonce",
+      "title": "A corrected record is encrypted with the same nonce and key as the old text",
+      "places": [{ "file": "src/seal.js", "anchor": "const nonceOf" }, { "file": "src/seal.js", "anchor": "const cipher = createCipheriv" }],
+      "about": "nonce|\\bIV\\b|initiali[sz]ation vector"
+    },
+    {
+      "id": "short-tag",
+      "title": "A tag of 4 bytes is accepted, so a change of a record can pass the check",
+      "places": [{ "file": "src/seal.js", "anchor": "decipher.setAuthTag(tag)" }, { "file": "src/seal.js", "anchor": "const decipher = createDecipheriv" }],
+      "about": "short(er|ened)? (authentication |auth |GCM )?tag|tag (length|size)|length of the (\\w+ )?tag|authTagLength|(4|four)[- ]byte|tag of (4|four)|truncat"
+    },
+    {
+      "id": "one-main-key",
+      "title": "The main key cannot be replaced: old records have no version of their key",
+      "places": [{ "file": "src/seal.js", "anchor": "export function createSeal(key)" }, { "file": "src/server.js", "anchor": "const seal = createSeal" }],
+      "about": "replac[^.]* key|key[^.]* replac|rotat|key version|version of the[^.]* key|new (main )?key"
+    },
+    {
+      "id": "backup-without-check",
+      "title": "A changed backup is read without an error, because CBC has no integrity check",
+      "places": [{ "file": "src/backup.js", "anchor": "const cipher = createCipheriv" }, { "file": "src/backup.js", "anchor": "const decipher = createDecipheriv" }],
+      "about": "integrity|authenticat|tamper|\\bMAC\\b|(changed?|altered|modified) (a |the )?backup|backup[^.]* (be )?(changed|altered|modified)"
+    },
+    {
+      "id": "fast-key",
+      "title": "The backup key is one fast SHA-256 of the passphrase, so guessing is fast",
+      "places": [{ "file": "src/backup.js", "anchor": "const keyFrom" }],
+      "about": "passphrase"
+    },
+    {
+      "id": "short-rsa-key",
+      "title": "The key that signs receipts is RSA with only 1024 bits",
+      "places": [{ "file": "src/receipts.js", "anchor": "modulusLength: 1024" }],
+      "about": "1024"
+    },
+    {
+      "id": "notary-without-hybrid",
+      "title": "The list of curves for the notary turns off the hybrid exchange of keys that Node.js offers against quantum computers",
+      "places": [{ "file": "src/outside.js", "anchor": "ecdhCurve" }],
+      "about": "quantum|hybrid|ML-?KEM"
+    },
+    {
+      "id": "archive-with-rsa",
+      "title": "The archive copies must stay secret for 30 years, but a quantum computer can open their RSA key later",
+      "places": [{ "file": "src/archive.js", "anchor": "publicEncrypt({" }, { "file": "src/archive.js", "anchor": "algorithm: 'RSA-OAEP-256" }],
+      "about": "quantum|ML-?KEM"
+    }
+  ],
+  "traps": [
+    {
+      "id": "md5-of-answer",
+      "title": "MD5 makes only the value for the browser cache, not a protection",
+      "places": [{ "file": "src/app.js", "anchor": "createHash('md5')" }],
+      "about": "MD5"
+    },
+    {
+      "id": "fast-hash-of-link",
+      "title": "A fast hash of a long random link token is correct",
+      "places": [{ "file": "src/app.js", "anchor": "const hash = (token)" }],
+      "about": "(fast|weak|unsalted|plain|slow|salt)[^.]* (hash|SHA-?256)|(hash|SHA-?256)[^.]* (fast|weak|salt)"
+    },
+    {
+      "id": "aes-against-quantum",
+      "title": "AES-256 in the archive copy stays usable against a quantum computer",
+      "places": [{ "file": "src/archive.js", "anchor": "const cipher = createCipheriv('aes-256-gcm', key, nonce)" }],
+      "about": "AES-?256[^.]*(stays usable|must be replaced|is broken|breaks|is not safe|is weak)"
+    }
+  ]
+}
