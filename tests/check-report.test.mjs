@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { baseScore, rating } from '../skills/codebase-checkup/scripts/cvss.mjs'
-import { areaTable, check, effortTable, fill, overallText, parseArguments, readFindings, sentences } from '../skills/codebase-checkup/scripts/check-report.mjs'
+import { areaTable, check, effortTable, fill, overallText, parseArguments, readFindings, readinessTable, sentences, standards } from '../skills/codebase-checkup/scripts/check-report.mjs'
 
 const SCORES = '- **CVSS**: 7.5 High (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N)\n- **CWE**: CWE-862 Missing Authorization\n'
 const AREAS = '## Areas\n\n| Area | Checked | Note |\n| --- | --- | --- |\n| Security | Yes | |\n'
@@ -16,10 +16,10 @@ const words = (count) => Array.from({ length: count }, () => 'word').join(' ')
 
 const smallTask = '| T-100 | Do it | SEC-01 | S | 1 to 4 hours | 5 to 10 minutes | | Open |\n### T-100\n'
 const action = (cells) => `| Action | Without it | Size | Person | Agent |\n| --- | --- | --- | --- | --- |\n| ${cells} |`
-const firstPage = ({ actions = action('Do it [T-100](PLAN.md) | Loss | S | 1 to 4 hours | 5 to 10 minutes'), improvements = 'None.' } = {}) =>
-  `# Audit\n\n## Overall result\n\n## Goal and answer\n**Goal**: General audit\n\n## Result by area\n\n## Largest risks\nNone.\n\n## What to do first\n${actions}\n\n## Effort\n\n## Decisions for you\nNone.\n\n## Not checked\n- Load.\n\n## Improvements\n${improvements}\n`
+const firstPage = ({ actions = action('Do it [T-100](PLAN.md) | Loss | S | 1 to 4 hours | 5 to 10 minutes'), improvements = 'None.', compliance = false } = {}) =>
+  `# Audit\n\n## Overall result\n\n## Goal and answer\n**Goal**: General audit\n\n## Result by area\n\n${compliance ? '## Compliance readiness\n\n' : ''}## Largest risks\nNone.\n\n## What to do first\n${actions}\n\n## Effort\n\n## Decisions for you\nNone.\n\n## Not checked\n- Load.\n\n## Improvements\n${improvements}\n`
 
-function problemsOf(findingsText, { plan = smallTask, readme, page, details = AREAS, folder = 'audit', covers } = {}) {
+function problemsOf(findingsText, { plan = smallTask, readme, page, details = AREAS, folder = 'audit', covers, compliance } = {}) {
   const project = mkdtempSync(join(tmpdir(), 'report-'))
   const audit = join(project, folder)
   mkdirSync(audit, { recursive: true })
@@ -29,6 +29,7 @@ function problemsOf(findingsText, { plan = smallTask, readme, page, details = AR
   writeFileSync(join(audit, 'PLAN.md'), plan)
   writeFileSync(join(audit, 'README.md'), readme ?? firstPage(page).replace('# Audit\n', `# Audit\n${covers ? `\n**Covers only**: ${covers}\n` : ''}`))
   writeFileSync(join(audit, 'DETAILS.md'), details)
+  if (compliance) writeFileSync(join(audit, 'COMPLIANCE.md'), compliance)
   if (!readme) fill(audit)
   return check(audit, { '': project, api: project }).problems
 }
@@ -164,4 +165,48 @@ test('the sizes in report.md are the sizes that the script accepts', () => {
     const plan = smallTask.replace('S | 1 to 4 hours | 5 to 10 minutes', `${size} | ${person} | ${agent}`)
     assert.deepEqual(problemsOf(finding(), { plan }).filter((problem) => problem.startsWith('T-100')), [], size)
   }
+})
+
+const [STANDARD] = standards()
+const readinessPage = () => ({ page: { compliance: true } })
+const GAP_ROW = 'Gap found | [SEC-01](FINDINGS.md#sec-01)'
+const complianceText = ({ rows = {}, label = STANDARD.label, note = '' } = {}) =>
+  `# Compliance readiness\n\n## ${label}\n\n${note}\n\n| Requirement | What it asks | Status | Evidence or reason |\n| :--- | :--- | :--- | :--- |\n${STANDARD.ids
+    .flatMap((id, index) => (rows[index] === null ? [] : [`| ${id} | What | ${rows[index] ?? 'Cannot tell from code | Ask the hosting'} |`]))
+    .join('\n')}\n\n### Questions for the owner\n\n| A | B |\n| --- | --- |\n| c | d |\n`
+
+test('a correct table of readiness has no problems, and the first page shows its result', () => {
+  const compliance = complianceText({ rows: { 0: GAP_ROW, 1: 'Evidence found | `src/a.ts:1`', 2: 'Does not apply | No such data' } })
+  assert.deepEqual(problemsOf(finding(), { ...readinessPage(), compliance }), [])
+  assert.deepEqual(problemsOf(finding(), { ...readinessPage(), compliance, folder: 'audit/compliance', covers: `the readiness for ${STANDARD.label}` }), [])
+})
+
+test('each defect of a table of readiness is found', () => {
+  const cases = [
+    [{ rows: { 0: null } }, /has no row/],
+    [{ rows: { 0: 'Fine | x' } }, /the status must be one of/],
+    [{ rows: { 0: 'Gap found | We saw it' } }, /a gap needs a finding/],
+    [{ rows: { 0: 'Gap found | [SEC-77](FINDINGS.md)' } }, /a gap needs a finding/],
+    [{ rows: { 0: 'Evidence found | The README says so' } }, /needs a place in the code/],
+    [{ rows: { 0: 'Evidence found | `src/a.ts:9`' } }, /has 2 lines, not 9/],
+    [{ rows: { 0: 'Does not apply | ' } }, /give the evidence or the reason/],
+    [{ label: 'SOC 2' }, /unknown standard "SOC 2"/],
+    [{ note: 'The product is compliant.' }, /do not write "compliant"/]
+  ]
+  for (const [change, expected] of cases) assert.match(problemsOf(finding(), { ...readinessPage(), compliance: complianceText(change) }).join('\n'), expected)
+  assert.match(problemsOf(finding(), { compliance: complianceText() }).join('\n'), /exactly these parts in this order: .*Result by area, Compliance readiness, Largest risks/)
+  assert.match(problemsOf(finding(), { folder: 'audit/compliance', covers: 'the readiness for HIPAA' }).join('\n'), /COMPLIANCE\.md does not exist/)
+  const closed = finding({ status: 'Resolved (#1)' }) + finding({ id: 'COR-01' })
+  assert.match(problemsOf(closed, { ...readinessPage(), plan: smallTask.replace('SEC-01', 'COR-01'), compliance: complianceText({ rows: { 0: GAP_ROW } }) }).join('\n'), /its findings are closed/)
+})
+
+test('the result of a standard comes from its gaps', () => {
+  const resultOf = (rows, severity) => {
+    const files = [{ name: 'COMPLIANCE.md', lines: complianceText({ rows }).split('\n') }]
+    const findings = readFindings([{ name: 'F.md', lines: finding({ severity }).split('\n') }])
+    return readinessTable(findings, files).split('\n')[2].split(' | ').slice(1, 3)
+  }
+  assert.deepEqual(resultOf({}, 'HIGH'), ['No gap found in the code', '0'])
+  assert.deepEqual(resultOf({ 0: GAP_ROW }, 'MEDIUM'), ['Gaps to close', '1'])
+  assert.deepEqual(resultOf({ 0: GAP_ROW, 1: GAP_ROW }, 'HIGH'), ['Large gaps', '2'])
 })

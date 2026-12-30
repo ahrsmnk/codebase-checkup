@@ -12,6 +12,10 @@ Start this only after the reviews and the skeptics are finished. A reader of the
 8. Move the old summary to `history/<date>-summary.md`. Do not delete old findings.
 9. Write `COMPARISON.md`: the result in 3 to 5 sentences, the measurements before and after, the status of each old finding with evidence, the new findings that are old defects, and what this comparison did not check. If the two audits had different modes, name both in the result: a difference can come from the mode and not from the project.
 
+## Compliance readiness
+
+If a `COMPLIANCE.md` exists in the output folder, or if this run checks a standard, also do "Re-audit" in `compliance.md`. If this run is a full audit with a standard, and the folder `compliance/` exists, treat that folder as a small audit below, and compare its `COMPLIANCE.md` too. Without a standard, leave the folder as it is.
+
 ## Small audits
 
 The folders `flow-*` and `changes-*` in the output folder are small audits. If there is no previous full audit, do only this part of the file:

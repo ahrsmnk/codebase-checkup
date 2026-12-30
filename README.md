@@ -104,7 +104,7 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 
 | Command | What it does |
 | :--- | :--- |
-| `/codebase-checkup` | Looks at the project, suggests which audits to run, asks for the mode, and waits for your choice. **Start here if you are not sure** |
+| `/codebase-checkup` | Looks at the project, suggests which audits to run, asks for the mode and for a compliance check, and waits for your choice. **Start here if you are not sure** |
 | `/codebase-checkup frontend` | Only this frontend |
 | `/codebase-checkup frontend ../api` | The frontend, and its connection with the API. **Recommended**: the most expensive defects are often between the two |
 | `/codebase-checkup mobile` | Only this mobile app, native or cross-platform |
@@ -118,6 +118,8 @@ Open Claude Code in the project and type one of these. Only you can start the sk
 | `/codebase-checkup report` | Makes the files to share again from an audit that exists, for example after you changed a status, or when the PDF is missing. Add `without pdf` for Markdown only. For a smaller audit, add the name of its folder |
 | `/codebase-checkup ai-setup` | The rules, skills, hooks, and permissions for coding assistants, see [AI tool setup](#ai-tool-setup) |
 | `/codebase-checkup secrets` | Passwords, keys, and tokens in the full git history, see [Secrets in git](#secrets-in-git) |
+| `/codebase-checkup compliance hipaa` | How ready the code is for PCI DSS, HIPAA, or GDPR, and where the gaps are, see [Compliance readiness](#compliance-readiness) |
+| `/codebase-checkup backend compliance pci-dss` | The audit of the backend, and the readiness for a standard |
 | `/codebase-checkup all ../api ../platform` | The current project, the 2 others, and what lies between them. The report is in the current project |
 
 You can also start in a folder that holds several repositories, see [Several repositories](#several-repositories).
@@ -210,6 +212,7 @@ For a product with a repository for each service, start Claude Code in the folde
 | `FINDINGS.md` | All findings: `SEC-01`, `COR-01`, and so on. A long list has one file for each prefix |
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
 | `PLAN.md` | Phases and tasks: `T-100`. Each has a size, the time for one person, and the time for one coding agent |
+| `COMPLIANCE.md` | Only when you chose a standard: each requirement with its status, and the questions for you |
 | `DETAILS.md` | The areas that were checked, measurements, all that was not checked, and what was refuted |
 
 `REPORT.md` has the same structure each time:
@@ -221,6 +224,7 @@ For a product with a repository for each service, start Claude Code in the folde
 5. **Plan**
 6. **Decisions**
 7. **Scope and scores**: what was checked, what was not, and what the scores mean
+8. **Compliance readiness**, only when you chose a standard
 
 Each finding is critical, high, medium, or low. Security findings also have the public standards: a **CVSS 3.1** score from 0 to 10 and a **CWE** type. A known vulnerability in a package has its **CVE** ID. CVSS is only for security, so other findings have no number.
 
@@ -278,7 +282,7 @@ Keep the status of findings and decisions up to date between audits. A decision 
 
 The area **Privacy** compares what the product does with personal data with what it promises: which data it collects, which other companies get it, if a "no" has an effect, how long data stays, and if "delete my account" removes everything. For a mobile app, it also compares the declarations for the stores with the code.
 
-The report has a table of all personal data that the audit found: where it is stored, who else gets it, how long it stays, and if it is deleted with the account. The audit gives facts and risks from the code. **It is not a legal opinion**, and it does not say if you follow a law such as the GDPR.
+The report has a table of all personal data that the audit found: where it is stored, who else gets it, how long it stays, and if it is deleted with the account. The audit gives facts and risks from the code. **It is not a legal opinion**, and it does not say if you follow a law such as the GDPR. To see the gaps for the GDPR, use [Compliance readiness](#compliance-readiness).
 
 ## AI features
 
@@ -297,6 +301,33 @@ It does not judge the quality of the answers, and it never calls the provider.
 This small audit does not check your product. It checks the files that tell a coding assistant how to work in your repository: rules (`CLAUDE.md`, `AGENTS.md`), skills, hooks, permissions, servers for tools, and pipelines that start an assistant. It looks for guards that do not block, rights that are too wide, commands that a stranger can start, secrets, rules that are wrong or disagree, and long texts that cost tokens in each session. The report is in `audit/ai-setup/`.
 
 It is not part of `all`. Claude Code has its own checklist. For other tools, the audit uses their documentation. It cannot see the settings of each person or of your company.
+
+## Compliance readiness
+
+```text
+/codebase-checkup compliance pci-dss hipaa gdpr
+```
+
+This checks how ready your code is for a standard or a law, and where the gaps are. **It never says that you are compliant**, because a large part of each standard is about people, contracts, and hosting, and code does not show them.
+
+| Name | Standard | Edition |
+| :--- | :--- | :--- |
+| `pci-dss` | PCI DSS, for card payments | 4.0.1 |
+| `hipaa` | HIPAA, for health data in the USA | 45 CFR Part 164, the rules of today |
+| `gdpr` | GDPR, for personal data in the European Union | Regulation (EU) 2016/679, the rules of today |
+
+Name one or more. Without a name, the audit says what it saw in the code, and asks which ones to check. `/codebase-checkup` without a type always asks if you want this check too. Next to a type, it is added to that audit: `/codebase-checkup backend compliance pci-dss`.
+
+Each requirement gets one of these:
+
+- **Gap found**, with the finding, its fix, and its task
+- **Evidence found**, with the place in the code. A second agent tries to refute it
+- **Cannot tell from code**, with the place where you can look
+- **Does not apply**, with the reason
+
+The report gives one result for each standard (large gaps, gaps to close, or no gap found in the code), and a list of questions that only you can answer. The checklists have the requirements that code can show, not the full text of a standard. PCI DSS has more requirements for service providers and card issuers, which are not in the list. An assessor or a lawyer decides about the rest.
+
+The report of the check alone is in `audit/compliance/`. Added to another audit, it is the file `COMPLIANCE.md` in `audit/`, and a part of `REPORT.md`.
 
 ## Secrets in git
 
@@ -362,7 +393,7 @@ The working files of old audits stay in `~/.cache/codebase-checkup/`. Delete the
 
 Report a problem or an idea in the [issues](https://github.com/ahrsmnk/codebase-checkup/issues). Issues are public: do not paste a report about your own project there.
 
-To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 sample projects.
+To add a checklist or change the plugin, read [CONTRIBUTING.md](CONTRIBUTING.md). It also has the scores of the audit on 11 of its 12 sample projects.
 
 ## License and author
 

@@ -119,7 +119,8 @@ appendFileSync(${JSON.stringify(calls)}, JSON.stringify(process.argv.slice(2)) +
 const number = readFileSync(${JSON.stringify(calls)}, 'utf8').trim().split('\\n').length
 console.log(JSON.stringify({ total_cost_usd: 1, modelUsage: { 'fake-model': {} } }))
 if (number === ${failing}) process.exit(1)
-const folder = process.argv.some((text) => text.includes('/codebase-checkup flow')) ? 'audit/flow-x' : 'audit'
+const prompt = process.argv.find((text) => text.startsWith('/codebase-checkup')) ?? ''
+const folder = prompt.includes(' flow') ? 'audit/flow-x' : prompt.startsWith('/codebase-checkup compliance') ? 'audit/compliance' : 'audit'
 mkdirSync(folder, { recursive: true })
 writeFileSync(folder + '/FINDINGS.md', '')
 `)

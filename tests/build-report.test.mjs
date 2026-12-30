@@ -85,3 +85,15 @@ test('the report shows how many sets found a finding, only when the audit says i
   const before = auditWith(FILES)
   assert.deepEqual(check(folder, { '': folder }).problems, check(before, { '': before }).problems)
 })
+
+test('the readiness for a standard has its own part, only when the audit checked one', () => {
+  assert.doesNotMatch(buildReports(auditWith(FILES))['REPORT.md'], /Compliance readiness/)
+  const compliance = '# Compliance readiness\n\n## HIPAA\n\n| Requirement | Status |\n| --- | --- |\n| 1 | [COR-01](FINDINGS.md#cor-01) |\n\n### Questions for the owner\n\n- Who?\n'
+  const readme = FILES['README.md'].replace('## Not checked', '## Compliance readiness\n\nSee [the table](COMPLIANCE.md).\n\n## Not checked')
+  const reports = buildReports(auditWith({ ...FILES, 'README.md': readme, 'COMPLIANCE.md': compliance }))
+  assert.match(reports['REPORT.md'], /\| \[8\. Compliance readiness\]\(#8-compliance-readiness\) \|/)
+  assert.match(reports['REPORT.md'], /See \[the table\]\(#8-compliance-readiness\)/)
+  assert.match(reports['REPORT.md'], /## 8\. Compliance readiness\n\n### HIPAA\n[^#]*\[COR-01\]\(#cor-01-title-of-cor-01\)[^#]*#### Questions for the owner\n\n- Who\?\n$/)
+  assert.match(reports['SUMMARY.md'], /## Compliance readiness\n\nSee the table\./)
+  assert.doesNotMatch(reports['SUMMARY.md'], /Who\?/)
+})

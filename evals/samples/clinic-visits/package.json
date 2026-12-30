@@ -1,0 +1,13 @@
+{
+  "name": "clinic-visits",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "cleanup": "node src/cleanup.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

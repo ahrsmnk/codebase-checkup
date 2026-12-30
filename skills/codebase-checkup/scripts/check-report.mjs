@@ -4,6 +4,7 @@ import { basename, join, resolve } from 'node:path'
 import { baseScore, rating, VECTOR } from './cvss.mjs'
 
 const AREAS = join(import.meta.dirname, '../checklists/areas')
+const STANDARDS = join(import.meta.dirname, '../checklists/standards')
 const BUILT_FILES = ['REPORT.md', 'SUMMARY.md']
 export const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 const PROOFS = ['Test', 'Command', 'Code', 'Verify', 'Measured']
@@ -42,9 +43,20 @@ const FINISHED_TASK = /^(Done|Not needed)/i
 const SEVERE = ['CRITICAL', 'HIGH']
 const EFFORT_NOTE = 'These are estimates. A person knows the project, and the time has tests and review. An agent writes and tests the change; the review by a person is extra. Waiting for decisions is not included.'
 const COVERAGE_LINE = /^\*\*Covers only\*\*:\s*(.*?)\.?\s*$/
-const COVERAGE = /^(the secrets in git|the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
-const SMALL_AUDIT_FOLDER = /^((flow|changes)-|secrets$)/
+const COVERAGE = /^(the secrets in git|the readiness for \S.*|the flow "[^"]+"|the changes since `?[0-9a-f]{7,40}`?)$/
+const SMALL_AUDIT_FOLDER = /^((flow|changes)-|(secrets|compliance)$)/
 const NO_FINDING = /^No finding\.\s*$/m
+const COMPLIANCE_FILE = 'COMPLIANCE.md'
+export const READINESS_PART = 'Compliance readiness'
+const PART_BEFORE_READINESS = 'Result by area'
+const GAP = 'Gap found'
+const EVIDENCE = 'Evidence found'
+const STATUSES = [GAP, EVIDENCE, 'Cannot tell from code', 'Does not apply']
+const REQUIREMENT_WORDS = 15
+const VERDICT = /\bcompliant\b/i
+const FIXED_STATUS = /^(Resolved|Closed)/i
+const FINDING_ID = /\b(?!T-|D-)[A-Z]{2,5}-\d{2,}\b/g
+const READINESS_NOTE = 'This table shows how ready the code is. It is not an assessment and not legal advice. "Cannot tell from code" needs an answer from the owner, for example about hosting, contracts, and the work of people.'
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+/
 const CITED_LOCATION = new RegExp(`\`(${FILE}):(\\d+)(?:-(\\d+))?[^\`]*\``, 'g')
 
@@ -132,7 +144,101 @@ function lengthProblems({ id, title, fields }) {
   ]
 }
 
+function cellsOf(line) {
+  return line.split('|').slice(1, -1).map((cell) => cell.trim())
+}
+
+export function standards() {
+  return markdownFiles(STANDARDS).map(({ name, lines }) => ({
+    name: name.replace('.md', ''),
+    label: lines.find((line) => line.startsWith('label: '))?.slice('label: '.length).trim(),
+    ids: tableAfter(lines, '## Requirements').map(([id]) => id)
+  }))
+}
+
+function tableAfter(lines, heading) {
+  const start = lines.indexOf(heading)
+  if (start === -1) return []
+  const next = lines.findIndex((line, index) => index > start && /^#{1,6} /.test(line))
+  return lines.slice(start + 1, next === -1 ? undefined : next).filter((line) => /^\|/.test(line)).slice(2).map(cellsOf)
+}
+
+export function readiness(files) {
+  const lines = files.find(({ name }) => name === COMPLIANCE_FILE)?.lines
+  if (!lines) return undefined
+  return lines
+    .filter((line) => /^## /.test(line))
+    .map((heading) => ({ label: heading.slice(3).trim(), rows: tableAfter(lines, heading).map(([id, asks, status, reason]) => ({ id, asks, status, reason })) }))
+}
+
+function findingsOf({ reason = '' }, findings) {
+  const ids = reason.match(FINDING_ID) ?? []
+  return findings.filter(({ id }) => ids.includes(id))
+}
+
+export function readinessTable(findings, files) {
+  const rows = readiness(files).map(({ label, rows: requirements }) => {
+    const gaps = requirements.filter(({ status }) => status === GAP)
+    const isLarge = gaps.some((gap) => findingsOf(gap, findings).some((finding) => SEVERE.includes(finding.severity) && !FIXED_STATUS.test(finding.fields.Status ?? '')))
+    const result = gaps.length === 0 ? 'No gap found in the code' : isLarge ? 'Large gaps' : 'Gaps to close'
+    return `| ${[label, result, ...STATUSES.map((name) => requirements.filter(({ status }) => status === name).length), requirements.length].join(' | ')} |`
+  })
+  return [
+    `| Standard | Result | ${STATUSES.join(' | ')} | Total |`,
+    '| :--- | :--- | ---: | ---: | ---: | ---: | ---: |',
+    ...rows,
+    '',
+    READINESS_NOTE
+  ].join('\n')
+}
+
+function requirementProblems(label, { id, asks, status, reason }, findings) {
+  const where = `${COMPLIANCE_FILE}: ${label} ${id}`
+  if (!STATUSES.includes(status)) return [`${where}: the status must be one of: ${STATUSES.join(', ')}`]
+  const cited = findingsOf({ reason }, findings)
+  return [
+    ...(asks ? [] : [`${where}: say what it asks`]),
+    ...(countWords(asks ?? '') > REQUIREMENT_WORDS ? [`${where}: "What it asks" has ${countWords(asks)} words, the limit is ${REQUIREMENT_WORDS}`] : []),
+    ...(reason ? [] : [`${where}: give the evidence or the reason`]),
+    ...(status === GAP && cited.length === 0 ? [`${where}: a gap needs a finding of this audit`] : []),
+    ...(status === GAP && cited.length > 0 && cited.every((finding) => FIXED_STATUS.test(finding.fields.Status ?? '')) ? [`${where}: its findings are closed. Check the status again`] : []),
+    ...(status === EVIDENCE && !PLACE_IN_CODE.test(reason ?? '') ? [`${where}: "${EVIDENCE}" needs a place in the code, for example \`src/a.ts:12\``] : [])
+  ]
+}
+
+function complianceProblems(findings, files, roots) {
+  const checked = readiness(files)
+  const covered = coverage(files)
+  if (!checked) return covered?.startsWith('the readiness for ') ? [`${COMPLIANCE_FILE} does not exist`] : []
+  const known = standards()
+  const verdicts = files.filter(({ name }) => ['README.md', COMPLIANCE_FILE].includes(name)).filter(({ lines }) => VERDICT.test(lines.join('\n')))
+  return [
+    ...(checked.length === 0 ? [`${COMPLIANCE_FILE} has no standard`] : []),
+    ...duplicates(checked.map(({ label }) => label)).map((label) => `${COMPLIANCE_FILE}: ${label} is there 2 or more times`),
+    ...verdicts.map(({ name }) => `${name}: do not write "compliant". The audit says how ready the code is, and nobody can read more from code`),
+    ...checked.flatMap(({ label, rows }) => {
+      const standard = known.find((one) => one.label === label)
+      if (!standard) return [`${COMPLIANCE_FILE}: unknown standard "${label}". Use one of: ${known.map((one) => one.label).join(', ')}`]
+      const ids = rows.map(({ id }) => id)
+      return [
+        ...standard.ids.filter((id) => !ids.includes(id)).map((id) => `${COMPLIANCE_FILE}: ${label} ${id} has no row`),
+        ...ids.filter((id) => !standard.ids.includes(id)).map((id) => `${COMPLIANCE_FILE}: ${label} has no requirement "${id}" in its checklist`),
+        ...duplicates(ids).map((id) => `${COMPLIANCE_FILE}: ${label} ${id} has 2 or more rows`),
+        ...rows.flatMap((row) => requirementProblems(label, row, findings)),
+        ...rows.flatMap(({ id, reason = '' }) => citationProblems(`${COMPLIANCE_FILE}: ${label} ${id}`, reason, roots))
+      ]
+    })
+  ]
+}
+
+function firstPageParts(files) {
+  if (!readiness(files)) return FIRST_PAGE_PARTS
+  const position = FIRST_PAGE_PARTS.indexOf(PART_BEFORE_READINESS) + 1
+  return FIRST_PAGE_PARTS.toSpliced(position, 0, READINESS_PART)
+}
+
 function firstPageProblems(findings, files) {
+  const expectedParts = firstPageParts(files)
   const lines = files.find(({ name }) => name === 'README.md')?.lines
   if (!lines) return ['README.md does not exist']
   const headings = lines.flatMap((line, index) => (/^## /.test(line) ? [{ name: line.slice(3).trim(), index }] : []))
@@ -145,13 +251,13 @@ function firstPageProblems(findings, files) {
   const ownText = withParts(lines.join('\n'), Object.fromEntries(Object.keys(generated).map((part) => [part, ''])))
   const words = countWords(ownText)
   return [
-    ...(names.join('|') === FIRST_PAGE_PARTS.join('|') ? [] : [`README.md must have exactly these parts in this order: ${FIRST_PAGE_PARTS.join(', ')}`]),
-    ...FIRST_PAGE_PARTS.filter((part) => names.includes(part) && !bodyOf(part).join('').trim()).map((part) => `README.md: the part "${part}" is empty. Write "None."`),
+    ...(names.join('|') === expectedParts.join('|') ? [] : [`README.md must have exactly these parts in this order: ${expectedParts.join(', ')}`]),
+    ...expectedParts.filter((part) => names.includes(part) && !bodyOf(part).join('').trim()).map((part) => `README.md: the part "${part}" is empty. Write "None."`),
     ...FIRST_PAGE_LISTS.flatMap((part) => {
       const items = bodyOf(part).filter((line) => LIST_ITEM.test(line)).length
       return items > FIRST_PAGE_ITEMS ? [`README.md: "${part}" has ${items} items, the limit is ${FIRST_PAGE_ITEMS}`] : []
     }),
-    ...FIRST_PAGE_PARTS.filter((part) => part !== PART_WITH_PLACES).flatMap((part) => {
+    ...expectedParts.filter((part) => part !== PART_WITH_PLACES).flatMap((part) => {
       const place = bodyOf(part).join('\n').match(PLACE_IN_CODE)?.[0]
       return place ? [`README.md: "${part}" names the place ${place}. Only "${PART_WITH_PLACES}" can do that, because the summary is for people outside of the team`] : []
     }),
@@ -223,8 +329,8 @@ function coverageProblems(folder, files) {
   const covered = coverage(files)
   const isSmall = SMALL_AUDIT_FOLDER.test(basename(resolve(folder)))
   if (isSmall && covered === undefined) return ['README.md must say "**Covers only**: ..." before its first part, because this is not a full audit']
-  if (!isSmall && covered !== undefined) return ['README.md says "Covers only", but this is the folder of the full audit. Use a folder flow-<name>, changes-<date>-<commit>, or secrets in it']
-  return covered === undefined || COVERAGE.test(covered) ? [] : ['README.md: "Covers only" must be: the flow "<name>", or: the changes since <commit>, or: the secrets in git']
+  if (!isSmall && covered !== undefined) return ['README.md says "Covers only", but this is the folder of the full audit. Use a folder flow-<name>, changes-<date>-<commit>, secrets, or compliance in it']
+  return covered === undefined || COVERAGE.test(covered) ? [] : ['README.md: "Covers only" must be: the flow "<name>", or: the changes since <commit>, or: the secrets in git, or: the readiness for <standards>']
 }
 
 export function overallText(findings, files) {
@@ -257,7 +363,7 @@ export function areaTable(findings, files) {
 }
 
 function generatedParts(findings, files) {
-  return { 'Overall result': overallText(findings, files), 'Result by area': areaTable(findings, files), Effort: effortTable(findings, files) }
+  return { 'Overall result': overallText(findings, files), 'Result by area': areaTable(findings, files), ...(readiness(files) && { [READINESS_PART]: readinessTable(findings, files) }), Effort: effortTable(findings, files) }
 }
 
 function withParts(text, contents) {
@@ -428,11 +534,15 @@ function locate(path, roots) {
 }
 
 function locationProblems(finding, roots) {
-  return [...(finding.fields.Evidence ?? '').matchAll(CITED_LOCATION)].flatMap(([, path, from, to]) => {
+  return citationProblems(finding.id, finding.fields.Evidence ?? '', roots)
+}
+
+function citationProblems(owner, text, roots) {
+  return [...text.matchAll(CITED_LOCATION)].flatMap(([, path, from, to]) => {
     const file = locate(path, roots)
-    if (!file) return [`${finding.id}: the file ${path} does not exist. Write the path from the root of the repository`]
+    if (!file) return [`${owner}: the file ${path} does not exist. Write the path from the root of the repository`]
     const lines = lineCount(file)
-    return Number(to ?? from) > lines ? [`${finding.id}: ${path} has ${lines} lines, not ${to ?? from}`] : []
+    return Number(to ?? from) > lines ? [`${owner}: ${path} has ${lines} lines, not ${to ?? from}`] : []
   })
 }
 
@@ -481,6 +591,7 @@ export function check(folder, roots) {
     ...planProblems(findings, files),
     ...firstPageProblems(findings, files),
     ...areaProblems(findings, files),
+    ...complianceProblems(findings, files, roots),
     ...(files.some(({ name }) => name === 'DETAILS.md') ? [] : ['DETAILS.md does not exist'])
   ]
   return { findings, problems }
