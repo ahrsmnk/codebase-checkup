@@ -94,6 +94,8 @@ First scores, from 2026-12-26 to 2026-12-28 with Claude Opus 5.6. Each row is on
 
 The samples are small, and their defects are clear. A full score here does not mean that an audit finds each defect of a large project.
 
+All these scores are older than version 2.5.0. They do not include the questions about risky patterns, the area Cryptography, or the check of compliance readiness.
+
 Two audits of the same sample can have different scores. These options show how much:
 
 | Option | What it does |
@@ -118,7 +120,7 @@ A new sample needs a folder in `evals/samples/` and a file with the same name in
 | :--- | :--- |
 | `evals/` | Sample projects, their answers, and the score |
 | `skills/codebase-checkup/SKILL.md` | The steps of the audit |
-| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit, secrets in git, compliance readiness |
+| `skills/codebase-checkup/reference/` | Measurements, evidence and severity, report format, writing rules, re-audit, small audit, AI tool setup, secrets in git, compliance readiness |
 | `skills/codebase-checkup/checklists/` | Questions for each area and stack, and the requirements of each standard |
 | `skills/codebase-checkup/scripts/` | The safe copy, the number of agents that fit the computer, the secrets in git, the changes since an audit, the support dates, the check of the report, the files to share |
 | `agents/` | The reviewer and the skeptic |

@@ -17,6 +17,7 @@ A full audit of your codebase, with evidence
 A plugin for [Claude Code](https://code.claude.com/docs/en/overview) that audits a project: a frontend, a mobile app, a backend, infrastructure, or all of them together. You get one report with the defects, the evidence for each one, and a plan to fix them.
 
 - **It covers** architecture, correctness, security, cryptography, privacy, AI features, data, reliability, performance, usability, delivery, cost, and outdated or vulnerable versions.
+- **It can also check** the [readiness for PCI DSS, HIPAA, or GDPR](#compliance-readiness), the [secrets in the git history](#secrets-in-git), and the [setup for coding assistants](#ai-tool-setup).
 - **It proves what it reports.** Each finding has evidence, and a second agent tries to refute each critical, high, and medium finding.
 - **It changes no product code.** It writes only its own documents, in the folder `audit/` of your project.
 
@@ -213,7 +214,8 @@ For a product with a repository for each service, start Claude Code in the folde
 | `DECISIONS.md` | Questions that only the owner can answer: `D-01` |
 | `PLAN.md` | Phases and tasks: `T-100`. Each has a size, the time for one person, and the time for one coding agent |
 | `COMPLIANCE.md` | Only when you chose a standard: each requirement with its status, and the questions for you |
-| `DETAILS.md` | The areas that were checked, measurements, all that was not checked, and what was refuted |
+| `DETAILS.md` | The areas that were checked, measurements, all that was not checked, what was refuted, and the tables of personal data, cryptography, and model calls |
+| `COMPARISON.md` | Only after a [re-audit](#re-audit): what is closed, still open, and new |
 
 `REPORT.md` has the same structure each time:
 
@@ -264,10 +266,12 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 | Go API with about 12,800 lines, `thorough`: 12 reviewers, 3 skeptics | 40 minutes | $47.86 |
 | Frontend with 44,000 lines and its API: 6 reviewers, 4 skeptics | 45 minutes | $41.74 |
 
+These runs are older than the area [Cryptography](#cryptography) and the check of [compliance readiness](#compliance-readiness). No audit with one of them was measured yet. A compliance check adds at least 1 reviewer to an audit, so expect a higher cost.
+
 ## Safety
 
 - Reviewers work on a copy of the committed files. `.env` files, private keys, Terraform state, saved plans, and `tfvars` files are not in the copy.
-- No live system, cloud account, or real database is contacted. Public package names and versions go to registries, advisory sources, and endoflife.date.
+- No live system, cloud account, or real database is contacted. Public package names and versions go to registries, advisory sources, and endoflife.date. The agents also read public documentation, for example the official pages about a standard.
 - Versions and support dates come from these sources, never from the memory of the model. No answer means "not checked".
 - At the end, a script proves that the repositories are unchanged outside of the audit documents.
 - These limits are instructions and a copy, not a sandbox. The audit runs the tests and the build of the project on your computer. Use it only on code that you trust.
@@ -277,6 +281,22 @@ Measured on 2026-12-26 and 2026-12-27 with Claude Opus 5.6, at list prices. The 
 Use the same command again. If `audit/PLAN.md` exists, the run is a re-audit. It reviews the code first without the old findings. Then it checks each old finding in the code of today and writes `COMPARISON.md`: closed, still open, and new. If the two audits had different modes, it says so, because a difference can come from the mode.
 
 Keep the status of findings and decisions up to date between audits. A decision with the status `Confirmed` is respected.
+
+If you checked a standard before, name it again in the command. `COMPARISON.md` then also shows each requirement with a different status. Without the name, the readiness is not checked again.
+
+## Security
+
+The area **Security** checks who can sign in, what each person can reach, and what happens with input from outside. For each finding, it names the attacker, the input, and what the attacker gets.
+
+Before the review, the audit makes a list of the places with a risky pattern, in each language of your product. A reviewer answers each place:
+
+- passwords with a fast hash, and tokens or codes from a random generator that is not secure
+- own code that escapes text, and text that becomes HTML
+- checks of a host or a URL that a similar address can pass
+- regular expressions that a long text can make slow
+- protections that are turned off, for example the check of certificates
+
+Encryption, keys, and signatures are in the area [Cryptography](#cryptography). Passwords and keys that somebody committed are in [Secrets in git](#secrets-in-git).
 
 ## Privacy
 
@@ -325,7 +345,7 @@ This checks how ready your code is for a standard or a law, and where the gaps a
 | `hipaa` | HIPAA, for health data in the USA | 45 CFR Part 164, the rules of today |
 | `gdpr` | GDPR, for personal data in the European Union | Regulation (EU) 2016/679, the rules of today |
 
-Name one or more. Without a name, the audit says what it saw in the code, and asks which ones to check. `/codebase-checkup` without a type always asks if you want this check too. Next to a type, it is added to that audit: `/codebase-checkup backend compliance pci-dss`.
+Name one or more. Without a name, the audit says what it saw in the code, and asks which ones to check. `/codebase-checkup` without a type always asks if you want this check too. Next to a type, it is added to that audit: `/codebase-checkup backend compliance pci-dss`. It cannot be a part of `flow`, `changes`, `ai-setup`, or `secrets`.
 
 Each requirement gets one of these:
 
