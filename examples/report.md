@@ -1,4 +1,4 @@
-> **This is an example.** The plugin made this report about [`node-bookings`](../evals/samples/node-bookings), a small invented project with planted defects. Only this note was added. The audit ran on 2026-12-26 with an early version, so a report of today can look a little different.
+> **This is an example.** The plugin made this report about [`node-bookings`](../evals/samples/node-bookings), a small invented project with planted defects. Only this note was added. The audit ran on 2026-12-26 with an early version. A report of today also has the areas Privacy, Cryptography, and AI features, and a part about compliance readiness when you choose a standard.
 
 # Audit of node-bookings
 

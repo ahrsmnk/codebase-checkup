@@ -6,7 +6,7 @@
     {
       "name": "codebase-checkup",
       "source": "./",
-      "description": "Audit of a frontend, a mobile app, a backend, infrastructure, or all of them together"
+      "description": "Audit of a frontend, a mobile app, a backend, infrastructure, or all of them together, with evidence and a plan. Also checks the secrets in the git history, and the readiness for PCI DSS, HIPAA, and GDPR"
     }
   ]
 }
