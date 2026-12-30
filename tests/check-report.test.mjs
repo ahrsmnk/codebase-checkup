@@ -10,7 +10,7 @@ const SCORES = '- **CVSS**: 7.5 High (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A
 const AREAS = '## Areas\n\n| Area | Checked | Note |\n| --- | --- | --- |\n| Security | Yes | |\n'
 
 const finding = ({ id = 'SEC-01', severity = 'HIGH', status = 'Open', proof = 'Code', evidence = '`src/a.ts:2`', task = 'T-100', effect = 'e', fix = 'f', scores = SCORES } = {}) =>
-  `## ${id}\n\n**A title** — ${severity}\n\n- **Status**: ${status}\n- **Proof**: ${proof}\n${id.startsWith('SEC') ? scores : ''}- **Evidence**: ${evidence}\n- **Effect**: ${effect}\n- **Fix**: ${fix}\n- **Task**: ${task}\n`
+  `## ${id}\n\n**A title** — ${severity}\n\n- **Status**: ${status}\n- **Proof**: ${proof}\n${/^(SEC|CRY)-/.test(id) ? scores : ''}- **Evidence**: ${evidence}\n- **Effect**: ${effect}\n- **Fix**: ${fix}\n- **Task**: ${task}\n`
 
 const words = (count) => Array.from({ length: count }, () => 'word').join(' ')
 
@@ -73,6 +73,7 @@ test('each defect of a report is found', () => {
     [finding(), { details: AREAS.replace('Yes | |', 'Not used | No server |') }, /the table does not say that it was checked/],
     [finding(), { details: AREAS.replace('Yes', 'Not used') }, /how you know that the product does not use it/],
     [finding({ scores: '' }), {}, /field CVSS is empty[^]*field CWE needs/],
+    [finding({ id: 'CRY-01', scores: '' }), {}, /CRY-01: the field CVSS is empty[^]*field CWE needs/],
     [finding({ scores: SCORES.replace('/A:N', '') }), {}, /CVSS vector is not complete/],
     [finding({ severity: 'LOW' }), {}, /severity is Low, but CVSS says High/],
     [finding({ scores: `${SCORES}- **CVE**: yes\n` }), {}, /field CVE must start/],
@@ -100,6 +101,11 @@ test('a script calculates the score, and a reason can explain a different severi
   assert.deepEqual(problemsOf(finding({ scores: vector })), [])
   assert.deepEqual(problemsOf(finding({ severity: 'LOW', scores: `${SCORES}- **Severity note**: Only in a test.\n` })), [])
   assert.deepEqual(problemsOf(finding({ scores: '- **CVSS**: Not scored: only hygiene\n- **CWE**: None: no type fits\n' })), [])
+})
+
+test('a finding about quantum computers needs a reason and no score', () => {
+  const scores = '- **CVSS**: Not scored: readiness for quantum computers\n- **CWE**: None: no weakness today\n'
+  assert.deepEqual(problemsOf(finding({ id: 'CRY-01', severity: 'MEDIUM', scores }), { plan: smallTask.replace('SEC-01', 'CRY-01'), details: AREAS.replaceAll('Security', 'Cryptography') }), [])
 })
 
 test('CVSS 3.1 base scores', () => {

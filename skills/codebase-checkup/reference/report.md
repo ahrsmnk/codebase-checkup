@@ -45,12 +45,12 @@ Limits, without code and links: the title 15 words, **Evidence** 80, **Effect** 
 
 They let a reader compare the report with others. They do not replace the severity.
 
-- **CVSS** (version 3.1, base score): each security finding, and each known vulnerability in a package. Write only the vector. `--fill` calculates the score. Choose each value from the evidence: who can attack (`AV`, `PR`, `UI`), how easily (`AC`), and what is lost (`C`, `I`, `A`). For a known vulnerability, copy the 3.1 vector from the advisory. If a security finding is only hygiene, write `Not scored: <reason>`.
-- **CWE**: each security finding. Use the number and the name from `https://cwe.mitre.org/data/definitions/<number>.html`. If no type fits, write `None: <reason>`.
+- **CVSS** (version 3.1, base score): each finding of security or cryptography, and each known vulnerability in a package. Write only the vector. `--fill` calculates the score. Choose each value from the evidence: who can attack (`AV`, `PR`, `UI`), how easily (`AC`), and what is lost (`C`, `I`, `A`). For a known vulnerability, copy the 3.1 vector from the advisory. If such a finding is only hygiene, or only about quantum computers, write `Not scored: <reason>`.
+- **CWE**: each finding of security or cryptography. Use the number and the name from `https://cwe.mitre.org/data/definitions/<number>.html`. If no type fits, write `None: <reason>`.
 - **CVE**: only for a known vulnerability in a package, with the ID that the audit command or the advisory gives. Never write an ID from memory. A defect in the code of the project has no CVE.
 - **Severity note**: when the severity of the finding differs from the CVSS rating, one sentence that says why. CVSS does not know the limits of this project, for example a proxy or a rare condition.
 
-Do not give a CVSS score to other areas, such as correctness or usability. The standard is only for security, and a wrong total would get a false number.
+Do not give a CVSS score to other areas, such as correctness or usability. The standard is only for security and cryptography, and a wrong total would get a false number.
 
 ## `README.md`
 
@@ -98,7 +98,7 @@ The first page. The owner reads only this page, so it must be enough to decide w
 
 ## `DETAILS.md`
 
-For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" and the tables "Personal data", "Model calls", and "AI setup files" also go to `REPORT.md`.
+For the person who does the work or wants to check the audit. Use the bold words as headings. The full list "Not checked" and the tables "Personal data", "Cryptography in use", "Model calls", and "AI setup files" also go to `REPORT.md`.
 
 1. **Areas**: under a heading `## Areas`, a table with the columns Area, Checked, and Note. Give one row for each area of the scope, with the `label` of its checklist. Checked is `Yes`, `Partly`, `No`, or `Not used`. Write `Yes` only if the questions of its checklist have an answer. For `Partly` and `No`, the note says why. `Not used` is for an area that the product does not have, such as AI features without a model; the note names the search that shows it. An area without a finding shows as "No problem found", so this table must be honest.
 2. The method in 2 sentences, the mode, the severity scale, and the rules: change a status when the fix merges, do not delete findings. For the mode, write `Standard: one review of the code` or `Thorough: 3 independent reviews of the code, then the findings were merged`. In `thorough`, also one line with how many findings came from 1, 2, and 3 sets.
@@ -107,8 +107,9 @@ For the person who does the work or wants to check the audit. Use the bold words
 5. **Measured baseline**: a table with the value and the command.
 6. **Not checked**: under a heading `## Not checked`, the full list of areas, tools, environments, stacks without a checklist, and commands that failed.
 7. **Personal data**: only when `privacy` was checked and the product handles personal data. Under a heading `## Personal data`, a table with the columns Data, Stored in, Who else gets it, How long, and Deleted with the account. Write what the code does, not what the documents promise. Write "not known" where the code does not show it. This table also goes to `REPORT.md`. It is not a legal document.
-8. **Model calls**: only when the product calls a model. Under a heading `## Model calls`, a table with the columns Call, Runs when, Input, Cached, and Way to save. One row for each call in the code, with the file. For the input, give the parts and the largest size that the code permits. The way to save names a finding, or says "none found". Write "not known" where the code does not show it.
-9. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
+8. **Cryptography in use**: only when `cryptography` was checked and the project uses some. Under a heading `## Cryptography in use`, a table with the columns Purpose, Algorithm, Place, Must hold for, Today, and Quantum computer. One row for each use. "Must hold for" is how long the data must stay secret, or the signature valid. "Today" is `Good`, or a link to the finding. "Quantum computer" is `Stays usable`, `Hybrid`, `Breaks`, or `Not known`. Write "not known" where the code does not show it. This table also goes to `REPORT.md`.
+9. **Model calls**: only when the product calls a model. Under a heading `## Model calls`, a table with the columns Call, Runs when, Input, Cached, and Way to save. One row for each call in the code, with the file. For the input, give the parts and the largest size that the code permits. The way to save names a finding, or says "none found". Write "not known" where the code does not show it.
+10. **Refuted** and **Already decided**: each candidate that a skeptic refuted, or that a confirmed decision accepts, with the reason in one line.
 
 ## `DECISIONS.md`
 

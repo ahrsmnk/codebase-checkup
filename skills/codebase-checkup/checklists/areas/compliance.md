@@ -22,7 +22,8 @@ If you are not sure between "Evidence found" and "Cannot tell from code", use th
 
 ## What is a gap
 - A gap is a finding, also when nobody can attack it today: a requirement of a standard that the owner confirmed is a rule of this project. Give the requirement in the evidence, for example "PCI DSS 10.2.1.1".
-- A gap that is also a normal defect belongs to its usual area, for example a missing permission check to `security`, with its CVSS and CWE. Use the area of this file only when the standard is the only reason.
+- A gap that is also a normal defect belongs to its usual area, with its CVSS and CWE: for example a missing permission check to `security`, and weak encryption to `cryptography`. Use the area of this file only when the standard is the only reason.
+- A standard that asks for "strong" cryptography does not ask for protection against quantum computers, except when its text says so. Without that text, it is not a gap.
 - One cause is one finding, also when it is a gap in 2 standards or in 3 requirements.
 - Do not turn "should", "where possible", or "addressable" into "must". Say what the requirement permits, and what the owner must document.
 

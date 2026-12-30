@@ -66,6 +66,7 @@ With the embedded form, 6.4.3 and 11.6.1 need care: a small business can sometim
 - Which way does each payment take, also by phone, by mail, and in a shop? Which systems are part of it?
 - Which questionnaire or assessment does your bank ask for, and when was the last one?
 - Which other companies touch card data? Do you have their current proof (AOC) and a list of who is responsible for what?
+- Is there a list of the cryptography in use, and does somebody review it at least once a year (12.3.3)? The table "Cryptography in use" of an audit is a start.
 - Who looks at the security records, how often, and what happens after an alarm?
 - When were the last outside scan, inside scan, and penetration test? Are their results fixed?
 - Is there a written plan for a leak of card data, and did you practice it?

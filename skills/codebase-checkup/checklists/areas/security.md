@@ -38,7 +38,7 @@ Ask these in each language. The stack file names the functions, and the list of 
 ## Secrets and data
 - Are there secrets in the repository, its history, images, build output, logs, or client code?
 - Which secrets, tokens, and passwords go to logs, error reports, URLs, or other companies? The area `privacy` asks the same for personal data.
-- Is old or weak cryptography used for passwords, signatures, or tokens?
+- Encryption, keys, signatures, and TLS are in the area `cryptography`. Passwords and random values stay here.
 
 ## Browser and third parties
 - Which outside scripts run, with which version and integrity check, and next to which data?

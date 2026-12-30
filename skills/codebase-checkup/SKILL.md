@@ -170,7 +170,7 @@ Read `reference/measure.md` and do it. Save the output of each command in `<work
 Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below before you start a reviewer. Start the reviewers with the agent type `codebase-checkup:reviewer`, in parallel up to the limit of "Agents at the same time":
 
 - One reviewer for each group of 1 or 2 costly flows, at most 3 reviewers. Areas: `correctness`, and `contracts` when a related repository is in the copy.
-- One for `security`.
+- One for `security` and `cryptography`. Use a separate one for `cryptography` when the own code of the product encrypts or signs data, and the limit of reviewers permits it.
 - One for `privacy`, when the product handles sensitive personal data (health, exact location, children, messages, payment data) or sends data to trackers. Else give `privacy` to the reviewer of `security`. If the product handles no personal data, write `Not used` in the table "Areas", with the check that shows it.
 - One for `ai`, when the product calls a language model or another generative model. Its flows are the calls of the model. If the product calls none, write `Not used` in the table "Areas", with the search that shows it.
 - One for `reliability`, `performance`, and `usability`.
@@ -179,7 +179,7 @@ Read `reference/method.md`. In `thorough`, also read "Only in `thorough`" below 
 - One for `compliance`, only when the user chose a standard. See "Review" in `reference/compliance.md`.
 - Only with the scope `ai-setup`: one for `ai-setup`, and no other reviewer.
 
-Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `reliability`, and `delivery`. Give the checklists of databases, caches, and message queues to the flow reviewers and to the reviewers of `data`, `reliability`, and `security`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
+Give the checklists of containers, clusters, and pipelines to the reviewers of `security`, `cryptography`, `reliability`, and `delivery`. Give the checklists of databases, caches, and message queues to the flow reviewers and to the reviewers of `data`, `reliability`, and `security`. If no area of a flow reviewer fits the scope, as for `infrastructure`, give that reviewer the areas `security` and `reliability` for its flows.
 
 Leave out areas that were not selected. For a project under about 5,000 lines, use 1 reviewer for the flows and 1 for the rest, and 1 more for `compliance` when it was chosen. For `all`, use one set for each large part, and at most 8 reviewers in total. In `thorough`, these numbers are for each of the 3 independent sets, so at most 24 reviewers. These are totals, not the number that runs at the same time.
 

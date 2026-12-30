@@ -595,6 +595,6 @@ These are estimates. A person knows the project, and the time has tests and revi
 | Low | 0.1 to 3.9 | A small effect, or a condition that is not present today |
 
 - **Severity** is the rating for this project. Each finding has one.
-- **CVSS** is the public standard for the score of a security problem. Only security findings and known vulnerabilities have it; the others show "n/a". It does not measure other defects, such as a wrong total. This audit chose the values, and a script calculated the score.
+- **CVSS** is the public standard for the score of a security problem. Only findings of security or cryptography and known vulnerabilities have it; the others show "n/a". It does not measure other defects, such as a wrong total. This audit chose the values, and a script calculated the score.
 - **CWE** is the public list of types of weakness. **CVE** is the public ID of a known vulnerability in a package. A defect in the code of this project has no CVE.
 - **Proof** says how the audit knows it. `Test`: a test showed it. `Command`: the output of a tool shows it. `Code`: the lines show it. `Verify`: it is probable, but somebody must check it.

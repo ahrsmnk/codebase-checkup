@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path'
 import { areaResults, checkedAreas, isOpen, markdownFiles, READINESS_PART, readFindings, SEVERITIES } from './check-report.mjs'
 import { makePdfs, removeOldPdfs } from './make-pdf.mjs'
 
-const OPTIONAL_TABLES = ['Personal data', 'Model calls', 'AI setup files']
+const OPTIONAL_TABLES = ['Personal data', 'Cryptography in use', 'Model calls', 'AI setup files']
 const PARTS_OF_THE_SUMMARY = ['Overall result', 'Goal and answer', 'Result by area', READINESS_PART, 'Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Not checked']
 const RESULT_PARTS = ['Overall result', 'Goal and answer', 'Result by area', READINESS_PART]
 const ACTION_PARTS = ['Largest risks', 'What to do first', 'Effort', 'Decisions for you', 'Improvements']
@@ -28,7 +28,7 @@ const SCALE = `| Severity | CVSS 3.1 score | Meaning |
 | Low | 0.1 to 3.9 | A small effect, or a condition that is not present today |
 
 - **Severity** is the rating for this project. Each finding has one.
-- **CVSS** is the public standard for the score of a security problem. Only security findings and known vulnerabilities have it; the others show "n/a". It does not measure other defects, such as a wrong total. This audit chose the values, and a script calculated the score.
+- **CVSS** is the public standard for the score of a security problem. Only findings of security or cryptography and known vulnerabilities have it; the others show "n/a". It does not measure other defects, such as a wrong total. This audit chose the values, and a script calculated the score.
 - **CWE** is the public list of types of weakness. **CVE** is the public ID of a known vulnerability in a package. A defect in the code of this project has no CVE.
 - **Proof** says how the audit knows it. \`Test\`: a test showed it. \`Command\`: the output of a tool shows it. \`Code\`: the lines show it. \`Verify\`: it is probable, but somebody must check it.`
 const FOUND_BY_NOTE = '- **Found by** says how many of the independent sets of reviewers found it. A low number does not make a finding less true: other agents tried to refute each critical, high, and medium one.'

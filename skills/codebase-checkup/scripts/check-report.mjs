@@ -401,7 +401,7 @@ function scoreProblems({ id, severity, fields }) {
   const { CVSS: cvss = '', CWE: cwe = '', CVE: cve = '' } = fields
   const vector = cvss.match(VECTOR)?.[0]
   const score = vector && baseScore(vector)
-  const needed = id.startsWith('SEC-')
+  const needed = /^(SEC|CRY)-/.test(id)
   return [
     ...(needed && !cvss.trim() ? [`${id}: the field CVSS is empty. Give the vector, or "Not scored: <reason>"`] : []),
     ...(cvss.trim() && !vector && !/^Not scored: \S/.test(cvss) ? [`${id}: CVSS needs a vector of version 3.1, or "Not scored: <reason>"`] : []),

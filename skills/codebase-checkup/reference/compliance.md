@@ -21,7 +21,7 @@ It cannot be a part of `flow`, `changes`, `ai-setup`, or `secrets`. If the argum
 ## Review
 
 - One reviewer has the area `compliance`, with `checklists/areas/compliance.md` and the files of the chosen standards. With 2 or more standards and more than about 5,000 lines of source code, use one reviewer for each standard. They count for the limit of 8.
-- Also give this reviewer `checklists/areas/security.md`, `checklists/areas/privacy.md`, and the lists of the measurements for entry points, personal data, and outside addresses. It uses them to find the places, and does not answer their questions.
+- Also give this reviewer `checklists/areas/security.md`, `checklists/areas/privacy.md`, `checklists/areas/cryptography.md`, and the lists of the measurements for entry points, personal data, cryptography, and outside addresses. It uses them to find the places, and does not answer their questions.
 - Add to `lists.md`, before the reviewer starts: each place that stores, logs, sends, shows, or deletes the protected data; each place that writes a record of activity; each user, role, and session limit; each other company that gets data.
 - "Checklist answers" of this reviewer has one row for **each ID** of each standard: the ID, the status, and the evidence or the reason.
 - Other reviewers do not know about the standards. When the same cause comes from 2 reviewers, it is one finding, in the area that `compliance.md` of the areas says.
